@@ -8,13 +8,14 @@ use App\Models\Page;
 use App\Services\MenuService;
 use App\Support\CurrentDivision;
 use App\Support\ReservedSlugs;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class PageController extends Controller
 {
-    public function __invoke(Request $request, MenuService $menus, string $slug): View
+    public function __invoke(Request $request, MenuService $menus, string $slug): View|RedirectResponse
     {
         if (ReservedSlugs::contains($slug)) {
             throw new NotFoundHttpException;
@@ -28,6 +29,10 @@ class PageController extends Controller
 
         if ($page === null) {
             throw new NotFoundHttpException;
+        }
+
+        if ($page->is_home) {
+            return redirect()->to($page->publicUrl());
         }
 
         $division = CurrentDivision::fromPage($page);

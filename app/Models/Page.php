@@ -112,6 +112,24 @@ class Page extends Model implements HasMedia
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    /**
+     * Public front URL for this page (home pages use the division root, not /{slug}).
+     */
+    public function publicUrl(): string
+    {
+        if ($this->is_home) {
+            $prefix = $this->division?->url_prefix;
+
+            if (blank($prefix)) {
+                return '/';
+            }
+
+            return '/'.ltrim((string) $prefix, '/');
+        }
+
+        return '/'.$this->slug;
+    }
+
     protected static function booted(): void
     {
         static::creating(function (Page $page): void {

@@ -169,48 +169,62 @@
 
     @script
     <script>
+        const destroyMenuSortables = () => {
+            document.querySelectorAll('.menu-sortable').forEach((el) => {
+                if (el._sortable) {
+                    el._sortable.destroy();
+                    el._sortable = null;
+                }
+            });
+        };
+
+        const collectMenuOrder = () => {
+            const order = [];
+
+            const walk = (container, parentKey) => {
+                Array.from(container.children).forEach((child) => {
+                    if (! child.dataset?.key) {
+                        return;
+                    }
+
+                    order.push({
+                        key: child.dataset.key,
+                        parent_key: parentKey || null,
+                    });
+
+                    const nested = child.querySelector(':scope > .menu-sortable');
+                    if (nested) {
+                        walk(nested, child.dataset.key);
+                    }
+                });
+            };
+
+            const root = document.getElementById('menu-sortable-root');
+            if (root) {
+                walk(root, null);
+            }
+
+            return order;
+        };
+
         const initMenuSortables = () => {
             if (typeof Sortable === 'undefined') {
                 return;
             }
 
-            document.querySelectorAll('.menu-sortable').forEach((el) => {
-                if (el._sortable) {
-                    return;
-                }
+            destroyMenuSortables();
 
+            document.querySelectorAll('.menu-sortable').forEach((el) => {
                 el._sortable = Sortable.create(el, {
                     group: 'menu-builder',
+                    draggable: '.menu-builder-item',
                     handle: '.menu-drag-handle',
                     animation: 150,
                     fallbackOnBody: true,
                     swapThreshold: 0.65,
+                    emptyInsertThreshold: 28,
                     onEnd: () => {
-                        const order = [];
-
-                        const walk = (container, parentKey) => {
-                            Array.from(container.children).forEach((child) => {
-                                if (!child.dataset || !child.dataset.key) {
-                                    return;
-                                }
-
-                                order.push({
-                                    key: child.dataset.key,
-                                    parent_key: parentKey || null,
-                                });
-
-                                const nested = child.querySelector(':scope > .menu-sortable');
-                                if (nested) {
-                                    walk(nested, child.dataset.key);
-                                }
-                            });
-                        };
-
-                        const root = document.getElementById('menu-sortable-root');
-                        if (root) {
-                            walk(root, null);
-                            $wire.reorderFromSortable(order);
-                        }
+                        $wire.reorderFromSortable(collectMenuOrder());
                     },
                 });
             });

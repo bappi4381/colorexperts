@@ -290,7 +290,7 @@ class PageResource extends Resource
                 Tables\Actions\Action::make('viewOnSite')
                     ->label('View on site')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (Page $record): string => url('/'.$record->slug))
+                    ->url(fn (Page $record): string => url($record->publicUrl()))
                     ->openUrlInNewTab()
                     ->visible(fn (Page $record): bool => $record->status === PageStatus::Published),
                 Tables\Actions\DeleteAction::make(),

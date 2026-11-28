@@ -48,7 +48,7 @@ class EditPage extends EditRecord
             Actions\Action::make('viewOnSite')
                 ->label('View on site')
                 ->icon('heroicon-o-arrow-top-right-on-square')
-                ->url(fn (): string => url('/'.$this->getRecord()->slug))
+                ->url(fn (): string => url($this->getRecord()->loadMissing('division')->publicUrl()))
                 ->openUrlInNewTab()
                 ->visible(fn (): bool => $this->getRecord()->status === PageStatus::Published),
             Actions\DeleteAction::make(),

@@ -152,16 +152,6 @@ class MenuItem extends Model
             return null;
         }
 
-        if ($page->is_home) {
-            $prefix = $page->division?->url_prefix;
-
-            if (blank($prefix)) {
-                return '/';
-            }
-
-            return '/'.ltrim((string) $prefix, '/');
-        }
-
-        return '/'.$page->slug;
+        return $page->publicUrl();
     }
 }

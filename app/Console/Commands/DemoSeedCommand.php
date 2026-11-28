@@ -76,6 +76,11 @@ class DemoSeedCommand extends Command
 
         $this->seedMenu($image, [
             [
+                'type' => MenuItemType::Page,
+                'page' => $imageHome,
+                'title' => 'Home',
+            ],
+            [
                 'type' => MenuItemType::Label,
                 'title' => 'Image editing',
                 'is_mega' => true,
@@ -89,11 +94,6 @@ class DemoSeedCommand extends Command
             [
                 'type' => MenuItemType::Page,
                 'page' => $aboutImage,
-            ],
-            [
-                'type' => MenuItemType::Page,
-                'page' => $imageHome,
-                'title' => 'Home',
             ],
         ]);
 
@@ -116,6 +116,11 @@ class DemoSeedCommand extends Command
 
         $this->seedMenu($video, [
             [
+                'type' => MenuItemType::Page,
+                'page' => $videoHome,
+                'title' => 'Home',
+            ],
+            [
                 'type' => MenuItemType::Label,
                 'title' => 'Video production',
                 'children' => [
@@ -123,11 +128,6 @@ class DemoSeedCommand extends Command
                     ['type' => MenuItemType::Page, 'page' => $animation],
                     ['type' => MenuItemType::Page, 'page' => $vfx],
                 ],
-            ],
-            [
-                'type' => MenuItemType::Page,
-                'page' => $videoHome,
-                'title' => 'Home',
             ],
         ]);
 
@@ -146,6 +146,11 @@ class DemoSeedCommand extends Command
 
         $this->seedMenu($it, [
             [
+                'type' => MenuItemType::Page,
+                'page' => $itHome,
+                'title' => 'Home',
+            ],
+            [
                 'type' => MenuItemType::Label,
                 'title' => 'IT services',
                 'children' => [
@@ -157,11 +162,6 @@ class DemoSeedCommand extends Command
                         'url' => '/demo-web-development',
                     ],
                 ],
-            ],
-            [
-                'type' => MenuItemType::Page,
-                'page' => $itHome,
-                'title' => 'Home',
             ],
         ]);
 

@@ -38,7 +38,10 @@
             </div>
         </div>
 
-        <div class="menu-sortable mt-2 space-y-2 pl-4" data-parent-key="{{ $node['key'] }}">
+        <div
+            class="menu-sortable mt-2 min-h-8 space-y-2 rounded-md border border-dashed border-transparent pl-4 transition hover:border-gray-300 dark:hover:border-gray-600"
+            data-parent-key="{{ $node['key'] }}"
+        >
             @include('filament.pages.partials.menu-builder-items', ['nodes' => $node['children'] ?? []])
         </div>
     </div>
