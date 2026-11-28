@@ -67,6 +67,18 @@ class User extends Authenticatable implements FilamentUser
         return $this->divisions()->where('divisions.id', $divisionId)->exists();
     }
 
+    /**
+     * @return list<int>
+     */
+    public function accessibleDivisionIds(): array
+    {
+        if ($this->hasRole('Super Admin')) {
+            return Division::query()->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        }
+
+        return $this->divisions()->pluck('divisions.id')->map(fn ($id): int => (int) $id)->all();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->hasAnyRole(['Super Admin', 'Editor']);

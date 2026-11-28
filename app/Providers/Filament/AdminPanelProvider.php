@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Livewire\DivisionSwitcher;
+use Filament\Actions\Action as PanelAction;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Form;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,7 +16,11 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\ActionSize;
 use Filament\Support\Enums\MaxWidth;
+use Filament\Tables\Actions\Action as TableAction;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -40,14 +47,18 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Rose,
             ])
             ->spa()
+            ->unsavedChangesAlerts()
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('14rem')
+            ->collapsedSidebarWidth('4rem')
             ->maxContentWidth(MaxWidth::Full)
             ->darkMode(true)
-            ->theme(asset('css/filament/admin/theme.css'))
+            ->theme(asset('css/filament/admin/theme.css').'?v='.filemtime(public_path('css/filament/admin/theme.css')))
             ->globalSearch(true)
             ->navigationGroups([
                 NavigationGroup::make('Dashboard'),
                 NavigationGroup::make('Content')->icon('heroicon-o-rectangle-stack'),
+                NavigationGroup::make('Library')->icon('heroicon-o-book-open'),
                 NavigationGroup::make('Navigation')->icon('heroicon-o-bars-3'),
                 NavigationGroup::make('Site')->icon('heroicon-o-globe-alt'),
                 NavigationGroup::make('Users')->icon('heroicon-o-users'),
@@ -82,5 +93,39 @@ class AdminPanelProvider extends PanelProvider
     public function boot(): void
     {
         Livewire::component('division-switcher', DivisionSwitcher::class);
+
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->defaultPaginationPageOption(25)
+                ->paginationPageOptions([25, 50, 100])
+                ->striped(false)
+                ->filtersLayout(FiltersLayout::Dropdown);
+        });
+
+        TableAction::configureUsing(function (TableAction $action): void {
+            $action
+                ->iconButton()
+                ->size(ActionSize::Small);
+        });
+
+        PanelAction::configureUsing(function (PanelAction $action): void {
+            $action->size(ActionSize::Small);
+        });
+
+        Section::configureUsing(function (Section $section): void {
+            $section
+                ->compact()
+                ->columns([
+                    'default' => 1,
+                    'lg' => 2,
+                ]);
+        });
+
+        Form::configureUsing(function (Form $form): void {
+            $form->columns([
+                'default' => 1,
+                'lg' => 2,
+            ]);
+        });
     }
 }

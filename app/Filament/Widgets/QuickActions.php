@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\MediaResource;
+use App\Filament\Resources\PageResource;
 use Filament\Widgets\Widget;
 
 class QuickActions extends Widget
@@ -20,6 +21,11 @@ class QuickActions extends Widget
     public function getActions(): array
     {
         return array_values(array_filter([
+            [
+                'label' => 'New page',
+                'url' => PageResource::getUrl('create'),
+                'icon' => 'heroicon-o-document-plus',
+            ],
             [
                 'label' => 'Upload media',
                 'url' => MediaResource::getUrl('create'),

@@ -6,6 +6,7 @@ use App\Enums\MenuLocation;
 use App\Enums\PageStatus;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\DivisionResource;
+use App\Filament\Resources\PageResource;
 use App\Models\Division;
 use App\Models\Menu;
 use App\Models\Page;
@@ -87,7 +88,7 @@ class SetupChecklist extends Widget
             [
                 'label' => 'Create Home page content',
                 'done' => $hasHomeContent,
-                'url' => null,
+                'url' => PageResource::getUrl('index'),
             ],
             [
                 'label' => 'Build the main menu',
@@ -97,7 +98,7 @@ class SetupChecklist extends Widget
             [
                 'label' => 'Publish 3 pages',
                 'done' => $publishedCount >= 3,
-                'url' => null,
+                'url' => PageResource::getUrl('index'),
             ],
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MenuLocation;
 use App\Models\Concerns\BelongsToDivision;
+use Database\Factories\MenuFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Menu extends Model
 {
     use BelongsToDivision;
+
+    /** @use HasFactory<MenuFactory> */
     use HasFactory;
 
     /**

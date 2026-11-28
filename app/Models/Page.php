@@ -111,4 +111,49 @@ class Page extends Model implements HasMedia
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Page $page): void {
+            $userId = auth()->id();
+
+            if ($userId && blank($page->created_by)) {
+                $page->created_by = $userId;
+            }
+
+            if ($userId && blank($page->updated_by)) {
+                $page->updated_by = $userId;
+            }
+        });
+
+        static::updating(function (Page $page): void {
+            $userId = auth()->id();
+
+            if ($userId) {
+                $page->updated_by = $userId;
+            }
+        });
+    }
+
+    public function depth(): int
+    {
+        $depth = 0;
+        $parentId = $this->parent_id;
+        $guard = 0;
+
+        while ($parentId !== null && $guard < 50) {
+            $depth++;
+            $parentId = static::query()->whereKey($parentId)->value('parent_id');
+            $guard++;
+        }
+
+        return $depth;
+    }
+
+    public function indentedTitle(): string
+    {
+        $prefix = $this->depth() > 0 ? str_repeat('— ', $this->depth()) : '';
+
+        return $prefix.$this->title;
+    }
 }
