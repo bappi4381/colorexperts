@@ -1,0 +1,15 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@config 'tailwind.config.js';
+
+/* Color Experts admin: calm white surfaces, soft borders, generous spacing */
+.fi-main,
+.fi-body {
+    @apply tracking-normal;
+}
+
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    @apply rounded-lg;
+}
