@@ -47,7 +47,7 @@ class DivisionResource extends Resource
                 Forms\Components\Placeholder::make('accent_preview')
                     ->label('Accent preview')
                     ->content(function (Get $get): HtmlString {
-                        $color = $get('accent_color') ?: '#E11D48';
+                        $color = $get('accent_color') ?: '#2563EB';
 
                         return new HtmlString(
                             '<span style="display:inline-flex;align-items:center;gap:0.5rem;">'
@@ -71,6 +71,22 @@ class DivisionResource extends Resource
                 Forms\Components\Toggle::make('is_active')
                     ->required()
                     ->default(true),
+                Forms\Components\Toggle::make('has_quote')
+                    ->label('Has quote')
+                    ->helperText('When off, quote routes and CTAs are hidden for this division.')
+                    ->default(true),
+                Forms\Components\Toggle::make('has_payment')
+                    ->label('Has payment')
+                    ->helperText('When off, Upload Files and Payment links are hidden for this division.')
+                    ->default(true),
+                Forms\Components\TextInput::make('cta_label')
+                    ->label('Primary CTA label')
+                    ->maxLength(255)
+                    ->helperText('e.g. Get a Quote or Contact Us.'),
+                Forms\Components\TextInput::make('cta_url')
+                    ->label('Primary CTA URL')
+                    ->maxLength(255)
+                    ->helperText('Site path such as /get-a-quote or /it/contact.'),
             ]);
     }
 

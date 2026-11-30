@@ -1,0 +1,58 @@
+<?php
+
+use App\Models\Division;
+use Database\Seeders\DivisionSeeder;
+use Database\Seeders\MenuSeeder;
+use Database\Seeders\PageSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed([DivisionSeeder::class, MenuSeeder::class, PageSeeder::class]);
+});
+
+it('shows all three division names in navigation with the correct active division', function (string $path, string $activeName) {
+    $names = Division::navigation()->pluck('name')->all();
+
+    expect($names)->toBe(['Image Editing', 'Video Production', 'IT Services']);
+
+    $response = $this->get($path)->assertOk();
+
+    foreach ($names as $name) {
+        $response->assertSee($name, false);
+    }
+
+    $response->assertSee('aria-current="page"', false);
+
+    $html = $response->getContent();
+
+    expect(preg_match(
+        '/aria-current="page"[^>]*>\s*'.preg_quote($activeName, '/').'\s*</',
+        $html
+    ))->toBe(1);
+})->with([
+    'image home' => ['/', 'Image Editing'],
+    'video home' => ['/video', 'Video Production'],
+    'it home' => ['/it', 'IT Services'],
+]);
+
+it('seeds quote payment flags and primary cta helpers per division', function () {
+    $image = Division::image();
+    $video = Division::video();
+    $it = Division::it();
+
+    expect($image->has_quote)->toBeTrue()
+        ->and($image->has_payment)->toBeTrue()
+        ->and($image->primaryCtaLabel())->toBe('Get a Quote')
+        ->and($image->primaryCtaUrl())->toBe('/get-a-quote')
+        ->and($video->has_quote)->toBeTrue()
+        ->and($video->primaryCtaUrl())->toBe('/video/get-a-quote')
+        ->and($it->has_quote)->toBeFalse()
+        ->and($it->has_payment)->toBeFalse()
+        ->and($it->primaryCtaLabel())->toBe('Contact Us')
+        ->and($it->primaryCtaUrl())->toBe('/it/contact')
+        ->and($image->accent_color)->toBe('#2563EB')
+        ->and($video->accent_color)->toBe('#6D28D9')
+        ->and($it->accent_color)->toBe('#0F766E');
+});

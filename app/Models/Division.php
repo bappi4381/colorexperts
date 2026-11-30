@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\DivisionFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -29,6 +30,10 @@ class Division extends Model implements HasMedia
         'is_default',
         'is_active',
         'sort_order',
+        'has_quote',
+        'has_payment',
+        'cta_label',
+        'cta_url',
     ];
 
     /**
@@ -40,7 +45,58 @@ class Division extends Model implements HasMedia
             'is_default' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
+            'has_quote' => 'boolean',
+            'has_payment' => 'boolean',
         ];
+    }
+
+    /**
+     * Active divisions for front navigation / footer, ordered by sort_order.
+     *
+     * @return Collection<int, static>
+     */
+    public static function navigation(): Collection
+    {
+        return static::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+    }
+
+    public function homeUrl(): string
+    {
+        if (blank($this->url_prefix)) {
+            return url('/');
+        }
+
+        return url('/'.$this->url_prefix);
+    }
+
+    public function isActiveDivision(?self $current): bool
+    {
+        if ($current === null) {
+            return false;
+        }
+
+        return ($this->url_prefix ?? null) === ($current->url_prefix ?? null);
+    }
+
+    public function primaryCtaLabel(): string
+    {
+        return filled($this->cta_label) ? (string) $this->cta_label : 'Get a Quote';
+    }
+
+    public function primaryCtaUrl(): string
+    {
+        if (filled($this->cta_url)) {
+            return (string) $this->cta_url;
+        }
+
+        if (! $this->has_quote) {
+            return blank($this->url_prefix) ? '/contact' : '/'.$this->url_prefix.'/contact';
+        }
+
+        return blank($this->url_prefix) ? '/get-a-quote' : '/'.$this->url_prefix.'/get-a-quote';
     }
 
     public function registerMediaCollections(): void

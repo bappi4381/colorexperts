@@ -29,6 +29,10 @@ class DivisionFactory extends Factory
             'is_default' => false,
             'is_active' => true,
             'sort_order' => fake()->numberBetween(0, 100),
+            'has_quote' => true,
+            'has_payment' => true,
+            'cta_label' => 'Get a Quote',
+            'cta_url' => null,
         ];
     }
 
