@@ -22,7 +22,7 @@
         @if (! empty($item['avatar_url']))
             <img
                 src="{{ $item['avatar_url'] }}"
-                alt=""
+                alt="{{ filled($item['name'] ?? null) ? $item['name'] : 'Client' }}"
                 class="h-10 w-10 rounded-full object-cover"
             >
         @endif

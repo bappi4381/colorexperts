@@ -50,7 +50,7 @@
             @forelse ($legacyImages as $logo)
                 @if (filled($logo))
                     <span class="opacity-70 grayscale">
-                        <img src="{{ Storage::disk('public')->url($logo) }}" alt="" class="h-8 w-auto object-contain md:h-10" loading="lazy">
+                        <img src="{{ Storage::disk('public')->url($logo) }}" alt="Client logo" class="h-8 w-auto object-contain md:h-10" loading="lazy">
                     </span>
                 @endif
             @empty

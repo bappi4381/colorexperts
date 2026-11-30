@@ -33,7 +33,7 @@
         @foreach ($items as $item)
             <div>
                 @if (! empty($item['icon_image']))
-                    <img src="{{ Storage::disk('public')->url($item['icon_image']) }}" alt="" class="mb-3 h-10 w-10 object-contain" loading="lazy">
+                    <img src="{{ Storage::disk('public')->url($item['icon_image']) }}" alt="{{ $item['small_text'] ?? $item['label'] ?? 'Stat icon' }}" class="mb-3 h-10 w-10 object-contain" loading="lazy">
                 @endif
                 <p @class([
                     'text-4xl font-bold tracking-tight md:text-5xl',

@@ -15,7 +15,7 @@
             <li class="flex gap-4">
                 <span class="ce-icon-tile-circle" aria-hidden="true">
                     @if (! empty($step['icon_image']))
-                        <img src="{{ Storage::disk('public')->url($step['icon_image']) }}" alt="" class="h-5 w-5 object-contain brightness-0 invert">
+                        <img src="{{ Storage::disk('public')->url($step['icon_image']) }}" alt="{{ $step['title'] ?? 'Step '.($index + 1) }}" class="h-5 w-5 object-contain brightness-0 invert">
                     @else
                         <span class="text-sm font-bold">{{ $index + 1 }}</span>
                     @endif

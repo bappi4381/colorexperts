@@ -33,7 +33,7 @@
             <img
                 class="ce-hero-media h-full w-full object-cover"
                 src="{{ Storage::disk('public')->url($image) }}"
-                alt=""
+                alt="{{ filled($heading) ? $heading.' background' : 'Hero background' }}"
             >
         @else
             <div class="ce-hero-media ce-hero-fallback flex h-full w-full items-end justify-end p-4" aria-hidden="true">
@@ -56,11 +56,9 @@
                 {{ $eyebrow }}
             </p>
 
-            @if (filled($heading))
-                <h1 class="mt-3.5 text-[48px] font-bold leading-[1.1] tracking-[-0.02em] text-white">
-                    {{ $heading }}
-                </h1>
-            @endif
+            <h1 class="mt-3.5 text-[48px] font-bold leading-[1.1] tracking-[-0.02em] text-white">
+                {{ filled($heading) ? $heading : ($page->title ?? 'Color Experts') }}
+            </h1>
 
             @if (filled($subheading))
                 <p class="mt-5 max-w-[540px] text-lg text-line">

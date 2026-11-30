@@ -34,7 +34,7 @@
             <article class="ce-card overflow-hidden">
                 @php($image = $post->getFirstMediaUrl('featured_image'))
                 @if ($image)
-                    <img src="{{ $image }}" alt="" class="aspect-[16/10] w-full object-cover" loading="lazy">
+                    <img src="{{ $image }}" alt="{{ $post->title }}" class="aspect-[16/10] w-full object-cover" loading="lazy">
                 @else
                     <div class="flex aspect-[16/10] w-full items-center justify-center bg-paper text-xs text-ink-soft">[Post image]</div>
                 @endif

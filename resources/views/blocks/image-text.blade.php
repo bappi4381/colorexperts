@@ -14,7 +14,7 @@
             @if (! empty($data['image']))
                 <img
                     src="{{ Storage::disk('public')->url($data['image']) }}"
-                    alt=""
+                    alt="{{ filled($sectionTitle) ? $sectionTitle : ($page->title ?? 'Section image') }}"
                     class="aspect-[4/3] w-full rounded-lg object-cover"
                     loading="lazy"
                 >

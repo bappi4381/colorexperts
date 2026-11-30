@@ -7,7 +7,7 @@
 <section class="ce-pricing-plan-banner bg-ink text-white">
     <div class="ce-container py-16 md:py-20">
         <p class="ce-eyebrow text-white/70">{{ $division->name }}</p>
-        <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight md:text-5xl">
+        <h1 class="mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl">
             {{ $page->title }}
         </h1>
         @if ($page->excerpt)

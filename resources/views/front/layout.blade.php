@@ -1,5 +1,5 @@
 @php
-    $accent = $division->accent_color ?: '#2563EB';
+    $accent = filled($division->accent_color) ? $division->accent_color : null;
     $siteSettings = app(\App\Services\SettingsService::class);
 @endphp
 <!DOCTYPE html>
@@ -14,11 +14,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); }</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($accent)
+        <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); }</style>
+    @endif
     {!! $siteSettings->get('scripts_head', '', $division) !!}
 </head>
-<body class="bg-surface text-ink">
+<body class="overflow-x-clip bg-surface text-ink">
     <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         Skip to content
     </a>

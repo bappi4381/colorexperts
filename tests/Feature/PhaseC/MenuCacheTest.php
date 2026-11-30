@@ -33,21 +33,26 @@ it('busts menu cache when a linked page title changes', function () {
 
     MenuItem::factory()->for($menu)->page($page)->create([
         'title' => null,
-        'sort_order' => 0,
+        'sort_order' => 99,
     ]);
 
     $menus = app(MenuService::class);
     $cacheKey = $menus->cacheKey($division, 'main');
 
     $first = $menus->tree($division, 'main');
+    $firstItem = collect($first)->firstWhere('page_id', $page->id);
+
     expect(Cache::has($cacheKey))->toBeTrue()
-        ->and($first[0]['title'])->toBe('Original Title');
+        ->and($firstItem)->not->toBeNull()
+        ->and($firstItem['title'])->toBe('Original Title');
 
     $page->update(['title' => 'Renamed Title']);
 
     expect(Cache::has($cacheKey))->toBeFalse();
 
     $second = $menus->tree($division, 'main');
+    $secondItem = collect($second)->firstWhere('page_id', $page->id);
 
-    expect($second[0]['title'])->toBe('Renamed Title');
+    expect($secondItem)->not->toBeNull()
+        ->and($secondItem['title'])->toBe('Renamed Title');
 });

@@ -82,23 +82,24 @@ it('persists a plan node under a group on save', function () {
     $component->call('addGroup');
 
     $groupKey = collect($component->get('items'))
-        ->firstWhere('type', PricingNodeType::Group->value)['key'];
+        ->last(fn ($i) => $i['type'] === PricingNodeType::Group->value && blank($i['id'] ?? null))['key'];
 
     $items = $component->get('items');
     $renameIndex = collect($items)->search(fn ($i) => $i['key'] === $groupKey);
-    $items[$renameIndex]['title'] = 'Image editing';
-    $items[$renameIndex]['resolved_title'] = 'Image editing';
+    $items[$renameIndex]['title'] = 'Builder nest group';
+    $items[$renameIndex]['resolved_title'] = 'Builder nest group';
     $component->set('items', $items);
 
     $component->call('addPlanForPage', $page->id);
-    $planKey = collect($component->get('items'))->firstWhere('type', PricingNodeType::Plan->value)['key'];
+    $planKey = collect($component->get('items'))
+        ->firstWhere('plan_id', $plan->id)['key'];
     $component->call('indent', $planKey);
     $component->call('save');
 
     $group = PricingNode::query()
         ->where('division_id', $image->id)
         ->where('type', PricingNodeType::Group)
-        ->where('title', 'Image editing')
+        ->where('title', 'Builder nest group')
         ->first();
 
     expect($group)->not->toBeNull();

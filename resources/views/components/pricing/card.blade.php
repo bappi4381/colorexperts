@@ -26,10 +26,10 @@
 
 <article {{ $attributes->class(['ce-pricing-card overflow-hidden border border-line bg-white shadow-sm']) }}>
     <div
-        class="border-b border-line bg-[#e8e8e8] px-5 py-3 md:px-6"
+        class="border-b border-line bg-paper px-5 py-3 md:px-6"
         @if ($plan->header_color) style="border-top: 4px solid {{ $plan->header_color }}" @endif
     >
-        <h3 class="font-display text-xl font-extrabold tracking-tight text-ink md:text-2xl">
+        <h3 class="text-xl font-bold tracking-tight text-ink md:text-2xl">
             {{ $title }}
         </h3>
     </div>
@@ -39,7 +39,7 @@
             @if ($plan->media_type === PricingMediaType::Video)
                 <div class="relative overflow-hidden rounded-lg bg-paper-deep aspect-[4/3]">
                     @if ($thumb)
-                        <img src="{{ $thumb }}" alt="" class="h-full w-full object-cover">
+                        <img src="{{ $thumb }}" alt="{{ $title }} sample" class="h-full w-full object-cover">
                     @else
                         <div class="flex h-full items-center justify-center text-sm text-ink-soft">Video sample</div>
                     @endif
@@ -96,8 +96,8 @@
                 @if ($startsFrom !== null)
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">Price starts from</p>
-                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600">
-                            {{ rtrim(rtrim($startsFrom, '0'), '.') }}$
+                        <p class="mt-1 text-3xl font-bold tracking-tight" style="color: var(--ce-accent);">
+                            ${{ number_format((float) $startsFrom, 2, '.', '') }}
                         </p>
                         @if ($unit)
                             <p class="mt-1 text-sm text-ink-soft">{{ $unit }}</p>
@@ -108,7 +108,7 @@
                 @if (filled($plan->daily_capacity))
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">We can deliver</p>
-                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600">
+                        <p class="mt-1 text-3xl font-bold tracking-tight text-ink">
                             {{ $plan->daily_capacity }}
                         </p>
                         @if ($plan->capacity_label)
@@ -120,7 +120,7 @@
                 @if ($plan->discount_percent)
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">Discount Upto</p>
-                        <p class="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600">
+                        <p class="mt-1 text-3xl font-bold tracking-tight text-ink">
                             {{ $plan->discount_percent }}%
                         </p>
                         <p class="mt-1 text-sm text-ink-soft">on bulk order</p>
@@ -133,24 +133,24 @@
                     @foreach ($items as $item)
                         <li @class([
                             'flex items-center gap-2 rounded px-2 py-1.5 text-sm',
-                            'bg-sky-100' => $item->is_highlighted,
+                            'bg-paper' => $item->is_highlighted,
                         ])>
-                            <span class="text-sky-600" aria-hidden="true">›</span>
+                            <span style="color: var(--ce-accent);" aria-hidden="true">›</span>
                             <span class="min-w-0 flex-1 text-ink">{{ $item->label }}</span>
-                            <span class="shrink-0 font-bold text-ink">${{ $item->price }}</span>
+                            <span class="shrink-0 font-bold text-ink">${{ number_format((float) $item->price, 2, '.', '') }}</span>
                         </li>
                     @endforeach
                 </ul>
             @endif
 
             <div class="mt-auto flex flex-wrap items-center justify-center gap-3 pt-6">
-                <a href="{{ $primaryUrl }}" class="inline-flex min-w-[8.5rem] items-center justify-center rounded bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af]">
+                <a href="{{ $primaryUrl }}" class="ce-btn-outline min-w-[8.5rem]">
                     {{ $primaryLabel }}
                 </a>
-                <a href="{{ $quoteUrl }}" class="inline-flex min-w-[8.5rem] items-center justify-center rounded bg-sky-400 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-500">
+                <a href="{{ $quoteUrl }}" class="ce-btn-primary min-w-[8.5rem]">
                     {{ $quoteLabel }}
                 </a>
-                <a href="{{ $detailsUrl }}" class="inline-flex min-w-[8.5rem] items-center justify-center rounded bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1e40af]">
+                <a href="{{ $detailsUrl }}" class="ce-btn-ink min-w-[8.5rem]">
                     {{ $detailsLabel }}
                 </a>
             </div>

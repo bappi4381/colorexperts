@@ -56,7 +56,7 @@
             <a href="{{ $link }}" class="ce-card flex flex-col gap-2.5 p-7 no-underline transition">
                 <span class="ce-icon-tile" aria-hidden="true">
                     @if ($icon)
-                        <img src="{{ Storage::disk('public')->url($icon) }}" alt="" class="h-5 w-5 object-contain">
+                        <img src="{{ Storage::disk('public')->url($icon) }}" alt="{{ $title ?: 'Service icon' }}" class="h-5 w-5 object-contain">
                     @else
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m12 19 7-7 3 3-7 7-3-3z"/>

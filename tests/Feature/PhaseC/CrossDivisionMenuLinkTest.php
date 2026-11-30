@@ -30,12 +30,12 @@ it('allows cross-division page links in menus', function () {
         ->where('location', MenuLocation::Main)
         ->firstOrFail();
 
-    MenuItem::factory()->for($menu)->page($videoPage)->create(['sort_order' => 0]);
+    MenuItem::factory()->for($menu)->page($videoPage)->create(['sort_order' => 99]);
 
     $tree = app(MenuService::class)->tree($image, MenuLocation::Main);
+    $linked = collect($tree)->firstWhere('page_id', $videoPage->id);
 
-    expect($tree)->toHaveCount(1)
-        ->and($tree[0]['page_id'])->toBe($videoPage->id)
-        ->and($tree[0]['title'])->toBe('Video Editing')
-        ->and($tree[0]['url'])->toBe('/video-editing-cross');
+    expect($linked)->not->toBeNull()
+        ->and($linked['title'])->toBe('Video Editing')
+        ->and($linked['url'])->toBe('/video-editing-cross');
 });

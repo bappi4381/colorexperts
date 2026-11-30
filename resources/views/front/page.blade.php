@@ -17,7 +17,7 @@
             @unless ($hasHeroFirst)
                 <header class="ce-container pb-10 pt-12 md:pt-16">
                     <p class="ce-eyebrow">{{ $division->name }}</p>
-                    <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
+                    <h1 class="mt-3 text-4xl font-bold tracking-tight text-ink md:text-5xl">
                         {{ $page->title }}
                     </h1>
                     @if ($page->excerpt)
