@@ -32,36 +32,26 @@
             'avatar_url' => $t->getFirstMediaUrl('avatar') ?: null,
         ]);
     } else {
-        // Legacy Phase C inline quotes
         $items = collect($legacyItems)->map(fn (array $item): array => [
             'name' => $item['name'] ?? '',
             'role' => $item['role'] ?? '',
             'country' => $item['country'] ?? null,
+            'company' => $item['company'] ?? null,
             'text' => $item['text'] ?? '',
             'rating' => $item['rating'] ?? null,
             'avatar_url' => ! empty($item['avatar']) ? Storage::disk('public')->url($item['avatar']) : null,
         ]);
     }
 
+    $eyebrow = $data['eyebrow'] ?? '';
     $sectionTitle = $data['section_title'] ?? '';
     $subtext = $data['subtext'] ?? '';
 @endphp
 
-<section
-    class="block block-testimonials border-y border-line bg-white py-16 md:py-24"
-    data-type="testimonials"
-    data-display-style="{{ $displayStyle }}"
->
-    <div class="ce-container">
-        @if (filled($sectionTitle))
-            <h2 class="mb-3 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{{ $sectionTitle }}</h2>
-        @endif
-        @if (filled($subtext))
-            <p class="mb-10 max-w-2xl text-ink-soft">{{ $subtext }}</p>
-        @elseif ($displayStyle !== 'stacked')
-            <div class="mb-10"></div>
-        @endif
+<x-block-section :data="$data" data-type="testimonials" class="block-testimonials" data-display-style="{{ $displayStyle }}">
+    <x-section-header :eyebrow="$eyebrow" :title="$sectionTitle" :intro="$subtext" />
 
+    <div @class(['mt-10' => filled($eyebrow) || filled($sectionTitle) || filled($subtext)])>
         @if ($displayStyle === 'carousel')
             <div class="ce-testimonial-carousel" data-testimonial-carousel>
                 <div class="ce-testimonial-track" data-testimonial-track tabindex="0">
@@ -86,17 +76,17 @@
                 @endif
             </div>
         @elseif ($displayStyle === 'stacked')
-            <div class="mx-auto flex max-w-3xl flex-col gap-10">
+            <div class="mx-auto flex max-w-3xl flex-col gap-6">
                 @foreach ($items as $item)
                     @include('blocks.partials.testimonial-card', ['item' => $item, 'variant' => 'stacked'])
                 @endforeach
             </div>
         @else
-            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 md:grid-cols-2">
                 @foreach ($items as $item)
                     @include('blocks.partials.testimonial-card', ['item' => $item, 'variant' => 'grid'])
                 @endforeach
             </div>
         @endif
     </div>
-</section>
+</x-block-section>

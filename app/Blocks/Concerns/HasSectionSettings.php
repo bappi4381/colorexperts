@@ -38,14 +38,14 @@ trait HasSectionSettings
                         ->label('Background')
                         ->options([
                             'white' => 'White',
-                            'light_gray' => 'Light gray',
-                            'brand_dark' => 'Brand dark',
+                            'light_gray' => 'Grey (paper)',
+                            'brand_dark' => 'Accent',
                             'custom' => 'Custom color',
                         ])
                         ->required()
                         ->default('white')
                         ->live()
-                        ->helperText('Pick a preset background, or choose Custom to set your own color.'),
+                        ->helperText('White, grey (paper), or accent. Custom keeps a saved hex when needed.'),
                     ColorPicker::make('custom_background_color')
                         ->label('Custom background color')
                         ->helperText('Used only when Background is set to Custom.')

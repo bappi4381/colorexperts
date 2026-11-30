@@ -20,10 +20,11 @@ it('registers new d1 block types and section settings defaults on every block', 
             expect($defaults)->toHaveKey($key);
         }
 
-        expect($defaults['background'])->toBe('white')
+        expect($defaults)->toHaveKey('background')
             ->and($defaults['spacing'])->toBe('normal')
             ->and($defaults['hidden'])->toBeFalse()
-            ->and($defaults['custom_background_color'])->toBeNull();
+            ->and($defaults['custom_background_color'])->toBeNull()
+            ->and(in_array($defaults['background'], ['white', 'light_gray', 'brand_dark', 'custom'], true))->toBeTrue();
     }
 });
 

@@ -5,29 +5,44 @@
     $subheading = $data['subheading'] ?? ($data['text'] ?? '');
     $buttonLabel = $data['button_label'] ?? '';
     $buttonUrl = $data['button_url'] ?? '';
+    $secondaryLabel = $data['secondary_button_label'] ?? '';
+    $secondaryUrl = $data['secondary_button_url'] ?? '';
     $backgroundImage = $data['background_image'] ?? null;
-    $textColor = $data['text_color'] ?? 'light';
-    $isLight = $textColor === 'light';
 @endphp
 
-<section class="block block-cta-banner ce-container py-16 md:py-24" data-type="cta_banner">
-    <div
-        class="relative overflow-hidden rounded-2xl px-8 py-12 md:px-12 md:py-16 {{ $isLight ? 'bg-ink text-white' : 'bg-paper-deep text-ink' }}"
-        @if (filled($backgroundImage))
-            style="background-image: url('{{ Storage::disk('public')->url($backgroundImage) }}'); background-size: cover; background-position: center;"
-        @endif
-    >
-        @if (filled($backgroundImage))
-            <div class="absolute inset-0 {{ $isLight ? 'bg-ink/70' : 'bg-white/70' }}"></div>
-        @endif
-        <div class="relative max-w-2xl">
-            <h2 class="font-display text-3xl font-extrabold tracking-tight md:text-5xl">{{ $heading }}</h2>
-            @if (filled($subheading))
-                <p class="mt-4 text-base md:text-lg {{ $isLight ? 'text-white/75' : 'text-ink-soft' }}">{{ $subheading }}</p>
+<x-block-section
+    :data="$data"
+    :force-accent="true"
+    :contain="false"
+    data-type="cta_banner"
+    class="block-cta-banner relative overflow-hidden"
+>
+    @if (filled($backgroundImage))
+        <div
+            class="absolute inset-0 bg-cover bg-center"
+            style="background-image: url('{{ Storage::disk('public')->url($backgroundImage) }}');"
+            aria-hidden="true"
+        ></div>
+        <div class="absolute inset-0 bg-[var(--ce-accent)]/80" aria-hidden="true"></div>
+    @endif
+
+    <div class="ce-container relative flex flex-wrap items-center justify-between gap-6 py-4">
+        <div class="min-w-0 flex-1 basis-[420px]">
+            @if (filled($heading))
+                <h2 class="text-[32px] font-bold leading-[1.2] tracking-[-0.015em] text-white">{{ $heading }}</h2>
             @endif
+            @if (filled($subheading))
+                <p class="mt-2.5 text-[17px] text-white/90">{{ $subheading }}</p>
+            @endif
+        </div>
+
+        <div class="flex flex-wrap gap-3">
             @if (filled($buttonLabel) && filled($buttonUrl))
-                <a href="{{ $buttonUrl }}" class="ce-btn-primary mt-8">{{ $buttonLabel }}</a>
+                <a href="{{ $buttonUrl }}" class="ce-btn-on-accent">{{ $buttonLabel }}</a>
+            @endif
+            @if (filled($secondaryLabel) && filled($secondaryUrl))
+                <a href="{{ $secondaryUrl }}" class="ce-btn-on-dark">{{ $secondaryLabel }}</a>
             @endif
         </div>
     </div>
-</section>
+</x-block-section>

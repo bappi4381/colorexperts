@@ -33,11 +33,12 @@ class ClientsLogosBlock extends Block
     {
         return $this->withSectionDefaults([
             // Stores filter IDs / counts only — logo files stay on Client media.
-            'section_title' => '',
+            'section_title' => 'Trusted by e-commerce brands worldwide',
             'subtext' => '',
             'source' => 'collection',
             'division_filter' => null,
             'max_count' => null,
+            'background' => 'light_gray',
         ]);
     }
 

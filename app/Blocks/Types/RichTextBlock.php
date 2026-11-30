@@ -4,6 +4,7 @@ namespace App\Blocks\Types;
 
 use App\Blocks\Block;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TextInput;
 
 class RichTextBlock extends Block
 {
@@ -30,6 +31,8 @@ class RichTextBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
+            'section_title' => '',
             'content' => '',
         ]);
     }
@@ -37,6 +40,12 @@ class RichTextBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the section.'),
+            TextInput::make('section_title')
+                ->label('Section title')
+                ->helperText('Optional heading above the rich text.'),
             RichEditor::make('content')
                 ->label('Content')
                 ->required()

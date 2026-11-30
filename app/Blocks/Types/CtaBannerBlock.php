@@ -36,8 +36,11 @@ class CtaBannerBlock extends Block
             'subheading' => '',
             'button_label' => '',
             'button_url' => '',
+            'secondary_button_label' => '',
+            'secondary_button_url' => '',
             'background_image' => null,
             'text_color' => 'light',
+            'background' => 'brand_dark',
         ]);
     }
 
@@ -52,14 +55,21 @@ class CtaBannerBlock extends Block
                 ->label('Subheading')
                 ->helperText('Short supporting message.'),
             TextInput::make('button_label')
-                ->label('Button label')
+                ->label('Primary button label')
                 ->required()
-                ->helperText('Text on the button.'),
+                ->helperText('Text on the primary button.'),
             TextInput::make('button_url')
-                ->label('Button URL')
+                ->label('Primary button URL')
                 ->url()
                 ->required()
-                ->helperText('Where the button should go.'),
+                ->helperText('Where the primary button should go.'),
+            TextInput::make('secondary_button_label')
+                ->label('Secondary button label')
+                ->helperText('Optional second button (outline).'),
+            TextInput::make('secondary_button_url')
+                ->label('Secondary button URL')
+                ->url()
+                ->helperText('Where the secondary button should go.'),
             FileUpload::make('background_image')
                 ->label('Background image')
                 ->image()
@@ -75,7 +85,7 @@ class CtaBannerBlock extends Block
                 ])
                 ->required()
                 ->default('light')
-                ->helperText('Choose light text on dark backgrounds, or dark text on light ones.'),
+                ->helperText('Kept for older pages; the accent band uses light text.'),
             ...$this->sectionSettingsSchema(),
         ];
     }

@@ -8,6 +8,7 @@ use App\Models\Page;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 
@@ -36,7 +37,9 @@ class ServicesGridBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
             'section_title' => '',
+            'intro_text' => '',
             'cards' => [],
             'more_label' => null,
             'more_url' => null,
@@ -46,9 +49,16 @@ class ServicesGridBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title, e.g. Services.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the services grid.'),
+            Textarea::make('intro_text')
+                ->label('Intro text')
+                ->rows(2)
+                ->helperText('One-line intro under the title.'),
             Repeater::make('cards')
                 ->label('Cards')
                 ->helperText('Each card can be filled in manually or linked to a published page.')
@@ -72,8 +82,14 @@ class ServicesGridBlock extends Block
                         ->helperText('Optional icon for the card.'),
                     TextInput::make('title')
                         ->label('Title')
-                        ->helperText('Shown on the card. Leave blank when using a page if you want the page title later.')
-                        ->visible(fn (Get $get): bool => $get('mode') !== 'page'),
+                        ->helperText('Shown on the card. Leave blank when using a page if you want the page title.'),
+                    Textarea::make('description')
+                        ->label('Description')
+                        ->rows(2)
+                        ->helperText('Short card description under the title.'),
+                    TextInput::make('price_from')
+                        ->label('Price from')
+                        ->helperText('Optional, e.g. From $0.49 per image.'),
                     TextInput::make('link')
                         ->label('Link')
                         ->url()
@@ -87,7 +103,7 @@ class ServicesGridBlock extends Block
                             ->orderBy('title')
                             ->pluck('title', 'id')
                             ->all())
-                        ->helperText('The published page this card represents. Title and link can be resolved on the front.')
+                        ->helperText('The published page this card represents.')
                         ->visible(fn (Get $get): bool => $get('mode') === 'page')
                         ->required(fn (Get $get): bool => $get('mode') === 'page'),
                 ])

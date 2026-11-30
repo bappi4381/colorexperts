@@ -34,18 +34,23 @@ class TestimonialsBlock extends Block
     {
         return $this->withSectionDefaults([
             // Stores source / IDs / max_count / display_style only — never embed testimonial text in block JSON.
+            'eyebrow' => '',
             'section_title' => '',
             'subtext' => '',
             'source' => 'all',
             'testimonial_ids' => [],
             'max_count' => 5,
             'display_style' => 'carousel',
+            'background' => 'light_gray',
         ]);
     }
 
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title, e.g. Clients.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the testimonials.'),

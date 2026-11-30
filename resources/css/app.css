@@ -75,6 +75,11 @@
         @apply border-y border-line bg-paper py-20;
     }
 
+    .ce-section.ce-section-compact,
+    .ce-section-alt.ce-section-compact {
+        padding-block: 2rem;
+    }
+
     .ce-eyebrow {
         font-size: 13px;
         font-weight: 600;
@@ -146,6 +151,40 @@
     .ce-btn-on-dark:hover {
         background: rgba(255, 255, 255, 0.16);
         border-color: #ffffff;
+    }
+
+    .ce-btn-on-accent {
+        background: #ffffff;
+        color: var(--color-ink);
+        border: 1px solid #ffffff;
+    }
+
+    .ce-btn-on-accent:hover {
+        background: color-mix(in srgb, #ffffff 90%, var(--color-ink));
+    }
+
+    .ce-icon-tile {
+        display: inline-flex;
+        height: 44px;
+        width: 44px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--ce-accent) 10%, white);
+        color: var(--ce-accent);
+    }
+
+    .ce-icon-tile-circle {
+        display: inline-flex;
+        height: 44px;
+        width: 44px;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: var(--ce-accent);
+        color: #ffffff;
     }
 
     /* Legacy aliases used by existing blocks — restyled to new tokens */
@@ -284,13 +323,8 @@
 
 @media (min-width: 768px) {
     .ce-testimonial-track {
-        grid-auto-columns: minmax(48%, 1fr);
-    }
-}
-
-@media (min-width: 1024px) {
-    .ce-testimonial-track {
-        grid-auto-columns: minmax(32%, 1fr);
+        grid-auto-columns: minmax(calc(50% - 0.75rem), 1fr);
+        gap: 1.5rem;
     }
 }
 

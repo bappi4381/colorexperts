@@ -33,6 +33,7 @@ class StepsBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
             'section_title' => '',
             'intro_text' => '',
             'items' => [],
@@ -42,6 +43,9 @@ class StepsBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title, e.g. How it works.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the steps.'),

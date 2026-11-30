@@ -33,6 +33,8 @@ class ImageTextBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
+            'section_title' => '',
             'image' => null,
             'text' => '',
             'side' => 'left',
@@ -44,6 +46,12 @@ class ImageTextBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the section.'),
+            TextInput::make('section_title')
+                ->label('Section title')
+                ->helperText('Optional heading above the image and text.'),
             FileUpload::make('image')
                 ->label('Image')
                 ->image()

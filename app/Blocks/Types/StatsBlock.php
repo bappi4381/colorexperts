@@ -32,7 +32,9 @@ class StatsBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
             'section_title' => '',
+            'intro_text' => '',
             'items' => [],
             'cta_label' => null,
             'cta_url' => null,
@@ -42,9 +44,15 @@ class StatsBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the stats, e.g. Why choose us.'),
+            TextInput::make('intro_text')
+                ->label('Intro text')
+                ->helperText('Optional one-line intro under the title.'),
             Repeater::make('items')
                 ->label('Items')
                 ->helperText('Add each highlight as its own row.')

@@ -33,6 +33,7 @@ class LatestPostsBlock extends Block
     {
         return $this->withSectionDefaults([
             // Stores count / category_id only — never embed full post records.
+            'eyebrow' => '',
             'section_title' => '',
             'subtext' => '',
             'count' => 3,
@@ -43,6 +44,9 @@ class LatestPostsBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the posts.'),

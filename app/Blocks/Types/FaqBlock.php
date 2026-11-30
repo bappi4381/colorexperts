@@ -32,6 +32,9 @@ class FaqBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
+            'section_title' => '',
+            'intro_text' => '',
             'items' => [],
         ]);
     }
@@ -39,6 +42,16 @@ class FaqBlock extends Block
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title.'),
+            TextInput::make('section_title')
+                ->label('Section title')
+                ->helperText('Optional heading above the FAQ list.'),
+            Textarea::make('intro_text')
+                ->label('Intro text')
+                ->rows(2)
+                ->helperText('Optional one-line intro under the title.'),
             Repeater::make('items')
                 ->label('Questions')
                 ->helperText('Add each question and its answer.')

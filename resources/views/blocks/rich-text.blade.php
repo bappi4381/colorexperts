@@ -1,5 +1,12 @@
-<section class="block block-rich-text ce-container py-14 md:py-20" data-type="rich_text">
-    <div class="prose prose-neutral max-w-3xl prose-headings:font-display prose-headings:tracking-tight prose-a:text-[color:var(--ce-accent)]">
+@php
+    $eyebrow = $data['eyebrow'] ?? '';
+    $sectionTitle = $data['section_title'] ?? '';
+@endphp
+
+<x-block-section :data="$data" data-type="rich_text" class="block-rich-text">
+    <x-section-header :eyebrow="$eyebrow" :title="$sectionTitle" class="mb-8" />
+
+    <div class="prose prose-neutral max-w-3xl prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-[color:var(--ce-accent)]">
         {!! $data['content'] ?? '' !!}
     </div>
-</section>
+</x-block-section>
