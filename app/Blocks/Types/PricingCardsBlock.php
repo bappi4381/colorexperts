@@ -39,9 +39,13 @@ class PricingCardsBlock extends Block
             'section_title' => '',
             'intro_text' => '',
             'source' => 'division_tree',
+            'layout' => 'cards',
             'pricing_plan_ids' => [],
             'group_node_id' => null,
             'max_count' => null,
+            'bulk_discount_note' => '',
+            'view_all_label' => 'View all pricing',
+            'view_all_url' => '',
             'free_trial_label' => 'Free Trial',
             'contact_label' => 'Contact Us',
             'quote_label' => 'Get a Quote',
@@ -76,6 +80,28 @@ class PricingCardsBlock extends Block
                 ->default('division_tree')
                 ->live()
                 ->helperText('Blocks store mode/IDs only — prices always come from the Pricing library.'),
+            Select::make('layout')
+                ->label('Layout')
+                ->options([
+                    'cards' => 'Cards (list or tiers by plan style)',
+                    'matrix' => 'How we quote matrix (Video home)',
+                ])
+                ->required()
+                ->default('cards')
+                ->live(),
+            TextInput::make('bulk_discount_note')
+                ->label('Bulk discount note')
+                ->maxLength(255)
+                ->visible(fn (Get $get): bool => $get('layout') === 'matrix')
+                ->helperText('Shown under the matrix, e.g. 20% Off on Bulk Video Editing Services.'),
+            TextInput::make('view_all_label')
+                ->label('View all pricing label')
+                ->maxLength(60)
+                ->visible(fn (Get $get): bool => $get('layout') === 'matrix'),
+            TextInput::make('view_all_url')
+                ->label('View all pricing URL')
+                ->maxLength(255)
+                ->visible(fn (Get $get): bool => $get('layout') === 'matrix'),
             Select::make('pricing_plan_ids')
                 ->label('Plans')
                 ->multiple()

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\PricingButtonMode;
+use App\Enums\PricingDisplayStyle;
 use App\Enums\PricingMediaType;
 use App\Enums\PricingStartsFromMode;
 use App\Models\Division;
@@ -39,6 +40,26 @@ class PricingPlanFactory extends Factory
             'discount_percent' => 40,
             'is_featured' => false,
             'is_active' => true,
+            'display_style' => PricingDisplayStyle::List,
+            'factors' => null,
+            'factors_note' => null,
         ];
+    }
+
+    public function tiersStyle(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'display_style' => PricingDisplayStyle::Tiers,
+            'unit_label' => '/hour',
+            'factors_note' => 'Pricing varies based on the following factors:',
+            'factors' => ['Duration', 'Complexity'],
+        ]);
+    }
+
+    public function forDivision(Division $division): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'division_id' => $division->id,
+        ]);
     }
 }

@@ -30,7 +30,7 @@ class PricingService
         }
 
         return PricingPlan::query()
-            ->with(['items', 'media', 'page.division'])
+            ->with(['items', 'tiers', 'media', 'page.division'])
             ->find($planId);
     }
 
@@ -48,7 +48,7 @@ class PricingService
                 $nodes = PricingNode::query()
                     ->where('division_id', $divisionId)
                     ->where('is_active', true)
-                    ->with(['plan.items', 'plan.page'])
+                    ->with(['plan.items', 'plan.tiers', 'plan.page'])
                     ->orderBy('sort_order')
                     ->get();
 
@@ -72,7 +72,7 @@ class PricingService
         }
 
         $plans = PricingPlan::query()
-            ->with(['items', 'media', 'page.division'])
+            ->with(['items', 'tiers', 'media', 'page.division'])
             ->whereIn('id', $ids)
             ->visible()
             ->get()
@@ -205,7 +205,7 @@ class PricingService
         $plans = $planIds === []
             ? collect()
             : PricingPlan::query()
-                ->with(['items', 'media', 'page.division'])
+                ->with(['items', 'tiers', 'media', 'page.division'])
                 ->whereIn('id', $planIds)
                 ->get()
                 ->keyBy('id');

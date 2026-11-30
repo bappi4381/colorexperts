@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Enums\PricingButtonMode;
+use App\Enums\PricingDisplayStyle;
 use App\Enums\PricingMediaType;
 use App\Enums\PricingStartsFromMode;
 use App\Models\Concerns\BelongsToDivision;
@@ -43,6 +44,9 @@ class PricingPlan extends Model implements HasMedia
         'discount_percent',
         'is_featured',
         'is_active',
+        'display_style',
+        'factors',
+        'factors_note',
     ];
 
     /**
@@ -54,10 +58,12 @@ class PricingPlan extends Model implements HasMedia
             'media_type' => PricingMediaType::class,
             'button_mode' => PricingButtonMode::class,
             'starts_from_mode' => PricingStartsFromMode::class,
+            'display_style' => PricingDisplayStyle::class,
             'starts_from' => 'decimal:2',
             'discount_percent' => 'integer',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'factors' => 'array',
         ];
     }
 
@@ -78,9 +84,32 @@ class PricingPlan extends Model implements HasMedia
         return $this->hasMany(PricingItem::class)->orderBy('sort_order');
     }
 
+    public function tiers(): HasMany
+    {
+        return $this->hasMany(PricingTier::class)->orderBy('sort_order');
+    }
+
     public function nodes(): HasMany
     {
         return $this->hasMany(PricingNode::class, 'plan_id');
+    }
+
+    public function usesTiers(): bool
+    {
+        return $this->display_style === PricingDisplayStyle::Tiers;
+    }
+
+    /**
+     * Signature of tier prices for comparing whether categories share the same matrix.
+     */
+    public function tierPriceSignature(): string
+    {
+        $tiers = $this->relationLoaded('tiers') ? $this->tiers : $this->tiers()->get();
+
+        return $tiers
+            ->sortBy('sort_order')
+            ->map(fn (PricingTier $tier): string => strtolower($tier->name).':'.$tier->price.':'.($tier->unit ?? ''))
+            ->implode('|');
     }
 
     public function title(): string

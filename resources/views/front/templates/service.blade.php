@@ -3,7 +3,7 @@
     $hasHeroFirst = ($blocks[0]['type'] ?? null) === 'hero';
     $plan = $page->relationLoaded('pricingPlan')
         ? $page->pricingPlan
-        : $page->pricingPlan()->with(['items', 'media'])->where('is_active', true)->first();
+        : $page->pricingPlan()->with(['items', 'tiers', 'media'])->where('is_active', true)->first();
 @endphp
 
 <article>
@@ -31,14 +31,20 @@
     @if ($plan)
         @php
             $startsFrom = $plan->startsFrom();
-            $priceTitle = $startsFrom !== null
-                ? 'Starts from $'.number_format((float) $startsFrom, 2)
-                : $plan->title();
+            $priceTitle = $plan->usesTiers()
+                ? $plan->title()
+                : ($startsFrom !== null
+                    ? 'Starts from $'.number_format((float) $startsFrom, 2)
+                    : $plan->title());
         @endphp
         <x-section eyebrow="Pricing" :title="$priceTitle" intro="Sample pricing for this service." :alt="true">
-            <div class="mx-auto max-w-xl">
-                <x-price-list :plan="$plan" :division="$division" />
-            </div>
+            @if ($plan->usesTiers())
+                <x-price-tiers :plan="$plan" :division="$division" />
+            @else
+                <div class="mx-auto max-w-xl">
+                    <x-price-list :plan="$plan" :division="$division" />
+                </div>
+            @endif
         </x-section>
     @endif
 

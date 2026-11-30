@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\PricingItem;
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
+use App\Models\PricingTier;
 use App\Observers\DivisionObserver;
 use App\Observers\MenuItemObserver;
 use App\Observers\MenuObserver;
@@ -17,6 +18,7 @@ use App\Observers\PageObserver;
 use App\Observers\PricingItemObserver;
 use App\Observers\PricingNodeObserver;
 use App\Observers\PricingPlanObserver;
+use App\Observers\PricingTierObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
 use App\Services\PricingService;
@@ -46,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Division::observe(DivisionObserver::class);
         PricingPlan::observe(PricingPlanObserver::class);
         PricingItem::observe(PricingItemObserver::class);
+        PricingTier::observe(PricingTierObserver::class);
         PricingNode::observe(PricingNodeObserver::class);
     }
 }

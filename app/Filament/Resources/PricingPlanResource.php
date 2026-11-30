@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\PricingButtonMode;
+use App\Enums\PricingDisplayStyle;
 use App\Enums\PricingMediaType;
 use App\Enums\PricingStartsFromMode;
 use App\Filament\Concerns\HasDivisionContext;
@@ -80,6 +81,16 @@ class PricingPlanResource extends Resource
                             )->all())
                             ->required()
                             ->default(PricingButtonMode::FreeTrialAndQuote->value),
+                        Forms\Components\Select::make('display_style')
+                            ->label('Display style')
+                            ->options(collect(PricingDisplayStyle::cases())->mapWithKeys(
+                                fn (PricingDisplayStyle $style): array => [$style->value => $style->getLabel()]
+                            )->all())
+                            ->required()
+                            ->default(PricingDisplayStyle::List->value)
+                            ->live()
+                            ->helperText(fn (Get $get): string => PricingDisplayStyle::tryFrom((string) $get('display_style'))?->getDescription()
+                                ?? 'Choose list (Image) or tiers (Video).'),
                         Forms\Components\Toggle::make('is_featured')
                             ->label('Featured'),
                         Forms\Components\Toggle::make('is_active')
@@ -117,7 +128,8 @@ class PricingPlanResource extends Resource
                             ->url()
                             ->visible(fn (Get $get): bool => $get('media_type') === PricingMediaType::Video->value),
                     ])
-                    ->columns(2),
+                    ->columns(2)
+                    ->visible(fn (Get $get): bool => $get('display_style') !== PricingDisplayStyle::Tiers->value),
                 Forms\Components\Section::make('Numbers')
                     ->schema([
                         Forms\Components\Select::make('starts_from_mode')
@@ -147,7 +159,8 @@ class PricingPlanResource extends Resource
                             ->minValue(0)
                             ->maxValue(100),
                     ])
-                    ->columns(2),
+                    ->columns(2)
+                    ->visible(fn (Get $get): bool => $get('display_style') !== PricingDisplayStyle::Tiers->value),
                 Forms\Components\Section::make('Items')
                     ->schema([
                         Forms\Components\Textarea::make('bulk_paste_input')
@@ -222,7 +235,46 @@ class PricingPlanResource extends Resource
                             ])
                             ->columns(2)
                             ->columnSpanFull(),
-                    ]),
+                    ])
+                    ->visible(fn (Get $get): bool => $get('display_style') !== PricingDisplayStyle::Tiers->value),
+                Forms\Components\Section::make('Tiers')
+                    ->schema([
+                        Forms\Components\Repeater::make('tiers')
+                            ->relationship()
+                            ->orderColumn('sort_order')
+                            ->reorderable()
+                            ->collapsible()
+                            ->defaultItems(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('name')
+                                    ->label('Name')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('price')
+                                    ->label('Price')
+                                    ->required()
+                                    ->maxLength(50),
+                                Forms\Components\TextInput::make('unit')
+                                    ->label('Unit')
+                                    ->default('/hour')
+                                    ->maxLength(50),
+                                Forms\Components\Toggle::make('is_featured')
+                                    ->label('Featured'),
+                            ])
+                            ->columns(2)
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('factors_note')
+                            ->label('Factors note')
+                            ->default('Pricing varies based on the following factors:')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        Forms\Components\TagsInput::make('factors')
+                            ->label('Factors')
+                            ->placeholder('Add a factor')
+                            ->helperText('Press Enter after each factor.')
+                            ->columnSpanFull(),
+                    ])
+                    ->visible(fn (Get $get): bool => $get('display_style') === PricingDisplayStyle::Tiers->value),
             ]);
     }
 
@@ -240,9 +292,15 @@ class PricingPlanResource extends Resource
                 Tables\Columns\TextColumn::make('division.name')
                     ->label('Owner')
                     ->placeholder('—'),
+                Tables\Columns\TextColumn::make('display_style')
+                    ->label('Style')
+                    ->badge(),
                 Tables\Columns\TextColumn::make('items_count')
                     ->counts('items')
                     ->label('Items'),
+                Tables\Columns\TextColumn::make('tiers_count')
+                    ->counts('tiers')
+                    ->label('Tiers'),
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean(),
