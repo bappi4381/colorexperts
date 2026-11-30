@@ -11,6 +11,8 @@ Design reference: `design-demo.html` (browser e open kore dekhun). Build prompts
 
 - [x] `/` = **Image division default** (decided). Top nav e 3ta division: **Image Editing**, **Video Production**, **IT Services**
 - [x] **IT Services te Quote ar Payment thakbe na** (decided). Quote, Payment, Upload sudhu Image + Video te. IT er primary CTA = **Contact Us**
+- [x] **IT te Pricing page nai** (decided). IT menu/footer e Pricing link, price block kichu thakbe na
+- [x] Quote file upload = **A: chunked/resumable upload** (decided, 500MB/file; Image 10 files, Video 5 files). Notun JS library lagbe, install korar age library er naam bole approval nite hobe
 - [x] Payment gateway: **PayPal** (decided)
 - [x] Payment amount: **Job ID theke server-side fixed amount**, customer change korte parbe na (decided, safe option)
 - [x] Quote/order notification email: **`.env` theke set hobe** (decided). Code e hardcode kora jabe na
@@ -119,12 +121,18 @@ Video te ekoi tier ($15/$20/$25) ekbar upore dekhano, category wise shudhu facto
 - [ ] 3.9 `<x-price-list>` ar `<x-price-tiers>` component
 - [ ] 3.10 `PricingCardsBlock` / `PricingTableBlock` e duto style render
 - [ ] 3.11 Seeder: Video (Video Editing, Audio Editing, Storyboarding, 2D, 3D) ar Image pricing data
-- [ ] 3.12 IT te quote nai, tai IT pricing page lagbe kina decide kora. Lagle shudhu info (Get a Quote button chara, CTA = Contact Us), `tiers` style use kora jay
+- [x] 3.12 IT te pricing page nai (decided)
+- [ ] 3.13 Video home e compact **"How we quote" matrix** (`<x-price-matrix>`): row = service (Video Editing, Audio Editing, Story Boarding, 2D, 3D), column = Basic / Medium / Advanced ($15/h, $20/h, $25/h), tarpor "View all pricing" link, editable bulk-discount note (jemon "20% Off on Bulk Video Editing Services"), Get a Quote button. Data `pricing_tiers` theke, pricing page e tier card, home e matrix (ekoi data, duto display)
 
 ## Phase 4: Shared pages (Quote, Payment, Upload)
 
 - [ ] 4.1 Quote (**Image + Video only, IT te nai**): migration `quote_requests`, controller, form (division pre-select, service dropdown), admin email notification (recipient `.env` / `config` theke, e.g. `QUOTE_NOTIFICATION_EMAIL`, optional division wise alada email; `.env.example` e key add kora)
 - [ ] 4.2 Filament `QuoteRequestResource` (list + status)
+- [ ] 4.2a Quote form **block** (`quote_form`): `/get-a-quote` page chara Image/Video er jekono page e (home, service page) embed kora jay, jemon reference er Video home. IT te dekhabe na
+- [ ] 4.2b Form variant: Image = 1 step (Upload, Full Name*, Phone, Website, Return file type, Services, Email*, Instructions*, Submit). Video = multi-step wizard, **Step 1 = Upload** (Previous disabled), baki step field list confirm korte hobe
+- [ ] 4.2c Chunked upload (option A): chunk endpoint + temp storage + cleanup command, extension allowlist, rate limit, library approval
+- [ ] 4.2d Disk/retention: 10 x 500MB = 5GB per request hote pare. Hosting disk quota check, closed quote er attachment N din pore auto-delete
+- [ ] 4.2e "We usually reply within X minutes" text admin settings theke edit (reference e Image page e 30 min, Video e 10 min, mismatch; real SLA onujayi)
 - [ ] 4.3 Payment page (**Image + Video only, IT te nai**): form (Pay To fixed, Job ID, Amount **read-only, Job ID dile server theke auto-fill**) + PayPal button
 - [ ] 4.4 Upload Files (**Image + Video only, IT te nai**): WeTransfer link button + FTP Request form
 - [ ] 4.5 Contact form (**IT Services er primary CTA**, division pre-select; Image/Video o use korbe)
@@ -152,7 +160,7 @@ Flow: Quote request, admin quote/invoice dey + Job ID, client file upload, kaj, 
 - [x] 5.1 `/` = Image Editing home (ekhonkar `DivisionHomeController` already eta kore, kono change lagbe na). Video Production `/video`, IT Services `/it`
 - [ ] 5.1a Image home e Video/IT er jonno choto "Our other services" strip (visitor ra 3 division chine)
 - [ ] 5.2 Image division: hero (before/after), services, pricing, FAQ
-- [ ] 5.3 Video division: showreel hero, service list, pricing
+- [ ] 5.3 Video division home (reference: Color Grading page): hero (image/video bg) + Get a Quote, "Services we offer" (3 icon item), "How we quote" matrix (3.13), bulk discount note, embedded quote form (4.2a), testimonials, blog
 - [ ] 5.4 IT division: hero, service list, case study cards. CTA = Contact Us. Quote, Payment, Upload link kothao dekhabe na
 - [ ] 5.5 `PageSeeder` e demo blocks seed (ekhon `blocks => []`, blank dekhay)
 - [ ] 5.6 Pricing page: division tab + price table per category
