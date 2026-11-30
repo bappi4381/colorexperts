@@ -52,6 +52,47 @@ class SettingsService
         return $setting;
     }
 
+    public function primaryPhone(?Division $division = null): ?string
+    {
+        $phones = $this->get('phones', [], $division);
+
+        if (! is_array($phones) || $phones === []) {
+            return null;
+        }
+
+        $first = $phones[0] ?? null;
+
+        if (is_array($first) && filled($first['number'] ?? null)) {
+            return (string) $first['number'];
+        }
+
+        return null;
+    }
+
+    public function primaryEmail(?Division $division = null): ?string
+    {
+        $emails = $this->get('emails', [], $division);
+
+        if (! is_array($emails) || $emails === []) {
+            return null;
+        }
+
+        $first = $emails[0] ?? null;
+
+        if (is_array($first) && filled($first['email'] ?? null)) {
+            return (string) $first['email'];
+        }
+
+        return null;
+    }
+
+    public function address(?Division $division = null): ?string
+    {
+        $address = $this->get('address', null, $division);
+
+        return filled($address) ? (string) $address : null;
+    }
+
     /**
      * @return array<string, mixed>
      */

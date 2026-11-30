@@ -4,6 +4,7 @@ use App\Models\Division;
 use Database\Seeders\DivisionSeeder;
 use Database\Seeders\MenuSeeder;
 use Database\Seeders\PageSeeder;
+use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -36,6 +37,28 @@ it('shows all three division names in navigation with the correct active divisio
     'video home' => ['/video', 'Video Production'],
     'it home' => ['/it', 'IT Services'],
 ]);
+
+it('renders the utility bar header and footer shell', function () {
+    $this->seed(SettingsSeeder::class);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('+97150-2036-939', false)
+        ->assertSee('info@colorexpertsbd.com', false)
+        ->assertSee('Upload Files', false)
+        ->assertSee('Payment', false)
+        ->assertSee('Get a Quote', false)
+        ->assertSee('Services', false)
+        ->assertSee('Company', false)
+        ->assertSee('Privacy Policy', false)
+        ->assertDontSee('ce-has-hero', false);
+
+    $this->get('/it')
+        ->assertOk()
+        ->assertSee('Contact Us', false)
+        ->assertDontSee('Upload Files', false)
+        ->assertDontSee('>Payment<', false);
+});
 
 it('seeds quote payment flags and primary cta helpers per division', function () {
     $image = Division::image();

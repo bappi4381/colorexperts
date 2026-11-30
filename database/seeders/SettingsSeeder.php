@@ -17,13 +17,17 @@ class SettingsSeeder extends Seeder
 
         $defaults = [
             'company_name' => 'Color Experts',
-            'address' => '',
+            'address' => '358 Foxridge Dr Sw, Leesburg, Virginia 20175, United States',
             'registration_lines' => '',
-            'phones' => [],
-            'emails' => [],
+            'phones' => [
+                ['label' => 'Main', 'number' => '+97150-2036-939'],
+            ],
+            'emails' => [
+                ['label' => 'Main', 'email' => 'info@colorexpertsbd.com'],
+            ],
             'social' => [],
             'header_text' => '',
-            'footer_text' => '',
+            'footer_text' => 'Color Experts International, Inc. is a photo manipulation and graphic design service provider with more than 30 years of experience in the image editing industry.',
             'scripts_head' => '',
             'scripts_body' => '',
         ];

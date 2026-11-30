@@ -7,7 +7,7 @@
         $isPricingTemplate = $page->template === \App\Enums\PageTemplate::Pricing;
     @endphp
 
-    <article @class(['pt-20 md:pt-24' => $isPricingTemplate && ! $hasHeroFirst])>
+    <article>
         @if ($isPricingTemplate)
             @include('front.templates.pricing', [
                 'division' => $division,
@@ -15,7 +15,7 @@
             ])
         @else
             @unless ($hasHeroFirst)
-                <header class="ce-container {{ blank($blocks) ? 'pt-28' : 'pt-32' }} pb-10 md:pt-36">
+                <header class="ce-container pb-10 pt-12 md:pt-16">
                     <p class="ce-eyebrow">{{ $division->name }}</p>
                     <h1 class="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
                         {{ $page->title }}
