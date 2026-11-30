@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\QuoteChunkUploadController;
+use App\Http\Controllers\Front\ContactController;
 use App\Http\Controllers\Front\DivisionHomeController;
 use App\Http\Controllers\Front\PageController;
 use App\Http\Controllers\Front\PaymentController;
 use App\Http\Controllers\Front\PayPalController;
 use App\Http\Controllers\Front\QuoteController;
+use App\Http\Controllers\Front\UploadFilesController;
 use App\Http\Controllers\PagePreviewController;
 use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,16 @@ Route::get('/get-a-quote', QuoteController::class)->name('front.quote');
 Route::get('/{prefix}/get-a-quote', QuoteController::class)
     ->whereIn('prefix', ['video', 'it'])
     ->name('front.division.quote');
+
+Route::get('/contact', ContactController::class)->name('front.contact');
+Route::get('/{prefix}/contact', ContactController::class)
+    ->whereIn('prefix', ['video', 'it'])
+    ->name('front.division.contact');
+
+Route::get('/upload-files', UploadFilesController::class)->name('front.upload-files');
+Route::get('/{prefix}/upload-files', UploadFilesController::class)
+    ->whereIn('prefix', ['video', 'it'])
+    ->name('front.division.upload-files');
 
 Route::get('/payment', [PaymentController::class, 'show'])->name('front.payment');
 Route::get('/payment/success', [PaymentController::class, 'success'])->name('front.payment.success');

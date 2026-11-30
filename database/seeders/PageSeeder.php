@@ -72,6 +72,13 @@ class PageSeeder extends Seeder
                 'template' => PageTemplate::Pricing,
                 'sort' => 20,
             ];
+
+            $pages[] = [
+                'slug' => $prefix === '' ? 'ftp-tutorial' : $prefix.'ftp-tutorial',
+                'title' => 'FTP Tutorial',
+                'template' => PageTemplate::Content,
+                'sort' => 75,
+            ];
         }
 
         foreach ($pages as $page) {
@@ -434,7 +441,7 @@ class PageSeeder extends Seeder
                     'button_label' => 'Get a Quote',
                     'button_url' => '/video/get-a-quote',
                     'secondary_button_label' => 'Contact Us',
-                    'secondary_button_url' => '/video-contact',
+                    'secondary_button_url' => '/video/contact',
                     'background' => 'brand_dark',
                 ]),
             ],
@@ -453,7 +460,7 @@ class PageSeeder extends Seeder
                     'heading' => '[Replace in admin] IT Services headline',
                     'subheading' => '[Replace in admin] Short supporting line for IT Services.',
                     'buttons' => [
-                        ['label' => 'Contact Us', 'url' => '/it-contact'],
+                        ['label' => 'Contact Us', 'url' => '/it/contact'],
                     ],
                     'stats' => [
                         ['value' => '[Replace]', 'label' => 'in admin'],
@@ -543,7 +550,7 @@ class PageSeeder extends Seeder
                     'heading' => '[Replace in admin] Talk to our IT team',
                     'subheading' => '[Replace in admin] No quote or payment flow — reach out and we will help.',
                     'button_label' => 'Contact Us',
-                    'button_url' => '/it-contact',
+                    'button_url' => '/it/contact',
                     'secondary_button_label' => '',
                     'secondary_button_url' => '',
                     'background' => 'brand_dark',

@@ -90,6 +90,23 @@ class ManageSettings extends Page implements HasForms
                                     ->minValue(1)
                                     ->maxLength(10)
                                     ->helperText('Shown under the quote form: “We usually reply within X minutes.”'),
+                                Forms\Components\TextInput::make('pay_to_name')
+                                    ->label('Pay to name')
+                                    ->maxLength(255)
+                                    ->helperText('Shown on the payment form.'),
+                                Forms\Components\TextInput::make('wetransfer_url')
+                                    ->label('WeTransfer URL')
+                                    ->url()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('ftp_software_url')
+                                    ->label('FTP software download URL')
+                                    ->url()
+                                    ->maxLength(255),
+                                Forms\Components\Textarea::make('upload_information')
+                                    ->label('File upload information')
+                                    ->rows(5)
+                                    ->columnSpanFull()
+                                    ->helperText('Shown on the Upload Files page.'),
                             ]),
                         Forms\Components\Tabs\Tab::make('Contact')
                             ->schema([
@@ -185,6 +202,10 @@ class ManageSettings extends Page implements HasForms
             'scripts_head',
             'scripts_body',
             'quote_reply_minutes',
+            'pay_to_name',
+            'wetransfer_url',
+            'ftp_software_url',
+            'upload_information',
         ];
 
         foreach ($keys as $key) {
@@ -222,6 +243,10 @@ class ManageSettings extends Page implements HasForms
             'scripts_head' => $settings->get('scripts_head', '', $division),
             'scripts_body' => $settings->get('scripts_body', '', $division),
             'quote_reply_minutes' => $settings->get('quote_reply_minutes', '30', $division),
+            'pay_to_name' => $settings->get('pay_to_name', 'Color Experts International, Inc', $division),
+            'wetransfer_url' => $settings->get('wetransfer_url', 'https://wetransfer.com/', $division),
+            'ftp_software_url' => $settings->get('ftp_software_url', 'https://filezilla-project.org/download.php?type=client', $division),
+            'upload_information' => $settings->get('upload_information', '', $division),
         ]);
     }
 }

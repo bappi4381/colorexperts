@@ -37,7 +37,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
             self::Form => 'Narrow centered form (quote, payment, upload, contact).',
             self::Content => 'General prose content (About, Terms, Career).',
             self::Standard => 'Legacy general content page (renders as Content).',
-            self::Contact => 'Contact details and form (renders as Form).',
+            self::Contact => 'Contact details and contact form.',
         };
     }
 

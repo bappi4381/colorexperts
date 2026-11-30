@@ -32,6 +32,9 @@ class SettingsSeeder extends Seeder
             'scripts_head' => '',
             'scripts_body' => '',
             'quote_reply_minutes' => '30',
+            'wetransfer_url' => 'https://wetransfer.com/',
+            'ftp_software_url' => 'https://filezilla-project.org/download.php?type=client',
+            'upload_information' => "Upload your project files through WeTransfer for a quick handoff, or request an FTP account when you need ongoing transfers.\n\nPlease include your Job ID in the WeTransfer message when you have one. For very large packages, FTP is usually the better option.",
         ];
 
         foreach ($defaults as $key => $value) {

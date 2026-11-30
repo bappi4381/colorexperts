@@ -1,7 +1,10 @@
 @php
+    use App\Enums\PageTemplate;
+
     $blocks = $page->blocks ?? [];
     $faqBlocks = collect($blocks)->filter(fn ($block) => ($block['type'] ?? null) === 'faq')->values()->all();
     $otherBlocks = collect($blocks)->reject(fn ($block) => in_array($block['type'] ?? null, ['faq', 'quote_form'], true))->values()->all();
+    $isContact = $page->resolvedTemplate() === PageTemplate::Contact;
 @endphp
 
 <article>
@@ -12,19 +15,12 @@
     />
 
     <x-section :alt="true">
-        @if ($division->has_quote)
+        @if ($isContact)
+            @livewire('contact-form', ['division' => $division], key('template-contact-'.$division->id.'-'.$page->id))
+        @elseif ($division->has_quote)
             @livewire('quote-form', ['division' => $division], key('template-quote-'.$division->id.'-'.$page->id))
         @else
-            <x-form-card :title="$page->title">
-                <p class="text-ink-soft">
-                    Use the contact details below or email us — a contact form will live here next.
-                </p>
-                <div class="mt-6">
-                    <a href="mailto:{{ app(\App\Services\SettingsService::class)->primaryEmail($division) ?? 'info@colorexpertsbd.com' }}" class="ce-btn-primary">
-                        Contact Us
-                    </a>
-                </div>
-            </x-form-card>
+            @livewire('contact-form', ['division' => $division], key('template-contact-fallback-'.$division->id.'-'.$page->id))
         @endif
     </x-section>
 

@@ -72,17 +72,23 @@ class MenuSeeder extends Seeder
         }
 
         if ($footer) {
+            $contactUrl = match ($division->slug) {
+                'video' => '/video/contact',
+                'it' => '/it/contact',
+                default => '/contact',
+            };
+
             $this->replaceMenuItems($footer, [
                 ['title' => 'About', 'slug' => $prefix.'about'],
                 ['title' => 'Blog', 'slug' => $prefix.'blog'],
                 ['title' => 'Career', 'slug' => $prefix.'career'],
-                ['title' => 'Contact', 'slug' => $prefix.'contact'],
+                ['title' => 'Contact', 'url' => $contactUrl],
             ]);
         }
     }
 
     /**
-     * @param  list<array{title: string, slug: string}>  $items
+     * @param  list<array{title: string, slug?: string, url?: string}>  $items
      */
     private function replaceMenuItems(Menu $menu, array $items): void
     {
@@ -90,7 +96,11 @@ class MenuSeeder extends Seeder
             MenuItem::query()->where('menu_id', $menu->id)->delete();
 
             foreach (array_values($items) as $index => $item) {
-                $page = Page::query()->where('slug', $item['slug'])->first();
+                $page = isset($item['slug'])
+                    ? Page::query()->where('slug', $item['slug'])->first()
+                    : null;
+
+                $url = $item['url'] ?? null;
 
                 MenuItem::query()->create([
                     'menu_id' => $menu->id,
@@ -98,7 +108,7 @@ class MenuSeeder extends Seeder
                     'type' => $page ? MenuItemType::Page : MenuItemType::Link,
                     'page_id' => $page?->id,
                     'title' => $item['title'],
-                    'url' => $page ? null : '#',
+                    'url' => $page ? null : ($url ?: '#'),
                     'target' => '_self',
                     'is_mega' => false,
                     'is_active' => true,
