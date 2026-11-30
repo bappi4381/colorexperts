@@ -9,8 +9,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $page->meta_title ?: $page->title }} — Color Experts</title>
-    @if ($page->meta_description)
+    @if ($page->meta_description ?? null)
         <meta name="description" content="{{ $page->meta_description }}">
+    @endif
+    @if ($page->og_image ?? null)
+        <meta property="og:image" content="{{ $page->og_image }}">
+    @endif
+    <meta property="og:title" content="{{ $page->meta_title ?: $page->title }}">
+    @if ($page->meta_description ?? null)
+        <meta property="og:description" content="{{ $page->meta_description }}">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

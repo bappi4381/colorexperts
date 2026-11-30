@@ -14,6 +14,7 @@ class ReservedSlugs
             'video',
             'it',
             'blog',
+            'portfolio',
             'api',
             'storage',
             'login',

@@ -99,6 +99,28 @@ class Division extends Model implements HasMedia
         return blank($this->url_prefix) ? '/get-a-quote' : '/'.$this->url_prefix.'/get-a-quote';
     }
 
+    public function blogUrl(?string $postSlug = null): string
+    {
+        $base = blank($this->url_prefix) ? '/blog' : '/'.$this->url_prefix.'/blog';
+
+        if (filled($postSlug)) {
+            return $base.'/'.$postSlug;
+        }
+
+        return $base;
+    }
+
+    public function portfolioUrl(?string $filterSlug = null): string
+    {
+        $base = blank($this->url_prefix) ? '/portfolio' : '/'.$this->url_prefix.'/portfolio';
+
+        if (filled($filterSlug)) {
+            return $base.'?division='.$filterSlug;
+        }
+
+        return $base;
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('logo')->singleFile();

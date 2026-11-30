@@ -101,11 +101,20 @@ class PostResource extends Resource
                     ->label('Content')
                     ->columnSpanFull()
                     ->helperText('Full post body.'),
+                Forms\Components\TextInput::make('meta_title')
+                    ->label('SEO title')
+                    ->maxLength(255)
+                    ->helperText('Optional. Falls back to the post title.'),
+                Forms\Components\Textarea::make('meta_description')
+                    ->label('SEO description')
+                    ->rows(2)
+                    ->columnSpanFull()
+                    ->helperText('Optional. Falls back to the excerpt. OG image uses the featured image.'),
                 SpatieMediaLibraryFileUpload::make('featured_image')
                     ->label('Featured image')
                     ->collection('featured_image')
                     ->image()
-                    ->helperText('Main image for this post.'),
+                    ->helperText('Main image for this post (also used as OG image).'),
             ]);
     }
 

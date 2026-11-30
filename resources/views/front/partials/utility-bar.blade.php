@@ -25,7 +25,7 @@
                     class="hover:text-white"
                 >Payment</a>
             @endif
-            <a href="#" class="hover:text-white">Blog</a>
+            <a href="{{ $division->blogUrl() }}" class="hover:text-white">Blog</a>
         </div>
     </div>
 </div>

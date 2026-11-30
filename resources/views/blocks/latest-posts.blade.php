@@ -20,7 +20,8 @@
         $query->forDivisionOrShared($division->id);
     }
 
-    $posts = $query->get();
+    $posts = $query->with(['category', 'media'])->get();
+    $blogBase = isset($division) && $division ? $division->blogUrl() : '/blog';
 @endphp
 
 <x-block-section :data="$data" data-type="latest_posts" class="block-latest-posts">
@@ -32,23 +33,28 @@
     ])>
         @foreach ($posts as $post)
             <article class="ce-card overflow-hidden">
-                @php($image = $post->getFirstMediaUrl('featured_image'))
-                @if ($image)
-                    <img src="{{ $image }}" alt="{{ $post->title }}" class="aspect-[16/10] w-full object-cover" loading="lazy">
-                @else
-                    <div class="flex aspect-[16/10] w-full items-center justify-center bg-paper text-xs text-ink-soft">[Post image]</div>
-                @endif
-                <div class="p-6">
-                    @if ($post->published_at)
-                        <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                            {{ $post->published_at->format('M j, Y') }}
-                        </p>
+                <a href="{{ $blogBase.'/'.$post->slug }}" class="block">
+                    @php($image = $post->getFirstMediaUrl('featured_image'))
+                    @if ($image)
+                        <img src="{{ $image }}" alt="{{ $post->title }}" class="aspect-[16/10] w-full object-cover" loading="lazy">
+                    @else
+                        <div class="flex aspect-[16/10] w-full items-center justify-center bg-paper text-xs text-ink-soft">[Post image]</div>
                     @endif
-                    <h3 class="mt-2 text-lg font-semibold text-ink">{{ $post->title }}</h3>
-                    @if ($post->excerpt)
-                        <p class="mt-2 line-clamp-3 text-[15px] text-ink-soft">{{ $post->excerpt }}</p>
-                    @endif
-                </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                            @if ($post->published_at)
+                                <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('M j, Y') }}</time>
+                            @endif
+                            @if ($post->category)
+                                <span>{{ $post->category->name }}</span>
+                            @endif
+                        </div>
+                        <h3 class="mt-2 text-lg font-semibold text-ink">{{ $post->title }}</h3>
+                        @if ($post->excerpt)
+                            <p class="mt-2 line-clamp-3 text-[15px] text-ink-soft">{{ $post->excerpt }}</p>
+                        @endif
+                    </div>
+                </a>
             </article>
         @endforeach
     </div>

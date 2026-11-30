@@ -58,9 +58,13 @@ class MenuSeeder extends Seeder
         $main = Menu::query()->where('division_id', $division->id)->where('location', MenuLocation::Main->value)->first();
         $footer = Menu::query()->where('division_id', $division->id)->where('location', MenuLocation::Footer->value)->first();
 
+        $blogUrl = $division->blogUrl();
+        $portfolioUrl = $division->portfolioUrl();
+
         if ($main) {
             $mainItems = [
-                ['title' => 'Portfolio', 'slug' => $prefix.'portfolio'],
+                ['title' => 'Portfolio', 'url' => $portfolioUrl],
+                ['title' => 'Blog', 'url' => $blogUrl],
                 ['title' => 'About', 'slug' => $prefix.'about'],
             ];
 
@@ -80,7 +84,8 @@ class MenuSeeder extends Seeder
 
             $this->replaceMenuItems($footer, [
                 ['title' => 'About', 'slug' => $prefix.'about'],
-                ['title' => 'Blog', 'slug' => $prefix.'blog'],
+                ['title' => 'Blog', 'url' => $blogUrl],
+                ['title' => 'Portfolio', 'url' => $portfolioUrl],
                 ['title' => 'Career', 'slug' => $prefix.'career'],
                 ['title' => 'Contact', 'url' => $contactUrl],
             ]);

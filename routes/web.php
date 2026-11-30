@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\QuoteChunkUploadController;
+use App\Http\Controllers\Front\BlogController;
 use App\Http\Controllers\Front\ContactController;
 use App\Http\Controllers\Front\DivisionHomeController;
 use App\Http\Controllers\Front\PageController;
 use App\Http\Controllers\Front\PaymentController;
 use App\Http\Controllers\Front\PayPalController;
+use App\Http\Controllers\Front\PortfolioController;
 use App\Http\Controllers\Front\QuoteController;
 use App\Http\Controllers\Front\UploadFilesController;
 use App\Http\Controllers\PagePreviewController;
@@ -30,6 +32,20 @@ Route::get('/upload-files', UploadFilesController::class)->name('front.upload-fi
 Route::get('/{prefix}/upload-files', UploadFilesController::class)
     ->whereIn('prefix', ['video', 'it'])
     ->name('front.division.upload-files');
+
+Route::get('/blog', [BlogController::class, 'index'])->name('front.blog');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('front.blog.show');
+Route::get('/{prefix}/blog', [BlogController::class, 'index'])
+    ->whereIn('prefix', ['video', 'it'])
+    ->name('front.division.blog');
+Route::get('/{prefix}/blog/{slug}', [BlogController::class, 'showForDivision'])
+    ->whereIn('prefix', ['video', 'it'])
+    ->name('front.division.blog.show');
+
+Route::get('/portfolio', PortfolioController::class)->name('front.portfolio');
+Route::get('/{prefix}/portfolio', PortfolioController::class)
+    ->whereIn('prefix', ['video', 'it'])
+    ->name('front.division.portfolio');
 
 Route::get('/payment', [PaymentController::class, 'show'])->name('front.payment');
 Route::get('/payment/success', [PaymentController::class, 'success'])->name('front.payment.success');

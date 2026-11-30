@@ -33,6 +33,8 @@ class Post extends Model implements HasMedia
         'slug',
         'excerpt',
         'content',
+        'meta_title',
+        'meta_description',
         'category_id',
         'status',
         'published_at',
