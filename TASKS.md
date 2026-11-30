@@ -9,7 +9,8 @@ Goal: professional, clean office website. Sob page e ekoi design system.
 ## Decisions needed (blocker)
 
 - [ ] `/` brand home (3 division card) hobe naki Image division default thakbe?
-- [ ] Payment gateway kon ta? (PayPal / Stripe / SSLCommerz)
+- [x] Payment gateway: **PayPal** (decided)
+- [x] Payment amount: **Job ID theke server-side fixed amount**, customer change korte parbe na (decided, safe option)
 - [ ] Quote request notification kon email e jabe?
 
 ---
@@ -118,10 +119,27 @@ Video te ekoi tier ($15/$20/$25) ekbar upore dekhano, category wise shudhu facto
 
 - [ ] 4.1 Quote: migration `quote_requests`, controller, form (division pre-select, service dropdown), admin email notification
 - [ ] 4.2 Filament `QuoteRequestResource` (list + status)
-- [ ] 4.3 Payment: form (Pay To, Amount, Invoice/Job ID) + gateway integration
+- [ ] 4.3 Payment page: form (Pay To fixed, Job ID, Amount **read-only, Job ID dile server theke auto-fill**) + PayPal button
 - [ ] 4.4 Upload Files: WeTransfer link button + FTP Request form
 - [ ] 4.5 Contact form
 - [ ] 4.6 Spam protection (honeypot ba captcha) + rate limit sob form e
+
+### Orders and Payments (PayPal)
+
+Flow: Quote request, admin quote/invoice dey + Job ID, client file upload, kaj, client Payment page e Job ID dey, amount auto-fill, PayPal pay, webhook confirm, receipt, admin notification.
+
+- [ ] 4.7 `orders` (ba `jobs`) table: job_id (unique), quote_request_id, client name/email, division, amount, currency, status
+- [ ] 4.8 Status flow: new, quoted, accepted, in_progress, delivered, paid
+- [ ] 4.9 Admin e quote request theke Job ID + amount set kora (Filament action "Create quote/invoice")
+- [ ] 4.10 `payments` table: order_id, paypal_order_id, amount, currency, status (pending / paid / failed / refunded), raw payload
+- [ ] 4.11 Payment page: Job ID lookup, amount ar currency server theke, customer change korte parbe na
+- [ ] 4.12 PayPal Orders API: create order (server-side amount), capture after approval
+- [ ] 4.13 PayPal webhook endpoint + signature verify (fake "paid" ruke), idempotency (same event duplicate process na kora)
+- [ ] 4.14 Payment success, failed, cancelled page ar message
+- [ ] 4.15 Receipt email to client, notification email to admin
+- [ ] 4.16 Filament `OrderResource` + `PaymentResource` (Job ID diye search, status filter)
+- [ ] 4.17 Refund / failed payment kivabe handle hobe (manual refund PayPal dashboard theke, status admin e update)
+- [ ] 4.18 PayPal sandbox e full test (success, cancel, failed, duplicate webhook), tarpor live credentials (`.env`, config)
 
 ## Phase 5: Division content
 
@@ -144,7 +162,7 @@ Video te ekoi tier ($15/$20/$25) ekbar upore dekhano, category wise shudhu facto
 - [ ] 6.3 Feature tests: division route, template render, quote form submit, pricing display styles
 - [ ] 6.4 `vendor/bin/pint` + `php artisan test`
 - [ ] 6.5 Deploy (cPanel/Docker), `npm run build`, `php artisan storage:link`, queue/mail config
-- [ ] 6.6 Payment security review (amount tampering, server-side validation, webhook verify) before go-live
+- [ ] 6.6 Payment security review (amount tampering, server-side validation, webhook verify, PayPal secret `.env` e, log e secret na) before go-live
 - [ ] 6.7 Email setup (quote notification), SSL, backup
 - [ ] 6.8 Admin user permission per division (`user_divisions`) check
 - [ ] 6.9 Page speed check (page choto rakha, lazy load, Lighthouse)
