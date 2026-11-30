@@ -84,6 +84,12 @@ class ManageSettings extends Page implements HasForms
                                     ->rows(4)
                                     ->helperText('One line per registration detail.')
                                     ->columnSpanFull(),
+                                Forms\Components\TextInput::make('quote_reply_minutes')
+                                    ->label('Quote reply time (minutes)')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxLength(10)
+                                    ->helperText('Shown under the quote form: “We usually reply within X minutes.”'),
                             ]),
                         Forms\Components\Tabs\Tab::make('Contact')
                             ->schema([
@@ -178,6 +184,7 @@ class ManageSettings extends Page implements HasForms
             'footer_text',
             'scripts_head',
             'scripts_body',
+            'quote_reply_minutes',
         ];
 
         foreach ($keys as $key) {
@@ -214,6 +221,7 @@ class ManageSettings extends Page implements HasForms
             'footer_text' => $settings->get('footer_text', '', $division),
             'scripts_head' => $settings->get('scripts_head', '', $division),
             'scripts_body' => $settings->get('scripts_body', '', $division),
+            'quote_reply_minutes' => $settings->get('quote_reply_minutes', '30', $division),
         ]);
     }
 }
