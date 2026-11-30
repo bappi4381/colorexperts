@@ -1,6 +1,6 @@
 <?php
 
-use App\Filament\Resources\PricingCategoryResource\Pages\ListPricingCategories;
+use App\Filament\Pages\PricingBuilder;
 use App\Filament\Resources\TestimonialResource\Pages\ListTestimonials;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -23,7 +23,7 @@ it('renders the testimonials index for an admin', function () {
         ->assertSuccessful();
 });
 
-it('renders the pricing categories index for an admin', function () {
+it('renders the pricing builder for an admin', function () {
     $this->seed(DatabaseSeeder::class);
 
     $admin = User::query()->where('email', 'admin@example.com')->first();
@@ -32,6 +32,6 @@ it('renders the pricing categories index for an admin', function () {
 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    Livewire::test(ListPricingCategories::class)
+    Livewire::test(PricingBuilder::class)
         ->assertSuccessful();
 });

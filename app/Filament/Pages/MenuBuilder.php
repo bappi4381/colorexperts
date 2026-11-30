@@ -168,8 +168,23 @@ class MenuBuilder extends FilamentPage implements HasForms
                     ->label('Mega menu')
                     ->helperText('Only available for top-level items that have children.')
                     ->visible(fn (): bool => $this->editingLevel() === 1),
+                Forms\Components\Toggle::make('show_from_price_badge')
+                    ->label('Show from-price badge')
+                    ->helperText('Read-only badge from the page’s pricing plan (computed, not stored as a price).')
+                    ->visible(fn (): bool => $this->editingItemIsPage()),
             ])
             ->statePath('editData');
+    }
+
+    private function editingItemIsPage(): bool
+    {
+        if ($this->editingKey === null) {
+            return false;
+        }
+
+        $item = $this->itemByKey($this->editingKey);
+
+        return ($item['type'] ?? null) === MenuItemType::Page->value;
     }
 
     public function updatedDivision(): void
@@ -444,6 +459,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'badge' => $item['badge'],
             'target_blank' => ($item['target'] ?? '_self') === '_blank',
             'is_mega' => (bool) ($item['is_mega'] ?? false),
+            'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
         ]);
     }
 
@@ -467,6 +483,8 @@ class MenuBuilder extends FilamentPage implements HasForms
         $this->items[$index]['badge'] = filled($data['badge'] ?? null) ? $data['badge'] : null;
         $this->items[$index]['target'] = ($data['target_blank'] ?? false) ? '_blank' : '_self';
         $this->items[$index]['is_mega'] = $level === 1 && (bool) ($data['is_mega'] ?? false);
+        $this->items[$index]['show_from_price_badge'] = ($this->items[$index]['type'] ?? null) === MenuItemType::Page->value
+            && (bool) ($data['show_from_price_badge'] ?? false);
         $this->items[$index]['resolved_title'] = $this->resolveDraftTitle($this->items[$index]);
 
         $this->editingKey = null;
@@ -762,6 +780,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'badge' => null,
             'target' => '_self',
             'is_mega' => false,
+            'show_from_price_badge' => false,
             'is_active' => true,
             'sort_order' => is_numeric($sort) ? ((int) $sort + 1) : 0,
             'resolved_title' => null,
@@ -792,6 +811,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'badge' => $item->badge,
             'target' => $item->target ?: '_self',
             'is_mega' => (bool) $item->is_mega,
+            'show_from_price_badge' => (bool) $item->show_from_price_badge,
             'is_active' => (bool) $item->is_active,
             'sort_order' => (int) $item->sort_order,
             'resolved_title' => $item->resolvedTitle(),
@@ -1030,6 +1050,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'badge' => $item['badge'] ?? null,
             'target' => $item['target'] ?? '_self',
             'is_mega' => (bool) ($item['is_mega'] ?? false),
+            'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
             'is_active' => (bool) ($item['is_active'] ?? true),
             'sort_order' => (int) ($item['sort_order'] ?? 0),
         ];

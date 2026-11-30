@@ -29,7 +29,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
         return match ($this) {
             self::Home => 'Landing page for a division.',
             self::Service => 'Describes a service offering.',
-            self::Pricing => 'Shows pricing packages.',
+            self::Pricing => 'Pricing Plan layout: division Pricing Builder tree of plan cards.',
             self::Standard => 'General content page.',
             self::Contact => 'Contact details and form section.',
         };

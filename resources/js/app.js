@@ -7,3 +7,7 @@ if (menuBuilderRoot) {
 if (document.querySelector('[data-testimonial-carousel]')) {
     import('./testimonial-carousel');
 }
+
+if (document.querySelector('[data-before-after]')) {
+    import('./before-after');
+}

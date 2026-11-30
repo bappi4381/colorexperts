@@ -16,11 +16,12 @@ class PricingItem extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'pricing_category_id',
+        'pricing_plan_id',
         'label',
         'price',
-        'highlight',
-        'linked_page_id',
+        'note',
+        'is_highlighted',
+        'page_id',
         'sort_order',
     ];
 
@@ -30,18 +31,19 @@ class PricingItem extends Model
     protected function casts(): array
     {
         return [
-            'highlight' => 'boolean',
+            'price' => 'decimal:2',
+            'is_highlighted' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
 
-    public function category(): BelongsTo
+    public function plan(): BelongsTo
     {
-        return $this->belongsTo(PricingCategory::class, 'pricing_category_id');
+        return $this->belongsTo(PricingPlan::class, 'pricing_plan_id');
     }
 
-    public function linkedPage(): BelongsTo
+    public function page(): BelongsTo
     {
-        return $this->belongsTo(Page::class, 'linked_page_id');
+        return $this->belongsTo(Page::class);
     }
 }

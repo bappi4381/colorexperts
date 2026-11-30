@@ -184,6 +184,8 @@ class MenuService
             ->filter(fn (MenuItem $item): bool => $item->parent_id === $parentId)
             ->values()
             ->map(function (MenuItem $item) use ($items, $depth): array {
+                $fromPrice = $item->fromPriceBadge();
+
                 return [
                     'id' => $item->id,
                     'type' => $item->type->value,
@@ -193,6 +195,8 @@ class MenuService
                     'badge' => $item->badge,
                     'target' => $item->target ?: '_self',
                     'is_mega' => (bool) $item->is_mega,
+                    'show_from_price_badge' => (bool) $item->show_from_price_badge,
+                    'from_price' => $fromPrice,
                     'page_id' => $item->page_id,
                     'children' => $this->buildTree($items, $item->id, $depth + 1),
                 ];

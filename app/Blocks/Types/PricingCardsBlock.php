@@ -3,7 +3,8 @@
 namespace App\Blocks\Types;
 
 use App\Blocks\Block;
-use App\Models\PricingCategory;
+use App\Models\PricingNode;
+use App\Models\PricingPlan;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -28,18 +29,22 @@ class PricingCardsBlock extends Block
 
     public function description(): string
     {
-        return 'Pricing category cards from the Pricing library by ID.';
+        return 'Pricing plan cards from the Pricing Builder (IDs/mode only — never embedded prices).';
     }
 
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
-            // Stores selection_mode / category IDs / max_count only — never embed full pricing records.
             'section_title' => '',
             'intro_text' => '',
-            'selection_mode' => 'all_for_division',
-            'pricing_category_ids' => [],
+            'source' => 'division_tree',
+            'pricing_plan_ids' => [],
+            'group_node_id' => null,
             'max_count' => null,
+            'free_trial_label' => 'Free Trial',
+            'contact_label' => 'Contact Us',
+            'quote_label' => 'Get A Quote',
+            'details_label' => 'View Details',
         ]);
     }
 
@@ -53,34 +58,60 @@ class PricingCardsBlock extends Block
                 ->label('Intro text')
                 ->rows(2)
                 ->helperText('Short introduction under the title.'),
-            Select::make('selection_mode')
-                ->label('Selection mode')
+            Select::make('source')
+                ->label('Source')
                 ->options([
-                    'all_for_division' => 'All for current division',
-                    'selected' => 'Selected categories',
+                    'this_page' => 'This page plan',
+                    'child_pages' => 'Child page plans (rolled-up starts from)',
+                    'picked' => 'Picked plans',
+                    'division_tree' => 'Division Pricing Builder tree',
+                    'featured' => 'Featured plans',
                 ])
                 ->required()
-                ->default('all_for_division')
+                ->default('division_tree')
                 ->live()
-                ->helperText('Show every category for the page’s division, or pick specific ones by ID.'),
-            Select::make('pricing_category_ids')
-                ->label('Pricing categories')
+                ->helperText('Blocks store mode/IDs only — prices always come from the Pricing library.'),
+            Select::make('pricing_plan_ids')
+                ->label('Plans')
                 ->multiple()
                 ->searchable()
-                ->options(fn (): array => PricingCategory::query()
-                    ->active()
-                    ->orderBy('sort_order')
+                ->options(fn (): array => PricingPlan::query()
+                    ->with('page')
+                    ->orderBy('id')
+                    ->get()
+                    ->mapWithKeys(fn (PricingPlan $plan): array => [$plan->id => $plan->title()])
+                    ->all())
+                ->helperText('Only plan IDs are saved.')
+                ->visible(fn (Get $get): bool => $get('source') === 'picked'),
+            Select::make('group_node_id')
+                ->label('Filter to group')
+                ->searchable()
+                ->nullable()
+                ->options(fn (): array => PricingNode::query()
+                    ->where('type', 'group')
                     ->orderBy('title')
                     ->pluck('title', 'id')
                     ->all())
-                ->helperText('Only category IDs are saved — prices stay in the Pricing library.')
-                ->visible(fn (Get $get): bool => $get('selection_mode') === 'selected'),
+                ->helperText('Optional. Limit the division tree to one group.')
+                ->visible(fn (Get $get): bool => $get('source') === 'division_tree'),
             TextInput::make('max_count')
                 ->label('Maximum count')
                 ->numeric()
                 ->minValue(1)
                 ->maxValue(50)
-                ->helperText('Optional. Leave blank to show all matching categories.'),
+                ->helperText('Optional. Leave blank to show all matching plans.'),
+            TextInput::make('free_trial_label')
+                ->label('Free trial button label')
+                ->maxLength(60),
+            TextInput::make('contact_label')
+                ->label('Contact button label')
+                ->maxLength(60),
+            TextInput::make('quote_label')
+                ->label('Quote button label')
+                ->maxLength(60),
+            TextInput::make('details_label')
+                ->label('Details button label')
+                ->maxLength(60),
             ...$this->sectionSettingsSchema(),
         ];
     }

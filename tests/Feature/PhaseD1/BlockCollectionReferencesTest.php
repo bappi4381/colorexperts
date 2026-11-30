@@ -1,7 +1,7 @@
 <?php
 
 use App\Blocks\BlockRegistry;
-use App\Models\PricingCategory;
+use App\Models\PricingPlan;
 use App\Models\Testimonial;
 use Database\Seeders\DivisionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,29 +41,28 @@ it('stores testimonials block references as ids not text copies', function () {
         ->and($encoded)->not->toContain('Unique quote text');
 });
 
-it('stores pricing_cards category ids only without embedding records', function () {
-    $category = PricingCategory::factory()->create([
-        'title' => 'Clipping Path Demo',
-        'starts_from_price' => '0.49',
+it('stores pricing_cards plan ids only without embedding records', function () {
+    $plan = PricingPlan::factory()->create([
+        'title_override' => 'Clipping Path Demo',
     ]);
 
     $defaults = app(BlockRegistry::class)->get('pricing_cards')->defaultData();
 
-    expect($defaults)->toHaveKeys(['selection_mode', 'pricing_category_ids', 'max_count'])
-        ->and(json_encode($defaults))->not->toContain($category->title)
+    expect($defaults)->toHaveKeys(['source', 'pricing_plan_ids', 'max_count'])
+        ->and(json_encode($defaults))->not->toContain($plan->title_override)
         ->and(json_encode($defaults))->not->toContain('0.49');
 
     $blockData = [
-        'selection_mode' => 'selected',
-        'pricing_category_ids' => [$category->id],
+        'source' => 'picked',
+        'pricing_plan_ids' => [$plan->id],
         'max_count' => 3,
     ];
 
     $encoded = json_encode($blockData);
 
-    expect($encoded)->toContain((string) $category->id)
-        ->and($encoded)->not->toContain($category->title)
-        ->and($encoded)->not->toContain('starts_from_price');
+    expect($encoded)->toContain((string) $plan->id)
+        ->and($encoded)->not->toContain($plan->title_override)
+        ->and($encoded)->not->toContain('starts_from');
 });
 
 it('stores clients_logos and latest_posts as filters not full records', function () {

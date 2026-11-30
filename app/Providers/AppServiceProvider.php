@@ -7,12 +7,19 @@ use App\Models\Division;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Models\PricingItem;
+use App\Models\PricingNode;
+use App\Models\PricingPlan;
 use App\Observers\DivisionObserver;
 use App\Observers\MenuItemObserver;
 use App\Observers\MenuObserver;
 use App\Observers\PageObserver;
+use App\Observers\PricingItemObserver;
+use App\Observers\PricingNodeObserver;
+use App\Observers\PricingPlanObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
+use App\Services\PricingService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DivisionContext::class);
         $this->app->singleton(BlockRegistry::class);
         $this->app->singleton(MenuService::class);
+        $this->app->singleton(PricingService::class);
     }
 
     /**
@@ -36,5 +44,8 @@ class AppServiceProvider extends ServiceProvider
         MenuItem::observe(MenuItemObserver::class);
         Page::observe(PageObserver::class);
         Division::observe(DivisionObserver::class);
+        PricingPlan::observe(PricingPlanObserver::class);
+        PricingItem::observe(PricingItemObserver::class);
+        PricingNode::observe(PricingNodeObserver::class);
     }
 }

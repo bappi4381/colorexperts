@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MenuItemType;
 use App\Enums\PageStatus;
+use App\Services\PricingService;
 use Database\Factories\MenuItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,7 @@ class MenuItem extends Model
         'badge',
         'target',
         'is_mega',
+        'show_from_price_badge',
         'is_active',
         'sort_order',
     ];
@@ -43,9 +45,22 @@ class MenuItem extends Model
         return [
             'type' => MenuItemType::class,
             'is_mega' => 'boolean',
+            'show_from_price_badge' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Computed from-price for page menu items when the badge toggle is on.
+     */
+    public function fromPriceBadge(): ?string
+    {
+        if (! $this->show_from_price_badge || $this->type !== MenuItemType::Page || blank($this->page_id)) {
+            return null;
+        }
+
+        return app(PricingService::class)->fromPriceForPage((int) $this->page_id);
     }
 
     public function menu(): BelongsTo

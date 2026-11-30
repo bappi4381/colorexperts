@@ -6,6 +6,7 @@ use App\Blocks\BlockRegistry;
 use App\Enums\PageStatus;
 use App\Enums\PageTemplate;
 use App\Filament\Concerns\HasDivisionContext;
+use App\Filament\Pages\PricingBuilder;
 use App\Filament\Resources\PageResource\Pages;
 use App\Models\Division;
 use App\Models\Page;
@@ -56,12 +57,114 @@ class PageResource extends Resource
                             ->schema(static::contentSchema()),
                         Forms\Components\Tabs\Tab::make('Blocks')
                             ->schema(static::blocksSchema()),
+                        Forms\Components\Tabs\Tab::make('Pricing')
+                            ->schema(static::pricingSchema()),
                         Forms\Components\Tabs\Tab::make('SEO')
                             ->schema(static::seoSchema()),
                     ])
                     ->columnSpanFull()
                     ->persistTabInQueryString(),
             ]);
+    }
+
+    /**
+     * @return array<int, Forms\Components\Component>
+     */
+    protected static function pricingSchema(): array
+    {
+        return [
+            Forms\Components\Placeholder::make('pricing_status')
+                ->label('Pricing plan')
+                ->content(function (?Page $record): string {
+                    if ($record === null || ! $record->exists) {
+                        return 'Save the page first, then create a pricing plan.';
+                    }
+
+                    $plan = $record->pricingPlan;
+
+                    if ($plan === null) {
+                        return 'No pricing plan linked to this page.';
+                    }
+
+                    $from = $plan->startsFrom();
+
+                    return sprintf(
+                        '%s — from %s%s — %d items — %s',
+                        $plan->title(),
+                        $from !== null ? '$'.$from : 'n/a',
+                        $plan->unit_label ? ' '.$plan->unit_label : '',
+                        $plan->items()->count(),
+                        $plan->is_active ? 'active' : 'inactive',
+                    );
+                }),
+            Forms\Components\Actions::make([
+                FormAction::make('createPricingPlan')
+                    ->label('Create pricing plan')
+                    ->url(fn (?Page $record): ?string => $record
+                        ? PricingPlanResource::getUrl('create', ['page_id' => $record->id])
+                        : null)
+                    ->visible(fn (?Page $record): bool => $record !== null && $record->exists && $record->pricingPlan === null),
+                FormAction::make('editPricingPlan')
+                    ->label('Edit plan')
+                    ->url(fn (?Page $record): ?string => $record?->pricingPlan
+                        ? PricingPlanResource::getUrl('edit', ['record' => $record->pricingPlan])
+                        : null)
+                    ->visible(fn (?Page $record): bool => $record?->pricingPlan !== null),
+                FormAction::make('openPricingBuilder')
+                    ->label('Open Pricing builder')
+                    ->url(fn (?Page $record): string => PricingBuilder::getUrl([
+                        'division' => $record?->division_id,
+                    ]))
+                    ->visible(fn (?Page $record): bool => $record !== null && $record->exists),
+            ]),
+            Forms\Components\Placeholder::make('pricing_used_on')
+                ->label('Used on')
+                ->content(function (?Page $record): string {
+                    $plan = $record?->pricingPlan;
+
+                    if ($plan === null) {
+                        return '—';
+                    }
+
+                    $places = [];
+                    $places[] = 'Service page: '.$plan->page?->title;
+
+                    $nodeCount = $plan->nodes()->count();
+                    if ($nodeCount > 0) {
+                        $places[] = "Pricing builder trees ({$nodeCount})";
+                    }
+
+                    $pagesWithBlock = Page::query()
+                        ->whereNotNull('blocks')
+                        ->get()
+                        ->filter(function (Page $page) use ($plan): bool {
+                            foreach ($page->blocks ?? [] as $block) {
+                                if (($block['type'] ?? null) !== 'pricing_cards') {
+                                    continue;
+                                }
+                                $data = $block['data'] ?? [];
+                                $source = $data['source'] ?? $data['selection_mode'] ?? null;
+                                $ids = $data['pricing_plan_ids'] ?? $data['pricing_category_ids'] ?? [];
+                                if (in_array($source, ['picked', 'selected'], true) && in_array($plan->id, $ids, true)) {
+                                    return true;
+                                }
+                                if (in_array($source, ['this_page', 'child_pages', 'division_tree', 'featured', 'all_for_division'], true)) {
+                                    return $page->id === $plan->page_id || $page->template?->value === 'pricing';
+                                }
+                            }
+
+                            return false;
+                        })
+                        ->pluck('title');
+
+                    foreach ($pagesWithBlock as $title) {
+                        $places[] = 'Block on: '.$title;
+                    }
+
+                    return implode("\n", $places);
+                })
+                ->visible(fn (?Page $record): bool => $record?->pricingPlan !== null),
+        ];
     }
 
     /**

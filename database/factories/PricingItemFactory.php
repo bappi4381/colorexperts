@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\PricingCategory;
 use App\Models\PricingItem;
+use App\Models\PricingPlan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,11 +19,12 @@ class PricingItemFactory extends Factory
     public function definition(): array
     {
         return [
-            'pricing_category_id' => PricingCategory::factory(),
+            'pricing_plan_id' => PricingPlan::factory(),
             'label' => fake()->words(3, true),
-            'price' => (string) fake()->randomFloat(2, 0.25, 50),
-            'highlight' => false,
-            'linked_page_id' => null,
+            'price' => fake()->randomFloat(2, 0.25, 50),
+            'note' => null,
+            'is_highlighted' => false,
+            'page_id' => null,
             'sort_order' => 0,
         ];
     }

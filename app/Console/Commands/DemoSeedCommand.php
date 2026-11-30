@@ -9,6 +9,8 @@ use App\Enums\PageTemplate;
 use App\Enums\PostStatus;
 use App\Enums\PricingButtonMode;
 use App\Enums\PricingMediaType;
+use App\Enums\PricingNodeType;
+use App\Enums\PricingStartsFromMode;
 use App\Models\Client;
 use App\Models\Division;
 use App\Models\Menu;
@@ -16,8 +18,9 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
-use App\Models\PricingCategory;
 use App\Models\PricingItem;
+use App\Models\PricingNode;
+use App\Models\PricingPlan;
 use App\Models\Testimonial;
 use Database\Seeders\MenuSeeder;
 use Illuminate\Console\Attributes\Description;
@@ -46,33 +49,56 @@ class DemoSeedCommand extends Command
             return self::FAILURE;
         }
 
-        $pricingCategories = $this->seedPricing($image);
         $this->seedTestimonials($image);
         $this->seedClients();
         $this->seedPosts($image);
 
-        $imageHome = $this->ensureHome($image, 'Home', $this->imageHomeBlocks($pricingCategories));
-
-        $clipping = $this->demoPage($image, 'demo-clipping-path', 'Clipping path', [
-            $this->hero('Clipping path', 'Clean cutouts for catalogs'),
+        $clipping = $this->demoPage($image, 'demo-clipping-path', 'Clipping Path Services', [
+            $this->hero('Clipping Path Services', 'Clean cutouts for catalogs'),
             $this->richText('<p>Clipping path service demo page.</p>'),
+            [
+                'type' => 'pricing_cards',
+                'data' => $this->sectionData([
+                    'section_title' => 'Pricing',
+                    'source' => 'this_page',
+                    'pricing_plan_ids' => [],
+                ]),
+            ],
         ]);
 
-        $retouching = $this->demoPage($image, 'demo-photo-retouching', 'Photo retouching', [
+        $retouching = $this->demoPage($image, 'demo-photo-retouching', 'Photo Retouching', [
             $this->richText('<p>Photo retouching demo page.</p>'),
         ]);
 
-        $jewelry = $this->demoPage($image, 'demo-jewelry-retouching', 'Jewelry retouching', [
+        $jewelry = $this->demoPage($image, 'demo-jewelry-retouching', 'Jewelry Retouching', [
             $this->richText('<p>Jewelry retouching demo page.</p>'),
         ]);
 
-        $ghost = $this->demoPage($image, 'demo-ghost-mannequin', 'Ghost mannequin', [
+        $ghost = $this->demoPage($image, 'demo-ghost-mannequin', 'Ghost Mannequin', [
             $this->richText('<p>Ghost mannequin demo page.</p>'),
         ]);
 
         $aboutImage = $this->demoPage($image, 'demo-about-image', 'About Image', [
             $this->richText('<p>About the Image division.</p>'),
         ]);
+
+        $pricingPlanPage = $this->demoPage(
+            $image,
+            'pricing-plan',
+            'Pricing Plan',
+            [],
+            PageTemplate::Pricing,
+            'Professional photo editing and retouching prices — starts from 25¢ per image.',
+        );
+
+        $pricingPlans = $this->seedPricing($image, [
+            'Clipping Path Services' => $clipping,
+            'Photo Retouching' => $retouching,
+            'Jewelry Retouching' => $jewelry,
+            'Ghost Mannequin' => $ghost,
+        ]);
+
+        $imageHome = $this->ensureHome($image, 'Home', $this->imageHomeBlocks($pricingPlans));
 
         $this->seedMenu($image, [
             [
@@ -90,6 +116,10 @@ class DemoSeedCommand extends Command
                     ['type' => MenuItemType::Page, 'page' => $jewelry],
                     ['type' => MenuItemType::Page, 'page' => $ghost],
                 ],
+            ],
+            [
+                'type' => MenuItemType::Page,
+                'page' => $pricingPlanPage,
             ],
             [
                 'type' => MenuItemType::Page,
@@ -171,96 +201,154 @@ class DemoSeedCommand extends Command
     }
 
     /**
-     * @return list<PricingCategory>
+     * @param  array<string, Page>  $knownPages
+     * @return list<PricingPlan>
      */
-    private function seedPricing(Division $image): array
+    private function seedPricing(Division $image, array $knownPages = []): array
     {
+        PricingNode::query()->where('division_id', $image->id)->delete();
+        PricingPlan::query()->where('division_id', $image->id)->delete();
+
         $definitions = [
-            ['title' => 'Clipping Path', 'price' => '0.49', 'unit' => 'per image', 'items' => [
-                ['label' => 'Basic path', 'price' => '0.49'],
-                ['label' => 'Complex path', 'price' => '1.99'],
+            ['title' => 'Clipping Path Services', 'slug' => 'demo-clipping-path', 'group' => 'Image editing', 'unit' => 'per image', 'capacity' => '5000', 'capacity_label' => 'images/day', 'discount' => 40, 'items' => [
+                ['label' => 'Simple', 'price' => '0.49'],
+                ['label' => 'Medium', 'price' => '1.25'],
+                ['label' => 'Complex', 'price' => '2.50'],
             ]],
-            ['title' => 'Shadow Creation', 'price' => '0.25', 'unit' => 'per image', 'items' => [
+            ['title' => 'Shadow Creation', 'slug' => 'demo-shadow-creation', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '5000', 'capacity_label' => 'images/day', 'discount' => 40, 'items' => [
                 ['label' => 'Drop shadow', 'price' => '0.25'],
-                ['label' => 'Natural shadow', 'price' => '0.49'],
+                ['label' => 'Reflection', 'price' => '0.49'],
+                ['label' => 'Custom shadow', 'price' => '0.99'],
             ]],
-            ['title' => 'Ghost Mannequin', 'price' => '1.49', 'unit' => 'per image', 'items' => [
+            ['title' => 'Ghost Mannequin', 'slug' => 'demo-ghost-mannequin', 'group' => 'Image editing', 'unit' => 'per image', 'capacity' => '2000', 'capacity_label' => 'images/day', 'discount' => 30, 'items' => [
                 ['label' => 'Neck joint', 'price' => '1.49'],
                 ['label' => 'Symmetry fix', 'price' => '1.99'],
+                ['label' => 'Full apparel set', 'price' => '2.99'],
             ]],
-            ['title' => 'Color Correction', 'price' => '0.49', 'unit' => 'per image', 'items' => [
-                ['label' => 'Basic correction', 'price' => '0.49'],
-                ['label' => 'Advanced correction', 'price' => '0.99'],
+            ['title' => 'Color Correction', 'slug' => 'demo-color-correction', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '5000', 'capacity_label' => 'images/day', 'discount' => 40, 'items' => [
+                ['label' => 'Basic', 'price' => '0.49'],
+                ['label' => 'Advanced', 'price' => '0.99'],
+                ['label' => 'Premium', 'price' => '1.99'],
             ]],
-            ['title' => 'Vector Conversion', 'price' => '3.49', 'unit' => 'per image', 'items' => [
+            ['title' => 'Vector Conversion', 'slug' => 'demo-vector-conversion', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '500', 'capacity_label' => 'images/day', 'discount' => 20, 'items' => [
                 ['label' => 'Logo vector', 'price' => '3.49'],
                 ['label' => 'Complex vector', 'price' => '6.99'],
+                ['label' => 'Illustration rebuild', 'price' => '12.99'],
             ]],
-            ['title' => 'Photo Retouching', 'price' => '0.49', 'unit' => 'per image', 'items' => [
+            ['title' => 'Photo Retouching', 'slug' => 'demo-photo-retouching', 'group' => 'Image editing', 'unit' => 'per image', 'capacity' => '3000', 'capacity_label' => 'images/day', 'discount' => 35, 'items' => [
                 ['label' => 'Basic retouch', 'price' => '0.49'],
+                ['label' => 'Product polish', 'price' => '1.49'],
                 ['label' => 'High-end retouch', 'price' => '2.99'],
             ]],
-            ['title' => 'Photo Restoration', 'price' => '4.49', 'unit' => 'per image', 'items' => [
+            ['title' => 'Photo Restoration', 'slug' => 'demo-photo-restoration', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '200', 'capacity_label' => 'images/day', 'discount' => 15, 'items' => [
                 ['label' => 'Standard restore', 'price' => '4.49'],
                 ['label' => 'Heavy damage', 'price' => '9.99'],
+                ['label' => 'Archive grade', 'price' => '14.99'],
             ]],
-            ['title' => 'Image Masking', 'price' => '1.50', 'unit' => 'per image', 'items' => [
+            ['title' => 'Image Masking', 'slug' => 'demo-image-masking', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '4000', 'capacity_label' => 'images/day', 'discount' => 40, 'items' => [
                 ['label' => 'Hair masking', 'price' => '1.50'],
                 ['label' => 'Fur masking', 'price' => '2.50'],
+                ['label' => 'Layered mask pack', 'price' => '3.50'],
             ]],
-            ['title' => 'Wacom Editing', 'price' => '2.15', 'unit' => 'per image', 'items' => [
+            ['title' => 'Wacom Editing', 'slug' => 'demo-wacom-editing', 'group' => 'More services', 'unit' => 'per image', 'capacity' => '800', 'capacity_label' => 'images/day', 'discount' => 25, 'items' => [
                 ['label' => 'Hand drawing', 'price' => '2.15'],
                 ['label' => 'Detailed drawing', 'price' => '4.50'],
+                ['label' => 'Hero asset', 'price' => '7.50'],
             ]],
-            ['title' => 'Video Editing', 'price' => '14.99', 'unit' => 'per hour', 'items' => [
+            ['title' => 'Video Editing', 'slug' => 'demo-video-editing-pricing', 'group' => 'Video & 3D', 'unit' => 'per hour', 'capacity' => '40', 'capacity_label' => 'hours/day', 'discount' => 20, 'items' => [
                 ['label' => 'Basic edit', 'price' => '14.99'],
                 ['label' => 'Advanced edit', 'price' => '24.99'],
+                ['label' => 'Campaign edit', 'price' => '39.99'],
             ]],
-            ['title' => 'Video and 3D', 'price' => '14.99', 'unit' => 'per hour', 'items' => [
+            ['title' => 'Video and 3D', 'slug' => 'demo-video-and-3d', 'group' => 'Video & 3D', 'unit' => 'per hour', 'capacity' => '24', 'capacity_label' => 'hours/day', 'discount' => 15, 'items' => [
                 ['label' => '3D animation', 'price' => '14.99'],
                 ['label' => 'Product 3D', 'price' => '29.99'],
+                ['label' => 'Full scene', 'price' => '49.99'],
             ]],
-            ['title' => 'Jewelry Retouching', 'price' => '0.99', 'unit' => 'per image', 'items' => [
+            ['title' => 'Jewelry Retouching', 'slug' => 'demo-jewelry-retouching', 'group' => 'Image editing', 'unit' => 'per image', 'capacity' => '1500', 'capacity_label' => 'images/day', 'discount' => 30, 'items' => [
                 ['label' => 'Basic jewelry', 'price' => '0.99'],
                 ['label' => 'Luxury jewelry', 'price' => '2.49'],
+                ['label' => 'Campaign set', 'price' => '4.99'],
             ]],
         ];
 
-        $categories = [];
+        $plansByTitle = [];
+        $groupOrder = ['Image editing', 'More services', 'Video & 3D'];
+        $plansByGroup = [];
 
-        foreach (array_values($definitions) as $index => $definition) {
-            $category = PricingCategory::query()->updateOrCreate(
-                ['title' => $definition['title'], 'division_id' => $image->id],
+        foreach ($definitions as $definition) {
+            $page = $knownPages[$definition['title']]
+                ?? $this->demoPage(
+                    $image,
+                    $definition['slug'],
+                    $definition['title'],
+                    [$this->richText('<p>'.$definition['title'].' service page.</p>')],
+                );
+
+            $plan = PricingPlan::query()->updateOrCreate(
+                ['page_id' => $page->id],
                 [
-                    'header_color' => '#E11D48',
-                    'starts_from_price' => $definition['price'],
-                    'unit_label' => $definition['unit'],
-                    'daily_capacity' => '200',
-                    'capacity_label' => 'images / day',
-                    'discount_percent' => null,
+                    'division_id' => $image->id,
+                    'title_override' => $definition['title'],
+                    'header_color' => '#3DA2D8',
                     'media_type' => PricingMediaType::BeforeAfter,
                     'button_mode' => PricingButtonMode::FreeTrialAndQuote,
-                    'sort_order' => $index,
+                    'starts_from_mode' => PricingStartsFromMode::Auto,
+                    'starts_from' => null,
+                    'unit_label' => $definition['unit'],
+                    'daily_capacity' => $definition['capacity'],
+                    'capacity_label' => $definition['capacity_label'],
+                    'discount_percent' => $definition['discount'],
+                    'is_featured' => $definition['title'] === 'Clipping Path Services',
                     'is_active' => true,
                 ],
             );
 
-            PricingItem::query()->where('pricing_category_id', $category->id)->delete();
+            PricingItem::query()->where('pricing_plan_id', $plan->id)->delete();
 
             foreach (array_values($definition['items']) as $itemIndex => $item) {
                 PricingItem::query()->create([
-                    'pricing_category_id' => $category->id,
+                    'pricing_plan_id' => $plan->id,
                     'label' => $item['label'],
                     'price' => $item['price'],
-                    'highlight' => $itemIndex === 0,
+                    'note' => null,
+                    'is_highlighted' => $itemIndex === 1,
+                    'page_id' => null,
                     'sort_order' => $itemIndex,
                 ]);
             }
 
-            $categories[] = $category;
+            $plansByTitle[$definition['title']] = $plan;
+            $plansByGroup[$definition['group']][] = $plan;
         }
 
-        return $categories;
+        $sort = 0;
+
+        foreach ($groupOrder as $groupTitle) {
+            $groupNode = PricingNode::query()->create([
+                'division_id' => $image->id,
+                'parent_id' => null,
+                'type' => PricingNodeType::Group,
+                'plan_id' => null,
+                'title' => $groupTitle,
+                'sort_order' => $sort++,
+                'is_active' => true,
+            ]);
+
+            foreach ($plansByGroup[$groupTitle] ?? [] as $planIndex => $plan) {
+                PricingNode::query()->create([
+                    'division_id' => $image->id,
+                    'parent_id' => $groupNode->id,
+                    'type' => PricingNodeType::Plan,
+                    'plan_id' => $plan->id,
+                    'title' => null,
+                    'sort_order' => $planIndex,
+                    'is_active' => true,
+                ]);
+            }
+        }
+
+        return array_values($plansByTitle);
     }
 
     private function seedTestimonials(Division $image): void
@@ -357,12 +445,12 @@ class DemoSeedCommand extends Command
     }
 
     /**
-     * @param  list<PricingCategory>  $pricingCategories
+     * @param  list<PricingPlan>  $pricingPlans
      * @return list<array{type: string, data: array<string, mixed>}>
      */
-    private function imageHomeBlocks(array $pricingCategories): array
+    private function imageHomeBlocks(array $pricingPlans): array
     {
-        $categoryIds = collect($pricingCategories)->pluck('id')->values()->all();
+        $planIds = collect($pricingPlans)->pluck('id')->values()->all();
 
         return [
             [
@@ -456,8 +544,8 @@ class DemoSeedCommand extends Command
                 'data' => $this->sectionData([
                     'section_title' => 'Prices for photo editing services',
                     'intro_text' => 'Affordable starts-from rates with room for bulk volume.',
-                    'selection_mode' => 'selected',
-                    'pricing_category_ids' => $categoryIds,
+                    'source' => 'picked',
+                    'pricing_plan_ids' => $planIds,
                     'max_count' => 12,
                     'background' => 'light_gray',
                 ]),
@@ -574,16 +662,23 @@ class DemoSeedCommand extends Command
     /**
      * @param  list<array<string, mixed>>  $blocks
      */
-    private function demoPage(Division $division, string $slug, string $title, array $blocks): Page
-    {
+    private function demoPage(
+        Division $division,
+        string $slug,
+        string $title,
+        array $blocks,
+        PageTemplate $template = PageTemplate::Standard,
+        ?string $excerpt = null,
+    ): Page {
         return Page::query()->updateOrCreate(
             ['slug' => $slug],
             [
                 'division_id' => $division->id,
                 'title' => $title,
-                'template' => PageTemplate::Standard,
+                'template' => $template,
                 'is_home' => false,
                 'blocks' => $blocks,
+                'excerpt' => $excerpt,
                 'status' => PageStatus::Published,
                 'published_at' => now(),
                 'show_in_menu' => true,
