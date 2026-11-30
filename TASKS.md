@@ -10,6 +10,7 @@ Design reference: `design-demo.html` (browser e open kore dekhun). Build prompts
 ## Decisions needed (blocker)
 
 - [x] `/` = **Image division default** (decided). Top nav e 3ta division: **Image Editing**, **Video Production**, **IT Services**
+- [x] **IT Services te Quote ar Payment thakbe na** (decided). Quote, Payment, Upload sudhu Image + Video te. IT er primary CTA = **Contact Us**
 - [x] Payment gateway: **PayPal** (decided)
 - [x] Payment amount: **Job ID theke server-side fixed amount**, customer change korte parbe na (decided, safe option)
 - [x] Quote/order notification email: **`.env` theke set hobe** (decided). Code e hardcode kora jabe na
@@ -29,7 +30,7 @@ White background, boro whitespace, alternate section `#f6f8fa`, dark navy footer
 | Ink | `#0f172a` |
 | Accent | Image `#2563EB`, Video `#6D28D9`, IT `#0F766E` (button, link, small highlight only) |
 | Hero | Min 480-560px, full-width **background image or video** (admin theke select) + dark overlay, left-aligned white text. Hero te before/after nai |
-| Header | White sticky, 72px, logo left, nav middle, "Get a Quote" right, upore utility bar (phone, email, Upload, Payment) |
+| Header | White sticky, 72px, logo left, nav middle, primary CTA right ("Get a Quote" Image/Video, **"Contact Us" IT**), upore utility bar (phone, email, Upload, Payment; **IT te Upload/Payment nai**) |
 | Cards | `border border-line bg-white`, radius 8px, shadow only on hover |
 | Buttons | Primary (accent filled), Secondary (outline), 44px height, 1 primary per section |
 | Motion | Subtle only: hero text fade-up, card hover lift, section fade-up on scroll, before/after sweep. Bounce/parallax/pan nai. `prefers-reduced-motion` e sob off |
@@ -49,6 +50,7 @@ White background, boro whitespace, alternate section `#f6f8fa`, dark navy footer
 
 ## Phase 1: Foundation
 
+- [ ] 1.0a Division flags: migration e `divisions` table e `has_quote`, `has_payment` (boolean; Image/Video true, IT false) + `cta_label`, `cta_url` (nullable; IT = Contact Us). Header CTA, utility bar (Upload/Payment), footer, hero/CTA band button sob ei flag diye. Flag off division e quote/payment route 404 (e.g. `/it/get-a-quote`)
 - [ ] 1.0 Division display name: `DivisionSeeder` e `name` update: Image => **Image Editing**, Video => **Video Production**, IT => **IT Services** (slug/url_prefix same thakbe: `/`, `/video`, `/it`). Nav, footer, switcher sob jaygay `$division->name` use hobe
 - [ ] 1.1 `front/layout.blade.php`: header/footer er hardcoded Image/Video/IT link remove, `Division::where('is_active')` loop (label = `$division->name`, active state `url_prefix` diye)
 - [ ] 1.2 Header e division `logo` / `sticky_logo` media show kora
@@ -117,15 +119,15 @@ Video te ekoi tier ($15/$20/$25) ekbar upore dekhano, category wise shudhu facto
 - [ ] 3.9 `<x-price-list>` ar `<x-price-tiers>` component
 - [ ] 3.10 `PricingCardsBlock` / `PricingTableBlock` e duto style render
 - [ ] 3.11 Seeder: Video (Video Editing, Audio Editing, Storyboarding, 2D, 3D) ar Image pricing data
-- [ ] 3.12 IT pricing style decide kora (fixed package naki quote-based). `tiers` style diye hoye jabe, alada type lagbe na
+- [ ] 3.12 IT te quote nai, tai IT pricing page lagbe kina decide kora. Lagle shudhu info (Get a Quote button chara, CTA = Contact Us), `tiers` style use kora jay
 
 ## Phase 4: Shared pages (Quote, Payment, Upload)
 
-- [ ] 4.1 Quote: migration `quote_requests`, controller, form (division pre-select, service dropdown), admin email notification (recipient `.env` / `config` theke, e.g. `QUOTE_NOTIFICATION_EMAIL`, optional division wise alada email; `.env.example` e key add kora)
+- [ ] 4.1 Quote (**Image + Video only, IT te nai**): migration `quote_requests`, controller, form (division pre-select, service dropdown), admin email notification (recipient `.env` / `config` theke, e.g. `QUOTE_NOTIFICATION_EMAIL`, optional division wise alada email; `.env.example` e key add kora)
 - [ ] 4.2 Filament `QuoteRequestResource` (list + status)
-- [ ] 4.3 Payment page: form (Pay To fixed, Job ID, Amount **read-only, Job ID dile server theke auto-fill**) + PayPal button
-- [ ] 4.4 Upload Files: WeTransfer link button + FTP Request form
-- [ ] 4.5 Contact form
+- [ ] 4.3 Payment page (**Image + Video only, IT te nai**): form (Pay To fixed, Job ID, Amount **read-only, Job ID dile server theke auto-fill**) + PayPal button
+- [ ] 4.4 Upload Files (**Image + Video only, IT te nai**): WeTransfer link button + FTP Request form
+- [ ] 4.5 Contact form (**IT Services er primary CTA**, division pre-select; Image/Video o use korbe)
 - [ ] 4.6 Spam protection (honeypot ba captcha) + rate limit sob form e
 
 ### Orders and Payments (PayPal)
@@ -151,7 +153,7 @@ Flow: Quote request, admin quote/invoice dey + Job ID, client file upload, kaj, 
 - [ ] 5.1a Image home e Video/IT er jonno choto "Our other services" strip (visitor ra 3 division chine)
 - [ ] 5.2 Image division: hero (before/after), services, pricing, FAQ
 - [ ] 5.3 Video division: showreel hero, service list, pricing
-- [ ] 5.4 IT division: hero, service list, case study cards
+- [ ] 5.4 IT division: hero, service list, case study cards. CTA = Contact Us. Quote, Payment, Upload link kothao dekhabe na
 - [ ] 5.5 `PageSeeder` e demo blocks seed (ekhon `blocks => []`, blank dekhay)
 - [ ] 5.6 Pricing page: division tab + price table per category
 - [ ] 5.7 `MenuSeeder`: division-wise menu seed

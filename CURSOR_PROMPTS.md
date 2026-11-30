@@ -6,7 +6,7 @@
 - Task list ar decisions: `TASKS.md`
 - Ei file shudhu **front-end design** er jonno (Phase 1 + 2 + home page). Quote / Payment / Orders er prompt alada, `TASKS.md` Phase 4 dekhe pore.
 
-Decisions (fixed): `/` = Image Editing home. Nav: **Image Editing**, **Video Production**, **IT Services**. Accent: Image `#2563EB`, Video `#6D28D9`, IT `#0F766E`.
+Decisions (fixed): `/` = Image Editing home. Nav: **Image Editing**, **Video Production**, **IT Services**. Accent: Image `#2563EB`, Video `#6D28D9`, IT `#0F766E`. **IT Services has no Quote, Payment or Upload**: its primary CTA is "Contact Us".
 
 ---
 
@@ -59,6 +59,7 @@ Do not touch blocks yet. Run `npm run build` and confirm it compiles.
 1. DivisionSeeder: set display names Image => "Image Editing", Video => "Video Production", IT => "IT Services". Keep slug and url_prefix unchanged (image: null, video: 'video', it: 'it'). Accent colours: Image #2563EB, Video #6D28D9, IT #0F766E. Make sure the seeder can be re-run (updateOrCreate is already used).
 2. Remove every hardcoded Image/Video/IT label or URL from the front layout and the footer. Add a small helper (a view composer or a method on Division, e.g. `Division::navigation()`) that returns active divisions ordered by sort_order, and use it everywhere. Active state is decided by url_prefix. Label is always $division->name.
 3. Reuse app/Livewire/DivisionSwitcher.php if it fits; otherwise do not use it.
+4. Add a migration to `divisions`: `has_quote` and `has_payment` (boolean, default true), `cta_label` and `cta_url` (nullable strings), add them to the model fillable/casts and to the Division Filament resource form. Seed Image and Video with has_quote/has_payment = true and the default CTA "Get a Quote"; seed IT with has_quote = false, has_payment = false, cta_label "Contact Us", cta_url its contact page. Add helpers such as `$division->primaryCtaLabel()` / `primaryCtaUrl()` so views never hardcode the CTA.
 
 Add a feature test: `/`, `/video` and `/it` return 200 and each page contains all three division names in the navigation, and the correct one is marked active.
 ```
@@ -71,8 +72,8 @@ Add a feature test: `/`, `/video` and `/it` return 200 and each page contains al
 Rebuild the header and footer in resources/views/front/layout.blade.php (split into partials in resources/views/front/partials/ if it gets long), matching design-demo.html.
 
 Header:
-- Top utility bar (dark ink bg, 13px): phone and email on the left; Upload Files, Payment, Blog links on the right. Read phone/email from SettingsService (add keys to SettingsSeeder / manage-settings if they do not exist). Links point to routes or URLs that will exist later; use `#` placeholders only where a route does not exist yet.
-- Main header: white, 1px bottom border, NOT absolute-positioned and NOT overlaid on the hero (remove the `ce-has-hero` / hasHeroFirst overlay logic). Logo on the left from the division `logo` media collection with a text fallback ("Color Experts / International, Inc."). Centre nav: the three divisions (from Prompt 2), then the division's own menu (MenuService tree: Pricing, Portfolio, About...). Right: one primary "Get a Quote" button. Active division link uses the accent colour with a 2px underline.
+- Top utility bar (dark ink bg, 13px): phone and email on the left; Blog on the right, plus Upload Files and Payment only when the current division has_payment (hide both on IT Services). Read phone/email from SettingsService (add keys to SettingsSeeder / manage-settings if they do not exist). Links point to routes or URLs that will exist later; use `#` placeholders only where a route does not exist yet.
+- Main header: white, 1px bottom border, NOT absolute-positioned and NOT overlaid on the hero (remove the `ce-has-hero` / hasHeroFirst overlay logic). Logo on the left from the division `logo` media collection with a text fallback ("Color Experts / International, Inc."). Centre nav: the three divisions (from Prompt 2), then the division's own menu (MenuService tree: Pricing, Portfolio, About...). Right: one primary CTA button using the division CTA helper ("Get a Quote" on Image/Video, "Contact Us" on IT). Active division link uses the accent colour with a 2px underline.
 - Sticky on scroll with a subtle shadow. Mobile (<768px): a menu button opening a panel; the three-division switcher is shown first inside the panel.
 Footer:
 - Dark ink bg, 4 columns: brand + short description; Services (the 3 divisions + Pricing); Company (About, Portfolio, Blog, Career, Contact); Contact (phone, email, address from settings). Bottom bar: copyright, Terms, Privacy Policy.
@@ -151,7 +152,7 @@ Add a test that the block renders items and prices for a seeded category.
 Update database/seeders/PageSeeder.php (and MenuSeeder.php, and a PricingSeeder if needed) so a fresh `php artisan migrate:fresh --seed` gives home pages that look like design-demo.html, instead of `'blocks' => []`.
 
 Image Editing home blocks in order: hero (background image placeholder, heading, 2 buttons, stats), clients_logos, services_grid (Clipping Path, Image Masking, Photo Retouching, Ghost Mannequin, Shadow Creation, Color Correction with "From" prices), before_after_grid (Shoe, Clothing Clipping Path, Cosmetics), pricing_cards (Clipping Path, Photoshop Shadow, Ghost Mannequin Effect, using the real list prices from the reference site), steps (Get a quote / Upload files / Download edited files), testimonials, a short "Need video or IT work too?" two-card section linking to /video and /it, cta_banner.
-Video Production and IT Services home: same pattern with their own hero, service cards and CTA, using clearly marked placeholder copy (e.g. "[Replace in admin]") where real content is unknown. Do not invent client names, testimonials or statistics: use placeholders.
+Video Production and IT Services home (IT: CTA band and hero buttons say "Contact Us", and there are no Quote, Payment, Upload or Free Trial links anywhere on IT pages): same pattern with their own hero, service cards and CTA, using clearly marked placeholder copy (e.g. "[Replace in admin]") where real content is unknown. Do not invent client names, testimonials or statistics: use placeholders.
 Menus: per division main menu with Pricing, Portfolio, About; footer menu with About, Blog, Career, Contact.
 Images are uploaded by the admin later; seed with no images and make the views render clean placeholders when an image is missing (no broken <img>).
 ```
