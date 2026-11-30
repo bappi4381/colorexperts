@@ -217,8 +217,8 @@ it('rolls up child_pages starts-from for pricing_cards consumers', function () {
         ->assertOk()
         ->assertSee('Child A Plan')
         ->assertSee('Child B Plan')
-        ->assertSee('2$')
-        ->assertSee('0.75$');
+        ->assertSee('$2', false)
+        ->assertSee('$0.75', false);
 });
 
 it('updates every consumer when one item price changes', function () {

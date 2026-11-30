@@ -4,6 +4,7 @@ namespace App\Blocks\Types;
 
 use App\Blocks\Block;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 
 class BeforeAfterBlock extends Block
@@ -31,15 +32,21 @@ class BeforeAfterBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'title' => '',
             'before_image' => null,
             'after_image' => null,
             'caption' => null,
+            'link' => null,
+            'display_style' => 'side_by_side',
         ]);
     }
 
     public function schema(): array
     {
         return [
+            TextInput::make('title')
+                ->label('Title')
+                ->helperText('Optional heading under the comparison.'),
             FileUpload::make('before_image')
                 ->label('Before image')
                 ->image()
@@ -59,6 +66,18 @@ class BeforeAfterBlock extends Block
             TextInput::make('caption')
                 ->label('Caption')
                 ->helperText('Short note under the comparison.'),
+            TextInput::make('link')
+                ->label('Service link')
+                ->url()
+                ->helperText('Optional “View service” URL.'),
+            Select::make('display_style')
+                ->label('Image layout')
+                ->options([
+                    'side_by_side' => 'Side by side (default)',
+                    'slider' => 'Draggable slider',
+                ])
+                ->required()
+                ->default('side_by_side'),
             ...$this->sectionSettingsSchema(),
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Blocks;
 
 use App\Blocks\Types\BeforeAfterBlock;
+use App\Blocks\Types\BeforeAfterGridBlock;
 use App\Blocks\Types\ClientsLogosBlock;
 use App\Blocks\Types\CtaBannerBlock;
 use App\Blocks\Types\FaqBlock;
@@ -78,6 +79,7 @@ class BlockRegistry
         $this->register(new RichTextBlock);
         $this->register(new ImageTextBlock);
         $this->register(new BeforeAfterBlock);
+        $this->register(new BeforeAfterGridBlock);
         $this->register(new GalleryBlock);
         $this->register(new VideoEmbedBlock);
         $this->register(new FeatureListBlock);

@@ -406,6 +406,11 @@
     --ce-ba-pos: 50%;
 }
 
+.ce-ba.ce-ba-wide {
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+}
+
 .ce-ba-after {
     display: block;
     width: 100%;

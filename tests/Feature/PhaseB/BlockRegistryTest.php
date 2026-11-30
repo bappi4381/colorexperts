@@ -2,7 +2,7 @@
 
 use App\Blocks\BlockRegistry;
 
-it('registers all nineteen block types', function () {
+it('registers all twenty block types', function () {
     $registry = app(BlockRegistry::class);
 
     $expected = [
@@ -10,6 +10,7 @@ it('registers all nineteen block types', function () {
         'rich_text',
         'image_text',
         'before_after',
+        'before_after_grid',
         'gallery',
         'video_embed',
         'feature_list',
@@ -27,7 +28,7 @@ it('registers all nineteen block types', function () {
         'latest_posts',
     ];
 
-    expect($registry->all())->toHaveCount(19)
+    expect($registry->all())->toHaveCount(20)
         ->and(array_keys($registry->all()))->toEqual($expected)
-        ->and($registry->filamentBuilderBlocks())->toHaveCount(19);
+        ->and($registry->filamentBuilderBlocks())->toHaveCount(20);
 });

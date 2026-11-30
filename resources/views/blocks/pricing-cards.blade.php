@@ -1,16 +1,15 @@
 @php
     use App\Enums\PageStatus;
-    use App\Models\PricingNode;
     use App\Models\PricingPlan;
     use App\Services\PricingService;
 
+    $eyebrow = $data['eyebrow'] ?? '';
     $sectionTitle = $data['section_title'] ?? '';
     $intro = $data['intro_text'] ?? '';
     $source = $data['source'] ?? ($data['selection_mode'] ?? 'division_tree');
     $maxCount = $data['max_count'] ?? null;
     $pricing = app(PricingService::class);
 
-    // Legacy D1 keys
     if ($source === 'all_for_division') {
         $source = 'division_tree';
     }
@@ -50,7 +49,6 @@
             ->orderBy('id')
             ->get();
     } else {
-        // division_tree
         $tree = $pricing->tree($division);
         $groupId = $data['group_node_id'] ?? null;
 
@@ -97,28 +95,27 @@
 
     $freeTrialLabel = $data['free_trial_label'] ?? 'Free Trial';
     $contactLabel = $data['contact_label'] ?? 'Contact Us';
-    $quoteLabel = $data['quote_label'] ?? 'Get A Quote';
-    $detailsLabel = $data['details_label'] ?? 'View Details';
+    $quoteLabel = $data['quote_label'] ?? 'Get a Quote';
 @endphp
 
-<section class="block block-pricing-cards ce-container py-16 md:py-24" data-type="pricing_cards">
-    @if (filled($sectionTitle))
-        <h2 class="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{{ $sectionTitle }}</h2>
-    @endif
-    @if (filled($intro))
-        <p class="mt-4 max-w-2xl text-ink-soft">{{ $intro }}</p>
-    @endif
+<x-block-section :data="$data" data-type="pricing_cards" class="block-pricing-cards">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <x-section-header :eyebrow="$eyebrow" :title="$sectionTitle" :intro="$intro" />
+    </div>
 
-    <div class="mt-10 space-y-8">
+    <div @class([
+        'grid gap-6 md:grid-cols-2 lg:grid-cols-3',
+        'mt-10' => filled($eyebrow) || filled($sectionTitle) || filled($intro),
+    ])>
         @foreach ($plans as $plan)
-            <x-pricing.card
+            <x-price-list
                 :plan="$plan"
+                :division="$division ?? null"
                 :rollup-only="in_array($plan->id, $rollupPlanIds, true) && ($source === 'child_pages')"
                 :free-trial-label="$freeTrialLabel"
                 :contact-label="$contactLabel"
                 :quote-label="$quoteLabel"
-                :details-label="$detailsLabel"
             />
         @endforeach
     </div>
-</section>
+</x-block-section>

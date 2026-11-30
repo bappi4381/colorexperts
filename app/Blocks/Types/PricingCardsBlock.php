@@ -35,6 +35,7 @@ class PricingCardsBlock extends Block
     public function defaultData(): array
     {
         return $this->withSectionDefaults([
+            'eyebrow' => '',
             'section_title' => '',
             'intro_text' => '',
             'source' => 'division_tree',
@@ -43,14 +44,18 @@ class PricingCardsBlock extends Block
             'max_count' => null,
             'free_trial_label' => 'Free Trial',
             'contact_label' => 'Contact Us',
-            'quote_label' => 'Get A Quote',
+            'quote_label' => 'Get a Quote',
             'details_label' => 'View Details',
+            'background' => 'light_gray',
         ]);
     }
 
     public function schema(): array
     {
         return [
+            TextInput::make('eyebrow')
+                ->label('Eyebrow')
+                ->helperText('Optional small label above the title, e.g. Pricing.'),
             TextInput::make('section_title')
                 ->label('Section title')
                 ->helperText('Optional heading above the pricing cards.'),

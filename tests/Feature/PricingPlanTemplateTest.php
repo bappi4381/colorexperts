@@ -101,6 +101,6 @@ it('renders the pricing plan template from the pricing builder tree', function (
         ->assertSee('$1.25')
         ->assertSee('$2.50')
         ->assertSee('Free Trial')
-        ->assertSee('Get A Quote')
-        ->assertSee('View Details');
+        ->assertSee('Get a Quote')
+        ->assertSee('Starts from', false);
 });

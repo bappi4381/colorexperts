@@ -33,16 +33,16 @@
                         @endif
                     </div>
 
-                    <div class="space-y-8">
+                    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                         @foreach ($node['children'] ?? [] as $child)
                             @if (($child['type'] ?? null) === 'plan' && ($child['plan'] ?? null))
-                                <x-pricing.card :plan="$child['plan']" />
+                                <x-price-list :plan="$child['plan']" :division="$division" />
                             @endif
                         @endforeach
                     </div>
                 </div>
             @elseif (($node['type'] ?? null) === 'plan' && ($node['plan'] ?? null))
-                <x-pricing.card :plan="$node['plan']" />
+                <x-price-list :plan="$node['plan']" :division="$division" />
             @endif
         @empty
             <div class="rounded-2xl border border-line bg-white p-8 md:p-12">
