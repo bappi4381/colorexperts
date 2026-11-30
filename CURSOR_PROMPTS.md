@@ -178,14 +178,14 @@ Report what differs from the demo and what you changed. Do not add features beyo
 Build the Quote system. Quote is available ONLY for divisions with has_quote = true (Image Editing and Video Production). IT Services has no quote: its routes return 404 and the quote block renders nothing there.
 
 Data
-- Migration + model `QuoteRequest` (HasMedia, media collection 'attachments'): division_id (FK), name, email, phone nullable, website nullable, service nullable, instructions text, status (enum QuoteStatus: New, Quoted, Accepted, InProgress, Delivered, Paid, Rejected; default New), job_id nullable unique, details json nullable (division-specific answers such as Image "Return file type"), ip, user_agent, timestamps. Add factory and seeder per project rules.
+- Migration + model `QuoteRequest` (HasMedia, media collection 'attachments'): division_id (FK), name, email, phone nullable, website nullable, service nullable (Image single select), instructions text, status (enum QuoteStatus: New, Quoted, Accepted, InProgress, Delivered, Paid, Rejected; default New), job_id nullable unique, details json nullable (division-specific answers: Image "Return file type", Video "services" array), ip, user_agent, timestamps. Add factory and seeder per project rules.
 - config/quote.php keyed by division slug: steps, fields (name, label, type, required, options), max_files (image 10, video 5), max_file_mb 500, allowed extensions (jpg, jpeg, png, tif, tiff, psd, ai, eps, pdf, mp4, mov, zip), notification email from env QUOTE_NOTIFICATION_EMAIL (add to .env.example).
 
 Form (Livewire component `QuoteForm`, prop: Division) using the shared form-card styles from design-demo.html
 - Image Editing: ONE step: Upload Your Files*, Full Name*, Phone, Website, Return file type, Services (select), Email*, Your Instructions*, Submit.
-- Video Production: multi-step wizard with a step indicator and Previous / Next. Step 1 = Upload Your Files (Previous disabled on step 1). Remaining steps: contact details (name*, email*, phone), then service (select) and instructions*. The reference form only showed step 1 to me, so keep the steps config-driven in config/quote.php and I will confirm the rest.
+- Video Production: a 2-step wizard with a step indicator and Previous / Next. Step 1 = Upload Your Files (Previous disabled). Step 2 (Next disabled, Previous enabled, Submit button): Full Name*, Email*, Phone, Website, "I'm Looking For"* as a two-column checkbox group (at least one required), Your Instructions*, Submit. The "I'm Looking For" options (config-driven in config/quote.php): Video Background removal, Rotoscoping Service, Music Video Editing, Video Masking, Story Boarding, Animation, Audio Enhancement, Noise reduction, Video Color Grading, Others. Store the selected values in details.services (array).
 - Each Next validates only its own step. Show inline errors, a success state after submit, and a note under the upload: "If you have raw footage or sample files, send a download link in the Instruction box or use the Upload page."
-- Services select options come from the division's active PricingCategory titles (not hardcoded).
+- Image Editing "Services" select options come from the division's active PricingCategory titles (not hardcoded). Video Production uses the checkbox list above from config.
 - Below the form: "By submitting Quote you are automatically agreeing with our Terms and Conditions and Privacy Policy" (links to pages). The "We usually reply within X minutes" line comes from a setting (SettingsService), not hardcoded.
 - Honeypot field + rate limit (throttle) on submit.
 
@@ -203,7 +203,7 @@ Admin and notifications
 - Filament `QuoteRequestResource`: table (date, division, name, email, service, status, files count), filters (division, status), view page with attachment downloads and a status change. Respect the existing division scoping (DivisionContext / BelongsToDivision).
 - On submit: email the address from QUOTE_NOTIFICATION_EMAIL and send an auto-reply to the client. Queue the mails.
 
-Tests: Image single-step submit creates a record and sends the mail; Video step 1 validation blocks Next; IT /it/get-a-quote returns 404; disallowed extension is rejected; honeypot submit is rejected; chunk assembly produces the full file.
+Tests: Image single-step submit creates a record and sends the mail; Video step 1 validation blocks Next, and step 2 requires at least one "I'm Looking For" option; IT /it/get-a-quote returns 404; disallowed extension is rejected; honeypot submit is rejected; chunk assembly produces the full file.
 ```
 
 ---
