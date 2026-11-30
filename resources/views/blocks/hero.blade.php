@@ -21,7 +21,7 @@
     <div class="absolute inset-0 -z-20 overflow-hidden">
         @if ($backgroundType === 'video' && filled($video))
             <video
-                class="h-full w-full object-cover"
+                class="ce-hero-media h-full w-full object-cover"
                 src="{{ Storage::disk('public')->url($video) }}"
                 @if (filled($poster)) poster="{{ Storage::disk('public')->url($poster) }}" @endif
                 autoplay
@@ -31,12 +31,12 @@
             ></video>
         @elseif (filled($image))
             <img
-                class="h-full w-full object-cover"
+                class="ce-hero-media h-full w-full object-cover"
                 src="{{ Storage::disk('public')->url($image) }}"
                 alt=""
             >
         @else
-            <div class="ce-hero-fallback h-full w-full" aria-hidden="true"></div>
+            <div class="ce-hero-media ce-hero-fallback h-full w-full" aria-hidden="true"></div>
         @endif
     </div>
 

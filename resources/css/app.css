@@ -50,11 +50,6 @@
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .ce-site-header {
-        transition: none;
-    }
-}
 
 @layer utilities {
     .font-display {
@@ -225,7 +220,7 @@
     );
 }
 
-/* Hero fade-up (Prompt 4 / Prompt 6) */
+/* Motion (Prompt 6) */
 @keyframes ce-fade-up {
     from {
         opacity: 0;
@@ -257,11 +252,84 @@
     animation-delay: 0.32s;
 }
 
+.ce-hero-media {
+    animation: ce-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.ce-site-header nav a {
+    transition: color 180ms ease, border-color 180ms ease;
+}
+
+@keyframes ce-sweep-clip {
+    0%,
+    100% {
+        clip-path: inset(0 0 0 50%);
+    }
+    35% {
+        clip-path: inset(0 0 0 22%);
+    }
+    70% {
+        clip-path: inset(0 0 0 78%);
+    }
+}
+
+@keyframes ce-sweep-pos {
+    0%,
+    100% {
+        left: 50%;
+    }
+    35% {
+        left: 22%;
+    }
+    70% {
+        left: 78%;
+    }
+}
+
+.ce-sweep-after {
+    clip-path: inset(0 0 0 50%);
+    animation: ce-sweep-clip 7s ease-in-out 1s infinite;
+}
+
+.ce-sweep-line {
+    animation: ce-sweep-pos 7s ease-in-out 1s infinite;
+}
+
+.ce-slider:hover .ce-sweep-after,
+.ce-slider:hover .ce-sweep-line,
+.ce-slider:focus-within .ce-sweep-after,
+.ce-slider:focus-within .ce-sweep-line {
+    animation-play-state: paused;
+}
+
+@supports (animation-timeline: view()) {
+    /* Target the section container (same role as design-demo's section > div). */
+    section:not(.ce-hero) > .ce-container {
+        animation: ce-fade-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .ce-hero-copy > *,
-    .ce-card {
-        animation: none !important;
+    html {
+        scroll-behavior: auto;
+    }
+
+    .ce-site-header,
+    .ce-site-header nav a,
+    .ce-card,
+    .ce-testimonial-nav,
+    .ce-testimonial-dot {
         transition: none !important;
+    }
+
+    .ce-hero-copy > *,
+    .ce-hero-media,
+    .ce-sweep-after,
+    .ce-sweep-line,
+    section:not(.ce-hero) > .ce-container {
+        animation: none !important;
     }
 }
 
