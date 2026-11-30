@@ -172,53 +172,54 @@
     }
 }
 
-/* Motion (kept for current hero; Prompt 4/6 replaces these) */
-@keyframes ce-rise {
+/* Hero media fallback + readable overlay (Prompt 4) */
+.ce-hero-fallback {
+    background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-ink-soft) 100%);
+}
+
+.ce-hero-gradient {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-ink) 84%, transparent) 0%,
+        color-mix(in srgb, var(--color-ink) 58%, transparent) 60%,
+        color-mix(in srgb, var(--color-ink) 36%, transparent) 100%
+    );
+}
+
+/* Hero fade-up (Prompt 4 / Prompt 6) */
+@keyframes ce-fade-up {
     from {
         opacity: 0;
-        transform: translateY(18px);
+        transform: translateY(16px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 }
 
-@keyframes ce-pan {
-    from {
-        transform: scale(1.08) translate3d(0, 0, 0);
-    }
-    to {
-        transform: scale(1.14) translate3d(-1.5%, -1%, 0);
-    }
+.ce-hero-copy > * {
+    animation: ce-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ce-rise {
-    animation: ce-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+.ce-hero-copy > *:nth-child(2) {
+    animation-delay: 0.08s;
 }
 
-.ce-rise-delay-1 {
-    animation-delay: 0.12s;
+.ce-hero-copy > *:nth-child(3) {
+    animation-delay: 0.16s;
 }
 
-.ce-rise-delay-2 {
+.ce-hero-copy > *:nth-child(4) {
     animation-delay: 0.24s;
 }
 
-.ce-rise-delay-3 {
-    animation-delay: 0.36s;
-}
-
-.ce-hero-media-animate {
-    animation: ce-pan 18s ease-in-out infinite alternate;
+.ce-hero-copy > *:nth-child(5) {
+    animation-delay: 0.32s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ce-rise,
-    .ce-rise-delay-1,
-    .ce-rise-delay-2,
-    .ce-rise-delay-3,
-    .ce-hero-media-animate,
+    .ce-hero-copy > *,
     .ce-card {
         animation: none !important;
         transition: none !important;

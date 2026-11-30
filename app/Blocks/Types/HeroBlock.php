@@ -38,6 +38,7 @@ class HeroBlock extends Block
             'heading' => '',
             'subheading' => '',
             'buttons' => [],
+            'stats' => [],
             'background_type' => 'image',
             'background_image' => null,
             'background_video' => null,
@@ -74,6 +75,21 @@ class HeroBlock extends Block
                 ])
                 ->collapsible()
                 ->defaultItems(0),
+            Repeater::make('stats')
+                ->label('Stats')
+                ->helperText('Optional highlights under the buttons, e.g. 30+ years of experience.')
+                ->schema([
+                    TextInput::make('value')
+                        ->label('Value')
+                        ->required()
+                        ->helperText('The large figure, e.g. 30+ or 24/7.'),
+                    TextInput::make('label')
+                        ->label('Label')
+                        ->helperText('Short text after the value.'),
+                ])
+                ->collapsible()
+                ->defaultItems(0)
+                ->columnSpanFull(),
             Select::make('background_type')
                 ->label('Background type')
                 ->options([
