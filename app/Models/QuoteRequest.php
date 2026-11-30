@@ -7,6 +7,7 @@ use App\Models\Concerns\BelongsToDivision;
 use Database\Factories\QuoteRequestFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -45,6 +46,11 @@ class QuoteRequest extends Model implements HasMedia
             'status' => QuoteStatus::class,
             'details' => 'array',
         ];
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function registerMediaCollections(): void

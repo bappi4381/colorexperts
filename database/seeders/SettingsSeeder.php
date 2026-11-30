@@ -17,6 +17,7 @@ class SettingsSeeder extends Seeder
 
         $defaults = [
             'company_name' => 'Color Experts',
+            'pay_to_name' => 'Color Experts International, Inc',
             'address' => '358 Foxridge Dr Sw, Leesburg, Virginia 20175, United States',
             'registration_lines' => '',
             'phones' => [

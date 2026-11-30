@@ -17,7 +17,10 @@
         <div class="flex flex-wrap gap-x-6 gap-y-1">
             @if ($division->has_payment)
                 <a href="#" class="hover:text-white">Upload Files</a>
-                <a href="#" class="hover:text-white">Payment</a>
+                <a
+                    href="{{ blank($division->url_prefix) ? route('front.payment') : route('front.division.payment', ['prefix' => $division->url_prefix]) }}"
+                    class="hover:text-white"
+                >Payment</a>
             @endif
             <a href="#" class="hover:text-white">Blog</a>
         </div>
