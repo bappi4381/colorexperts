@@ -86,6 +86,34 @@ Problem: `PageTemplate` enum ache kintu `front/page.blade.php` template use kore
 | Form | Quote, Payment, Upload, Contact, FTP Request | Narrow centered card |
 | Content | About, Blog, Terms, Career | Prose width |
 
+### Pricing: duto display style (Image vs Video)
+
+Reference site e pricing duto alada rokom:
+
+| | Image | Video |
+|---|---|---|
+| Layout | Category card: before/after + price list | Category heading + 3 tier card (Basic / Medium / Advanced) |
+| Price | Item wise (Basic Paths $0.49, Simple $0.99...) | Tier wise ($15 / $20 / $25 per hour) |
+| Details | Item list | "Pricing varies based on the following factors" + factor list |
+| CTA | Free Trial, Get a Quote, View Details | Get a Quote |
+
+Ekhonkar repo: `PricingCategory` (ekta `starts_from_price`) + `PricingItem` (label + price). Image style hoy, **Video style hoy na** (tier concept nai, factors nai).
+
+Fix: ekta `PricingCategory`, duto `display_style`:
+- `list`: Image style (`PricingItem` label + price, media shoho)
+- `tiers`: Video style (`pricing_tiers` + `factors` + `factors_note`)
+
+Duto Blade component, kintu ekoi design token: `<x-price-list>` ar `<x-price-tiers>`.
+Video te ekoi tier ($15/$20/$25) ekbar upore dekhano, category wise shudhu factors ar quote button (reference er moto repeat na kora).
+
+- [ ] 3.6 Migration: `pricing_categories` e `display_style` (`list` / `tiers`), `factors` (json), `factors_note`
+- [ ] 3.7 Migration + model: `pricing_tiers` (pricing_category_id, name, price, unit, is_featured, sort_order)
+- [ ] 3.8 `PricingCategoryResource` (Filament): display_style onujayi items ba tiers repeater show kora
+- [ ] 3.9 `<x-price-list>` ar `<x-price-tiers>` component
+- [ ] 3.10 `PricingCardsBlock` / `PricingTableBlock` e duto style render
+- [ ] 3.11 Seeder: Video (Video Editing, Audio Editing, Storyboarding, 2D, 3D) ar Image pricing data
+- [ ] 3.12 IT pricing style decide kora (fixed package naki quote-based). `tiers` style diye hoye jabe, alada type lagbe na
+
 ## Phase 4: Shared pages (Quote, Payment, Upload)
 
 - [ ] 4.1 Quote: migration `quote_requests`, controller, form (division pre-select, service dropdown), admin email notification
@@ -104,14 +132,28 @@ Problem: `PageTemplate` enum ache kintu `front/page.blade.php` template use kore
 - [ ] 5.5 `PageSeeder` e demo blocks seed (ekhon `blocks => []`, blank dekhay)
 - [ ] 5.6 Pricing page: division tab + price table per category
 - [ ] 5.7 `MenuSeeder`: division-wise menu seed
+- [ ] 5.8 Blog: list + single post page (`Post` model ache, front page/template nai)
+- [ ] 5.9 Portfolio / samples page (filter: Image | Video | IT)
+- [ ] 5.10 Real content admin e dewa: price, service description, before/after image, testimonial, client logo
+- [ ] 5.11 Old site (colorexpertsbd.com) theke content migrate korbo kina decide kora
 
 ## Phase 6: Polish and launch
 
-- [ ] 6.1 Mobile check (header, forms, price table scroll)
+- [ ] 6.1 Mobile check (header, forms, price table/tier card scroll), nijer phone e
 - [ ] 6.2 Image optimization (media library conversions, lazy load)
-- [ ] 6.3 Feature tests: division route, template render, quote form submit
+- [ ] 6.3 Feature tests: division route, template render, quote form submit, pricing display styles
 - [ ] 6.4 `vendor/bin/pint` + `php artisan test`
 - [ ] 6.5 Deploy (cPanel/Docker), `npm run build`, `php artisan storage:link`, queue/mail config
+- [ ] 6.6 Payment security review (amount tampering, server-side validation, webhook verify) before go-live
+- [ ] 6.7 Email setup (quote notification), SSL, backup
+- [ ] 6.8 Admin user permission per division (`user_divisions`) check
+- [ ] 6.9 Page speed check (page choto rakha, lazy load, Lighthouse)
+
+---
+
+## Working note
+
+Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.
 
 ---
 
