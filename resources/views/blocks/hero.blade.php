@@ -36,7 +36,11 @@
                 alt=""
             >
         @else
-            <div class="ce-hero-media ce-hero-fallback h-full w-full" aria-hidden="true"></div>
+            <div class="ce-hero-media ce-hero-fallback flex h-full w-full items-end justify-end p-4" aria-hidden="true">
+                <span class="rounded-md border border-dashed border-line/70 px-2.5 py-1 text-xs text-line">
+                    [Hero background: image or video, set from admin]
+                </span>
+            </div>
         @endif
     </div>
 

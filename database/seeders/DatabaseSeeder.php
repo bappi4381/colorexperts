@@ -33,8 +33,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             SettingsSeeder::class,
-            MenuSeeder::class,
             PageSeeder::class,
+            PricingSeeder::class,
+            MenuSeeder::class,
         ]);
     }
 }

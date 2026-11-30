@@ -2,10 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\MenuItemType;
 use App\Enums\MenuLocation;
 use App\Models\Division;
 use App\Models\Menu;
+use App\Models\MenuItem;
+use App\Models\Page;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class MenuSeeder extends Seeder
 {
@@ -34,6 +38,73 @@ class MenuSeeder extends Seeder
                     ],
                 );
             }
+
+            if ($division instanceof Division) {
+                $this->seedDivisionMenus($division);
+            }
         }
+    }
+
+    private function seedDivisionMenus(Division $division): void
+    {
+        $prefix = match ($division->slug) {
+            'video' => 'video-',
+            'it' => 'it-',
+            default => '',
+        };
+
+        $pricingSlug = $prefix === '' ? 'pricing-plan' : $prefix.'pricing';
+
+        $main = Menu::query()->where('division_id', $division->id)->where('location', MenuLocation::Main->value)->first();
+        $footer = Menu::query()->where('division_id', $division->id)->where('location', MenuLocation::Footer->value)->first();
+
+        if ($main) {
+            $mainItems = [
+                ['title' => 'Portfolio', 'slug' => $prefix.'portfolio'],
+                ['title' => 'About', 'slug' => $prefix.'about'],
+            ];
+
+            if ($division->slug !== 'it') {
+                array_unshift($mainItems, ['title' => 'Pricing', 'slug' => $pricingSlug]);
+            }
+
+            $this->replaceMenuItems($main, $mainItems);
+        }
+
+        if ($footer) {
+            $this->replaceMenuItems($footer, [
+                ['title' => 'About', 'slug' => $prefix.'about'],
+                ['title' => 'Blog', 'slug' => $prefix.'blog'],
+                ['title' => 'Career', 'slug' => $prefix.'career'],
+                ['title' => 'Contact', 'slug' => $prefix.'contact'],
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<array{title: string, slug: string}>  $items
+     */
+    private function replaceMenuItems(Menu $menu, array $items): void
+    {
+        DB::transaction(function () use ($menu, $items): void {
+            MenuItem::query()->where('menu_id', $menu->id)->delete();
+
+            foreach (array_values($items) as $index => $item) {
+                $page = Page::query()->where('slug', $item['slug'])->first();
+
+                MenuItem::query()->create([
+                    'menu_id' => $menu->id,
+                    'parent_id' => null,
+                    'type' => $page ? MenuItemType::Page : MenuItemType::Link,
+                    'page_id' => $page?->id,
+                    'title' => $item['title'],
+                    'url' => $page ? null : '#',
+                    'target' => '_self',
+                    'is_mega' => false,
+                    'is_active' => true,
+                    'sort_order' => $index,
+                ]);
+            }
+        });
     }
 }
