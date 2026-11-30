@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Experts, Image Editing Home</title>
+<!--
+  DESIGN DEMO (static, not part of the Laravel app).
+  Reference for the Color Experts front-end redesign. See CURSOR_PROMPTS.md.
+  Accent colour shown is Image Editing (#2563EB). Video = #6D28D9, IT = #0F766E.
+  Image / video / logo / testimonial areas in [brackets] are placeholders.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+nav a{transition:color .18s ease}
+nav a:hover{color:#0f172a}
+.ce-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.ce-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(15,23,42,.09);border-color:#cbd5e1}
+@keyframes ce-fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ce-hero-copy > *{animation:ce-fade-up .7s cubic-bezier(.22,1,.36,1) both}
+.ce-hero-copy > *:nth-child(2){animation-delay:.08s}
+.ce-hero-copy > *:nth-child(3){animation-delay:.16s}
+.ce-hero-copy > *:nth-child(4){animation-delay:.24s}
+.ce-hero-copy > *:nth-child(5){animation-delay:.32s}
+.ce-hero-media{animation:ce-fade-up .8s cubic-bezier(.22,1,.36,1) .2s both}
+@keyframes ce-sweep-clip{0%,100%{clip-path:inset(0 0 0 50%)}35%{clip-path:inset(0 0 0 22%)}70%{clip-path:inset(0 0 0 78%)}}
+@keyframes ce-sweep-pos{0%,100%{left:50%}35%{left:22%}70%{left:78%}}
+.ce-sweep-after{clip-path:inset(0 0 0 50%);animation:ce-sweep-clip 7s ease-in-out 1s infinite}
+.ce-sweep-line{animation:ce-sweep-pos 7s ease-in-out 1s infinite}
+.ce-slider:hover .ce-sweep-after,.ce-slider:hover .ce-sweep-line{animation-play-state:paused}
+@supports (animation-timeline: view()){
+section:not(.ce-hero) > div{animation:ce-fade-up linear both;animation-timeline:view();animation-range:entry 0% entry 30%}
+}
+@media (prefers-reduced-motion: reduce){
+.ce-hero-copy > *,.ce-hero-media,.ce-sweep-after,.ce-sweep-line,section > div{animation:none!important}
+.ce-card{transition:none}
+}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #ffffff; line-height: 1.6; font-size: 16px">
+
+<!-- Utility bar -->
+<div style="background: #0f172a; color: #cbd5e1; font-size: 13px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 10px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px"><span>+97150-2036-939</span><span>info@colorexpertsbd.com</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px"><a href="#">Upload Files</a><a href="#">Payment</a><a href="#">Blog</a></div>
+</div>
+</div>
+
+<!-- Header -->
+<header style="background: #ffffff; border-bottom: 1px solid #e2e8f0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px">
+<a href="#" style="display: flex; align-items: center; gap: 10px">
+<span style="width: 38px; height: 38px; border-radius: 8px; background: #2563EB; color: #ffffff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center">CE</span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-weight: 700; font-size: 19px; letter-spacing: -0.01em">Color Experts</span><span style="font-size: 12px; color: #475569">International, Inc.</span></span>
+</a>
+<nav style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; font-weight: 500">
+<a href="#" style="color: #2563EB; border-bottom: 2px solid #2563EB; padding: 6px 0">Image Editing</a>
+<a href="#" style="color: #334155; padding: 6px 0">Video Production</a>
+<a href="#" style="color: #334155; padding: 6px 0">IT Services</a>
+<a href="#" style="color: #334155; padding: 6px 0">Pricing</a>
+<a href="#" style="color: #334155; padding: 6px 0">Portfolio</a>
+<a href="#" style="color: #334155; padding: 6px 0">About</a>
+</nav>
+<a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 6px; background: #2563EB; color: #ffffff; font-weight: 600; font-size: 15px">Get a Quote</a>
+</div>
+</header>
+
+<!-- Hero -->
+<section class="ce-hero" style="position: relative; isolation: isolate; overflow: hidden; background: #0f172a">
+<div style="position: absolute; inset: 0; z-index: -2; background: linear-gradient(135deg, #1e293b 0%, #475569 100%); display: flex; align-items: flex-end; justify-content: flex-end; padding: 16px"><span style="font-size: 12px; color: #e2e8f0; border: 1px dashed #94a3b8; border-radius: 6px; padding: 4px 10px">[Hero background: image or video, set from admin]</span></div>
+<div style="position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(15,23,42,0.84) 0%, rgba(15,23,42,0.58) 60%, rgba(15,23,42,0.36) 100%)"></div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 32px; min-height: 480px; box-sizing: border-box; display: flex; align-items: center">
+<div class="ce-hero-copy" style="max-width: 640px; min-width: 0">
+<div style="color: #e2e8f0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Image Editing</div>
+<h1 style="margin: 14px 0 0 0; font-size: 48px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: #ffffff">Professional photo editing for e-commerce and photography brands</h1>
+<p style="margin: 20px 0 0 0; font-size: 18px; color: #e2e8f0; max-width: 540px">Clipping path, retouching, masking and shadow work, delivered on time by a team with more than 30 years in the image editing industry.</p>
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border-radius: 6px; background: #2563EB; color: #ffffff; font-weight: 600; font-size: 16px">Get a Quote</a>
+<a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); color: #ffffff; font-weight: 600; font-size: 16px">Get a Free Trial</a>
+</div>
+<div style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 14px; color: #cbd5e1">
+<span><strong style="color: #ffffff; font-size: 18px">30+</strong> years of experience</span>
+<span><strong style="color: #ffffff; font-size: 18px">250+</strong> creative designers</span>
+<span><strong style="color: #ffffff; font-size: 18px">24/7</strong> support</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Client logos -->
+<section style="background: #f6f8fa; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px; text-align: center">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #475569">Trusted by e-commerce brands worldwide</div>
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 40px">
+<div style="width: 120px; height: 40px; border: 1px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Client logo]</div>
+<div style="width: 120px; height: 40px; border: 1px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Client logo]</div>
+<div style="width: 120px; height: 40px; border: 1px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Client logo]</div>
+<div style="width: 120px; height: 40px; border: 1px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Client logo]</div>
+<div style="width: 120px; height: 40px; border: 1px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Client logo]</div>
+</div>
+</div>
+</section>
+
+<!-- Services -->
+<section style="background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Services</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Image editing services for every product photo</h2>
+<p style="margin: 14px 0 0 0; color: #475569; font-size: 17px">Pick a service to see samples, pricing and turnaround.</p>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px">
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Clipping Path</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Clean, hand-drawn paths that remove backgrounds from product photos.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $0.49 per image</span>
+</a>
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Image Masking</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Hair, fur and transparent objects separated with fine, natural edges.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $1.49 per image</span>
+</a>
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Photo Retouching</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Skin, product and fashion retouching that keeps results natural.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $1.49 per image</span>
+</a>
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Ghost Mannequin</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Neck joint and mannequin removal for apparel listings.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $1.49 per image</span>
+</a>
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Shadow Creation</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Drop, natural and reflection shadows for a consistent catalogue look.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $0.25 per image</span>
+</a>
+
+<a href="#" class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; background: #ffffff; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, #2563EB 10%, white); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></span>
+<span style="font-size: 18px; font-weight: 600">Color Correction</span>
+<span style="font-size: 15px; color: #475569; flex: 1">Accurate color, exposure and white balance across a full product range.</span>
+<span style="font-size: 14px; font-weight: 600; color: #2563EB">From $0.99 per image</span>
+</a>
+
+</div>
+</div>
+</section>
+
+<!-- Samples: before / after -->
+<section style="background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Samples</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">E-commerce product photo editing</h2>
+<p style="margin: 14px 0 0 0; color: #475569; font-size: 17px">See the difference before you order. Every sample is an original client image.</p>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px">
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff">
+<div style="position: relative; display: flex; height: 260px">
+<div style="flex: 1; background: #e2e8f0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Shoe-Photo-Editing-Before.jpg]<span style="position: absolute; left: 10px; top: 10px; background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">BEFORE</span></div>
+<div style="flex: 1; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 24px 24px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Shoe-Photo-Editing-After.jpg]<span style="position: absolute; right: 10px; top: 10px; background: #2563EB; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">AFTER</span></div>
+<div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #ffffff"></div>
+</div>
+<div style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong style="font-size: 16px">Shoe Photo Editing</strong><a href="#" style="font-size: 14px; font-weight: 600; color: #2563EB">View service →</a></div>
+</div>
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff">
+<div style="position: relative; display: flex; height: 260px">
+<div style="flex: 1; background: #e2e8f0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Clothing-Clippiping-path-Before.jpg]<span style="position: absolute; left: 10px; top: 10px; background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">BEFORE</span></div>
+<div style="flex: 1; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 24px 24px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Clothing-Clippiping-path-After.jpg]<span style="position: absolute; right: 10px; top: 10px; background: #2563EB; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">AFTER</span></div>
+<div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #ffffff"></div>
+</div>
+<div style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong style="font-size: 16px">Clothing Clipping Path</strong><a href="#" style="font-size: 14px; font-weight: 600; color: #2563EB">View service →</a></div>
+</div>
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff">
+<div style="position: relative; display: flex; height: 260px">
+<div style="flex: 1; background: #e2e8f0; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Cosmetics-Photo-Editing-Before.jpg]<span style="position: absolute; left: 10px; top: 10px; background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">BEFORE</span></div>
+<div style="flex: 1; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 24px 24px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #475569">[Cosmetics-Photo-Editing-After.jpg]<span style="position: absolute; right: 10px; top: 10px; background: #2563EB; color: #ffffff; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px">AFTER</span></div>
+<div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #ffffff"></div>
+</div>
+<div style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong style="font-size: 16px">Cosmetics Photo Editing</strong><a href="#" style="font-size: 14px; font-weight: 600; color: #2563EB">View service →</a></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- Pricing preview -->
+<section style="background: #f6f8fa; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Pricing</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Simple, transparent pricing</h2>
+<p style="margin: 14px 0 0 0; color: #475569; font-size: 17px">Prices start from $0.25 per image, with up to 40% discount on bulk orders.</p>
+</div>
+<a href="#" style="font-size: 15px; font-weight: 600; color: #2563EB">View full pricing →</a>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px">
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; display: flex; flex-direction: column">
+<div style="font-size: 18px; font-weight: 600">Clipping Path</div>
+<div style="margin-top: 4px; font-size: 14px; color: #475569">Starts from <strong style="color: #2563EB; font-size: 20px">$0.49</strong> per image</div>
+<div style="margin-top: 18px; flex: 1; font-size: 15px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Basic Paths</span><strong>$0.49</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Simple Paths</span><strong>$0.99</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Complex Paths</span><strong>$6.90</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0"><span>Super Complex Path</span><strong>$7.99</strong></div>
+</div>
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; font-weight: 600; font-size: 15px">Free Trial</a>
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; background: #2563EB; color: #ffffff; font-weight: 600; font-size: 15px">Get a Quote</a>
+</div>
+</div>
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; display: flex; flex-direction: column">
+<div style="font-size: 18px; font-weight: 600">Photoshop Shadow</div>
+<div style="margin-top: 4px; font-size: 14px; color: #475569">Starts from <strong style="color: #2563EB; font-size: 20px">$0.25</strong> per image</div>
+<div style="margin-top: 18px; flex: 1; font-size: 15px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Drop Shadow</span><strong>$0.25</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Natural Shadow</span><strong>$0.99</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Reflection Shadow</span><strong>$0.49</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0"><span>Retain original shadow</span><strong>$0.49</strong></div>
+</div>
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; font-weight: 600; font-size: 15px">Free Trial</a>
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; background: #2563EB; color: #ffffff; font-weight: 600; font-size: 15px">Get a Quote</a>
+</div>
+</div>
+
+<div class="ce-card" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px; display: flex; flex-direction: column">
+<div style="font-size: 18px; font-weight: 600">Ghost Mannequin Effect</div>
+<div style="margin-top: 4px; font-size: 14px; color: #475569">Starts from <strong style="color: #2563EB; font-size: 20px">$1.49</strong> per image</div>
+<div style="margin-top: 18px; flex: 1; font-size: 15px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Neck Joint</span><strong>$1.49</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>Remove Mannequin</span><strong>$1.49</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0"><span>3D Ghost Mannequin</span><strong>$1.75</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0"><span>Bottom or Sleeves Joint</span><strong>$2.49</strong></div>
+</div>
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; font-weight: 600; font-size: 15px">Free Trial</a>
+<a href="#" style="flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; background: #2563EB; color: #ffffff; font-weight: 600; font-size: 15px">Get a Quote</a>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- Process -->
+<section style="background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">How it works</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Three steps from upload to delivery</h2>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 32px">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; gap: 16px">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2563EB; color: #ffffff; font-weight: 700; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
+<div><div style="font-size: 18px; font-weight: 600">1. Get a quote</div><p style="margin: 6px 0 0 0; font-size: 15px; color: #475569">Tell us the service, volume and deadline. We reply with a price and a Job ID.</p></div>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; gap: 16px">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2563EB; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+<div><div style="font-size: 18px; font-weight: 600">2. Upload your files</div><p style="margin: 6px 0 0 0; font-size: 15px; color: #475569">Send images through WeTransfer or FTP. Upload size is unlimited.</p></div>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; gap: 16px">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2563EB; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+<div><div style="font-size: 18px; font-weight: 600">3. Download edited files</div><p style="margin: 6px 0 0 0; font-size: 15px; color: #475569">Receive finished images on time, then pay securely online with your Job ID.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Testimonials -->
+<section style="background: #f6f8fa; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Clients</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">What our clients say</h2>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px">
+<p style="margin: 0; font-size: 17px; color: #334155">[Client testimonial text, two or three sentences about quality and turnaround.]</p>
+<div style="margin-top: 20px; font-size: 14px"><strong>[Client name]</strong><span style="color: #475569">, [Role], [Company]</span></div>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 28px">
+<p style="margin: 0; font-size: 17px; color: #334155">[Client testimonial text, two or three sentences about quality and turnaround.]</p>
+<div style="margin-top: 20px; font-size: 14px"><strong>[Client name]</strong><span style="color: #475569">, [Role], [Company]</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Other divisions -->
+<section style="background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 32px">
+<div style="max-width: 640px">
+<div style="color: #2563EB; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">More from Color Experts</div>
+<h2 style="margin: 10px 0 0 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Need video or IT work too?</h2>
+</div>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px">
+<a href="#" class="ce-card" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 10px; border-top: 4px solid #6d28d9">
+<span style="font-size: 20px; font-weight: 600">Video Production</span>
+<span style="font-size: 15px; color: #475569">Video editing, audio editing, storyboarding, 2D and 3D animation.</span>
+<span style="margin-top: 6px; font-size: 15px; font-weight: 600; color: #6d28d9">Explore Video Production →</span>
+</a>
+<a href="#" class="ce-card" style="flex: 1 1 400px; min-width: 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 10px; border-top: 4px solid #0f766e">
+<span style="font-size: 20px; font-weight: 600">IT Services</span>
+<span style="font-size: 15px; color: #475569">[One line summary of IT services: web, software, support. Confirm list.]</span>
+<span style="margin-top: 6px; font-size: 15px; font-weight: 600; color: #0f766e">Explore IT Services →</span>
+</a>
+</div>
+</div>
+</section>
+
+<!-- CTA band -->
+<section style="background: #2563EB; color: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 64px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="flex: 1 1 420px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Start with a free trial</h2>
+<p style="margin: 10px 0 0 0; font-size: 17px">Send us two images and judge the quality before you commit.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border-radius: 6px; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 16px">Get a Free Trial</a>
+<a href="#" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border-radius: 6px; border: 1px solid #ffffff; color: #ffffff; font-weight: 600; font-size: 16px">Get a Quote</a>
+</div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer style="background: #0f172a; color: #cbd5e1; font-size: 14px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 32px; display: flex; flex-wrap: wrap; gap: 40px 48px">
+<div style="flex: 2 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 38px; height: 38px; border-radius: 8px; background: #2563EB; color: #ffffff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center">CE</span>
+<span style="color: #ffffff; font-weight: 700; font-size: 19px">Color Experts</span>
+</div>
+<p style="margin: 16px 0 0 0; max-width: 420px">Color Experts International, Inc. is a photo manipulation and graphic design service provider with more than 30 years of experience in the image editing industry.</p>
+</div>
+<div style="flex: 1 1 160px; min-width: 0">
+<div style="color: #ffffff; font-weight: 600; margin-bottom: 14px">Services</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><a href="#">Image Editing</a><a href="#">Video Production</a><a href="#">IT Services</a><a href="#">Pricing</a></div>
+</div>
+<div style="flex: 1 1 160px; min-width: 0">
+<div style="color: #ffffff; font-weight: 600; margin-bottom: 14px">Company</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><a href="#">About Us</a><a href="#">Portfolio</a><a href="#">Blog</a><a href="#">Career</a><a href="#">Contact Us</a></div>
+</div>
+<div style="flex: 1 1 240px; min-width: 0">
+<div style="color: #ffffff; font-weight: 600; margin-bottom: 14px">Contact</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span>+97150-2036-939</span><span>info@colorexpertsbd.com</span><span>358 Foxridge Dr Sw, Leesburg, Virginia 20175, United States</span></div>
+</div>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px 32px">
+<div style="border-top: 1px solid #334155; padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: #94a3b8; font-size: 13px">
+<span>© 2006-2026 Color Experts International. All Rights Reserved.</span>
+<span style="display: flex; gap: 20px"><a href="#">Terms</a><a href="#">Privacy Policy</a></span>
+</div>
+</div>
+</footer>
+
+</div>
+</body>
+</html>

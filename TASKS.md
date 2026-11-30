@@ -3,6 +3,7 @@
 Stack: Laravel 13, Filament 3 (CMS), Tailwind v4, Spatie media library, block-based page builder.
 Divisions: Image (`/`), Video (`/video`), IT (`/it`).
 Goal: professional, clean office website. Sob page e ekoi design system.
+Design reference: `design-demo.html` (browser e open kore dekhun). Build prompts: `CURSOR_PROMPTS.md` (ek ek kore Cursor e din).
 
 ---
 
@@ -27,11 +28,11 @@ White background, boro whitespace, alternate section `#f6f8fa`, dark navy footer
 | Page background | `#ffffff`, alternate section `#f6f8fa` |
 | Ink | `#0f172a` |
 | Accent | Image `#2563EB`, Video `#6D28D9`, IT `#0F766E` (button, link, small highlight only) |
-| Hero | 560-640px height, left text + right image, light background, no animation |
+| Hero | Min 480-560px, full-width **background image or video** (admin theke select) + dark overlay, left-aligned white text. Hero te before/after nai |
 | Header | White sticky, 72px, logo left, nav middle, "Get a Quote" right, upore utility bar (phone, email, Upload, Payment) |
 | Cards | `border border-line bg-white`, radius 8px, shadow only on hover |
 | Buttons | Primary (accent filled), Secondary (outline), 44px height, 1 primary per section |
-| Motion | Hover transition 150-200ms only, no scroll animation |
+| Motion | Subtle only: hero text fade-up, card hover lift, section fade-up on scroll, before/after sweep. Bounce/parallax/pan nai. `prefers-reduced-motion` e sob off |
 | Footer | Dark navy, 4 column: company, services, resources, contact |
 
 ### Layout rules
@@ -60,7 +61,9 @@ White background, boro whitespace, alternate section `#f6f8fa`, dark navy footer
 
 - [ ] 2.0a `resources/css/app.css` `@theme` replace: font (Inter), colours, radius, shadow tokens
 - [ ] 2.0b `DivisionSeeder` accent colour update (Image blue, Video violet, IT teal)
-- [ ] 2.0c `HeroBlock` rewrite: split layout, fixed height, `ce-hero-media-animate` / `ce-rise` animation delete
+- [ ] 2.0c `HeroBlock` rewrite: full-width image/video background (existing `background_type` fields) + overlay, min 480-560px (100svh na), left text, subtle fade-up. `ce-hero-media-animate` (pan) delete
+- [ ] 2.0g Samples block: notun `before_after_grid` block (repeater: title, before_image, after_image, link). Existing `BeforeAfterBlock` shudhu 1 pair
+- [ ] 2.0h Inter font load (front layout e kono font `<link>` nai, Syne/Manrope load hocche na)
 - [ ] 2.0d Header redesign: utility bar + white sticky nav + CTA
 - [ ] 2.0e Footer redesign: dark navy 4 column
 - [ ] 2.0f `resources/views/blocks/*` sob block er heading/spacing/button class standard e anano
