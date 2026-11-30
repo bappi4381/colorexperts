@@ -208,9 +208,122 @@ Tests: Image single-step submit creates a record and sends the mail; Video step 
 
 ---
 
-## Not covered here (see TASKS.md)
+## Prompt 11: Page templates and shared components
 
-- Page templates (Home / Service / Pricing / Form / Content) and shared components: Phase 3
-- Video "tier" pricing (Basic / Medium / Advanced), `pricing_tiers` and the compact "How we quote" matrix on the Video home: tasks 3.6-3.13. IT Services has no pricing page
-- Upload page, Contact form; Orders and PayPal payments: Phase 4 (the Quote form itself is Prompt 10)
-- Blog, Portfolio, real content, performance, deploy: Phase 5 and 6
+```
+Make every page follow one of five fixed templates so pages stop having different designs. Reference: design-demo.html for look; TASKS.md Phase 3 for the table.
+
+1. app/Enums/PageTemplate.php: add `Form` and `Content` cases (keep Home, Service, Pricing, Standard, Contact; map Standard to Content if they overlap, without breaking saved pages).
+2. resources/views/front/page.blade.php currently ignores $page->template. Route rendering by template to resources/views/front/templates/{home,service,pricing,form,content}.blade.php, all extending the same layout. Unknown template falls back to content.
+3. Blade components (resources/views/components): `<x-page-header>` (breadcrumb, eyebrow = division name, H1, excerpt; same height on every page), `<x-form-card>` (narrow centred card: label above input, 44px inputs, inline errors, accent focus ring, primary submit, success banner slot), `<x-section>` (wrapper with `.ce-section`/alt background and optional header).
+4. Template layouts: Home = free block stack; Service = page-header or hero-lite, intro with before/after, price list (x-price-list for the service's pricing category), steps, FAQ, CTA band; Pricing = one section per active PricingCategory using the right display (Prompt 12); Form = page-header + form-card + optional FAQ ("Useful instructions"); Content = prose width (max-w-3xl, typography plugin).
+5. Filament Page form: restrict which block types are offered per template (a map in PageTemplate, e.g. allowedBlocks()), so editors cannot build a Service page with arbitrary blocks. Existing saved blocks keep rendering.
+6. IT Services pages never show Quote/Payment/Upload/Pricing blocks: hide those block types in the Filament builder for IT pages and skip them when rendering.
+Add feature tests: each template renders 200 with its page-header; unknown template falls back; an IT page does not render a quote_form block.
+```
+
+---
+
+## Prompt 12: Pricing (list, tiers, matrix)
+
+```
+Implement the two pricing styles described in TASKS.md "Pricing: duto display style". Image Editing uses `list` (PricingItem rows); Video Production uses `tiers`. IT Services has NO pricing page or pricing blocks.
+
+Data
+- Migration: `pricing_categories` add `display_style` (string, default 'list'), `factors` (json nullable), `factors_note` (string nullable). New table `pricing_tiers`: pricing_category_id (FK cascade), name (Basic / Medium / Advanced), price (string, e.g. "15"), unit (e.g. "/hour"), is_featured (boolean), sort_order. Model, factory, relation `PricingCategory::tiers()`. Add an enum PricingDisplayStyle (List, Tiers).
+- Filament PricingCategoryResource: show a `display_style` select; for `list` show the existing items repeater and before/after media; for `tiers` show a tiers repeater (name, price, unit, featured) and a factors repeater with a note field. Hide both unrelated sections.
+
+Display (reuse the card tokens from Prompt 1)
+- `<x-price-list>` (already from Prompt 7).
+- `<x-price-tiers :category>`: category heading, then three tier cards (name header, big price + unit, the featured tier dark/accent-filled), then "Pricing varies based on the following factors:" with the factors list, then a Get a Quote button. To avoid repeating the same three prices under every category, the pricing page may show the tier cards once per category only when prices differ; otherwise show a compact matrix.
+- `<x-price-matrix :categories>`: compact "How we quote" table: rows = categories, columns = Basic / Medium / Advanced, cell = price per hour. Used on the Video home, followed by "View all pricing", an editable bulk-discount note (a field on the block, e.g. "20% Off on Bulk Video Editing Services") and a Get a Quote button.
+- Update PricingCardsBlock/PricingTableBlock to pick the component by display_style; add a `matrix` layout option for the Video home.
+- Pricing page (template Pricing): Image Editing page lists categories with x-price-list; Video Production page uses x-price-tiers.
+
+Seed (Video, per hour; CONFIRM with me: the reference home matrix and its pricing page disagree for Audio Editing, $10/$15/$20 vs $15/$20/$25; seed the home matrix values and mark Audio as "to confirm")
+- Video Editing 15/20/25: factors Duration of the Video, Visual Graphics, Video Transitions, Color Grading, Turn Around Time, Seamless loop, Character Design.
+- Audio Editing 10/15/20: Duration of the Audio, Number of Vocals, Audio Mixing, Audio Grading.
+- Story Boarding 15/20/25: Type of Script, Number of frames, Characters, Background Details.
+- 2D Animation 15/20/25: Length of the Animation, Character Rigging, Details Movements, Number of Characters.
+- 3D Animation 15/20/25: Length of the Animation, Character Animation, Rigging, Detailed Movement.
+- factors_note: "Pricing varies based on the following factors:". Medium is the featured tier.
+Image Editing seed: use the list prices already in design-demo.html (Clipping Path, Photoshop Shadow, Ghost Mannequin Effect); the reference pages show some conflicting values (e.g. Complex Clipping Path), so seed the demo values and flag them to me as "to confirm".
+Tests: tiers render in order with the featured one marked; matrix renders one row per category; IT division shows no pricing block.
+```
+
+---
+
+## Prompt 13: Payment and orders (PayPal)
+
+```
+Build invoice-based payment with PayPal, for Image Editing and Video Production only (divisions with has_payment = true; IT Services returns 404). Follow TASKS.md "Orders and Payments (PayPal)" 4.7-4.18. Do NOT add the PayPal SDK or any new dependency: use Laravel's Http client against the PayPal REST API (Orders v2).
+
+Flow: client gets a Job ID from us, opens the Payment page, enters the Job ID; the AMOUNT AND CURRENCY ARE LOADED FROM THE SERVER and cannot be edited by the customer; they pay with PayPal; we confirm via capture and a verified webhook.
+
+Data
+- `orders`: job_id (unique, e.g. CE-2026-00001, generated), quote_request_id nullable, division_id, client_name, client_email, amount (decimal 10,2), currency (default USD), status (enum: Quoted, Accepted, InProgress, Delivered, Paid, Cancelled), timestamps.
+- `payments`: order_id, paypal_order_id (unique), paypal_capture_id nullable, amount, currency, status (Pending, Paid, Failed, Refunded), payload json, paid_at. Webhook events table or a unique `paypal_event_id` for idempotency.
+- Config/env: PAYPAL_MODE (sandbox|live), PAYPAL_CLIENT_ID, PAYPAL_SECRET, PAYPAL_WEBHOOK_ID. Never log secrets; keep them out of git.
+
+Pages (form template, x-form-card)
+- GET /payment: fields Pay To (read-only, from settings: "Color Experts International, Inc"), Job ID. Lookup returns the amount read-only and a PayPal button. Wrong Job ID shows one generic error (no enumeration) and is rate limited.
+- Server endpoints: create PayPal order from the order's own amount (ignore any client-sent amount), capture on approval, mark payment Paid and order Paid only after capture status COMPLETED and the captured amount/currency equal the order's.
+- Webhook POST /webhooks/paypal (CSRF-exempt): verify the signature with PayPal's verify-webhook-signature API using PAYPAL_WEBHOOK_ID; reject on failure; process each event id once (idempotent); handle PAYMENT.CAPTURE.COMPLETED, DENIED, REFUNDED.
+- Success, cancelled and failed pages with clear messages. A paid order cannot be paid twice.
+- Emails (queued): receipt to the client; notification to the admin address from env.
+
+Admin (Filament)
+- OrderResource: create/edit an order from a QuoteRequest (action "Create quote/invoice": sets job_id and amount, moves the quote to Quoted), status filter, search by Job ID. PaymentResource (read-mostly): status, PayPal ids, payload view. Respect division scoping.
+
+Security checklist to implement and test: server-side amount only, webhook signature verification, idempotency, rate limit on Job ID lookup, no secrets in logs, HTTPS-only redirects in production.
+Tests with Http::fake: happy path capture marks Paid; amount mismatch does not mark Paid; invalid webhook signature is rejected with 400; duplicate webhook event is processed once; IT /payment returns 404; second payment attempt on a paid order is blocked.
+```
+
+---
+
+## Prompt 14: Upload Files page and Contact form
+
+```
+1. Upload Files page (Image Editing and Video Production only, form template): an info box ("Clicking Upload via WeTransfer opens a new window ... It's safe to proceed"), a primary "WeTransfer Upload" button whose URL comes from settings (SettingsService), the "File Upload Information" text (editable in the page content), and three actions: View FTP Tutorial (link to a page), Request for FTP Account (form), Download FTP Software (link from settings). Match the layout of the reference upload page; use x-form-card styles.
+2. FTP account request form: name*, email*, company, Job ID optional, message. Stored as a `ContactMessage` (type = ftp_request) and emailed to the admin address from env.
+3. Contact form for ALL divisions (it is the primary CTA of IT Services): model `ContactMessage` (division_id, type: contact|ftp_request, name, email, phone, subject, message, status, ip), division pre-selected from the current division, honeypot + throttle, success banner, admin email from env (CONTACT_NOTIFICATION_EMAIL, add to .env.example), Filament ContactMessageResource (division filter, status).
+4. IT Services: Contact Us page and header CTA point here; there is no Upload, Quote or Payment link on IT.
+Tests: contact submit creates a record and sends mail; honeypot rejected; /it/upload-files returns 404; FTP request stored with type ftp_request.
+```
+
+---
+
+## Prompt 15: Blog and Portfolio
+
+```
+Use the existing Post / PostCategory models and the latest_posts block.
+1. Blog: GET /blog (list, 9 per page, category filter, card = image, date, category, title) and /blog/{slug} (article: title, date, category, featured image, prose content, related posts, CTA band). Division aware: a post belongs to a division (or is shared); the division blog shows its own posts. SEO fields (title, meta description, OG image) from the model if present.
+2. Portfolio page: a grid using the before_after_grid block pattern with a filter (Image Editing | Video Production | IT Services) via query string; Video items can show a poster that opens a video embed. Reuse existing models (MediaItem) if they fit, otherwise add a small `PortfolioItem` model with Filament resource (title, division, category, before_image/after_image or video_url, sort_order, is_active).
+3. Add Blog and Portfolio to each division menu in MenuSeeder.
+Tests: blog list and article render 200; a post from another division does not appear in this division's list; portfolio filter returns only the chosen division's items.
+```
+
+---
+
+## Prompt 16: Launch checklist (cPanel or Docker)
+
+```
+Prepare the app for production. Do not change infrastructure or dependencies without asking; output what is missing.
+1. Verify .env.example documents every key used: APP_*, DB_*, MAIL_*, QUOTE_NOTIFICATION_EMAIL, CONTACT_NOTIFICATION_EMAIL, PAYPAL_MODE/CLIENT_ID/SECRET/WEBHOOK_ID, queue and filesystem settings.
+2. Scheduler: list the scheduled commands (e.g. orphan quote upload cleanup, quote attachment retention) and show the cron line; queue: confirm mail and uploads run on a queue worker and give the worker/supervisor command.
+3. Run `php artisan optimize`, `php artisan storage:link`, `npm run build`; confirm media conversions work and public disk URLs resolve.
+4. Production hardening: APP_DEBUG=false, HTTPS redirect, secure cookies, rate limits on all public forms, Filament admin only for authorised roles, custom 404/500 pages in the site style, robots.txt and sitemap.xml (divisions, pages, posts), canonical and OG tags.
+5. PHP limits for chunked quote uploads (upload_max_filesize/post_max_size must exceed the 5MB chunk size; check max_execution_time) and the disk space/retention plan for attachments.
+6. PayPal: confirm sandbox tests passed, then list exactly what to switch for live (credentials, webhook URL and ID).
+7. Run `vendor/bin/pint --format agent`, `php artisan test --compact`, a Lighthouse pass on `/` (mobile) and report scores.
+Return a short go-live checklist with anything still open.
+```
+
+---
+
+## Build order
+
+0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
+1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
+2. Prompt 15 (Blog and Portfolio), then 16 (launch).
+Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.
