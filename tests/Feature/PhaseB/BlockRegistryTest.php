@@ -26,9 +26,10 @@ it('registers all twenty block types', function () {
         'feature_showcase',
         'pricing_cards',
         'latest_posts',
+        'quote_form',
     ];
 
-    expect($registry->all())->toHaveCount(20)
+    expect($registry->all())->toHaveCount(21)
         ->and(array_keys($registry->all()))->toEqual($expected)
-        ->and($registry->filamentBuilderBlocks())->toHaveCount(20);
+        ->and($registry->filamentBuilderBlocks())->toHaveCount(21);
 });

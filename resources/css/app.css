@@ -127,6 +127,23 @@
         border-color: #cbd5e1;
     }
 
+    .ce-input {
+        @apply w-full rounded-md border border-line bg-white px-3 text-ink shadow-none outline-none;
+        height: 44px;
+        font-size: 15px;
+    }
+
+    .ce-input:focus {
+        border-color: var(--ce-accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ce-accent) 22%, transparent);
+    }
+
+    textarea.ce-input {
+        height: auto;
+        min-height: 7rem;
+        padding-block: 0.75rem;
+    }
+
     .ce-btn,
     .ce-btn-primary,
     .ce-btn-outline,
@@ -138,6 +155,12 @@
         padding-inline: 1.5rem;
         border-radius: 6px;
         font-size: 15px;
+    }
+
+    .ce-btn:disabled,
+    .ce-btn-outline:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 
     .ce-btn-primary {

@@ -12,6 +12,16 @@ if (document.querySelector('[data-before-after]')) {
     import('./before-after');
 }
 
+if (document.querySelector('[data-quote-form]')) {
+    import('./quote-uploader');
+}
+
+document.addEventListener('livewire:init', () => {
+    if (document.querySelector('[data-quote-form]')) {
+        import('./quote-uploader');
+    }
+});
+
 const siteHeader = document.querySelector('[data-site-header]');
 
 if (siteHeader) {

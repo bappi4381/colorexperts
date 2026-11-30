@@ -1,0 +1,142 @@
+<?php
+
+use App\Blocks\BlockRegistry;
+use App\Livewire\QuoteForm;
+use App\Mail\QuoteRequestAutoReply;
+use App\Mail\QuoteRequestSubmittedNotification;
+use App\Models\Division;
+use App\Models\QuoteRequest;
+use App\Services\QuoteUploadService;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(DatabaseSeeder::class);
+    Config::set('quote.notification_email', 'quotes@example.com');
+});
+
+it('creates an image quote request and queues notification mail', function () {
+    Mail::fake();
+
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+    $chunk = UploadedFile::fake()->createWithContent('chunk.jpg', 'hello-world!');
+    $session = $uploads->init($image, 'sample.jpg', $chunk->getSize());
+    $uploads->appendChunk($session['uuid'], 0, 1, $chunk);
+
+    Livewire::test(QuoteForm::class, ['division' => $image])
+        ->set('uploadUuids', [$session['uuid']])
+        ->set('name', 'Ada Lovelace')
+        ->set('email', 'ada@example.com')
+        ->set('phone', '555-0100')
+        ->set('website', 'https://example.com')
+        ->set('return_file_type', 'PNG')
+        ->set('instructions', 'Please clean the background.')
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertSet('submitted', true);
+
+    $quote = QuoteRequest::query()->where('email', 'ada@example.com')->first();
+
+    expect($quote)->not->toBeNull()
+        ->and($quote->division_id)->toBe($image->id)
+        ->and($quote->details['return_file_type'] ?? null)->toBe('PNG')
+        ->and($quote->getMedia('attachments'))->toHaveCount(1);
+
+    Mail::assertQueued(QuoteRequestSubmittedNotification::class);
+    Mail::assertQueued(QuoteRequestAutoReply::class);
+});
+
+it('blocks video next step until uploads exist and requires looking for options', function () {
+    $video = Division::video();
+
+    Livewire::test(QuoteForm::class, ['division' => $video])
+        ->call('nextStep')
+        ->assertHasErrors(['uploadUuids'])
+        ->assertSet('step', 1);
+
+    $uploads = app(QuoteUploadService::class);
+    $chunk = UploadedFile::fake()->createWithContent('chunk.mp4', 'videodata');
+    $session = $uploads->init($video, 'clip.mp4', $chunk->getSize());
+    $uploads->appendChunk($session['uuid'], 0, 1, $chunk);
+
+    Livewire::test(QuoteForm::class, ['division' => $video])
+        ->set('uploadUuids', [$session['uuid']])
+        ->call('nextStep')
+        ->assertHasNoErrors()
+        ->assertSet('step', 2)
+        ->set('name', 'Video Client')
+        ->set('email', 'video@example.com')
+        ->set('instructions', 'Please grade this clip.')
+        ->set('looking_for', [])
+        ->call('submit')
+        ->assertHasErrors(['looking_for']);
+});
+
+it('returns 404 for the it quote page', function () {
+    $this->get('/it/get-a-quote')->assertNotFound();
+    $this->get('/get-a-quote')->assertOk();
+    $this->get('/video/get-a-quote')->assertOk();
+});
+
+it('rejects disallowed upload extensions', function () {
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+
+    expect(fn () => $uploads->init($image, 'malware.exe', 100))
+        ->toThrow(HttpException::class);
+});
+
+it('rejects honeypot quote submissions without creating a record', function () {
+    Mail::fake();
+
+    $image = Division::image();
+    $before = QuoteRequest::query()->count();
+
+    Livewire::test(QuoteForm::class, ['division' => $image])
+        ->set('website_url', 'http://spam.test')
+        ->set('name', 'Bot')
+        ->set('email', 'bot@example.com')
+        ->set('instructions', 'spam')
+        ->set('uploadUuids', [(string) Str::uuid()])
+        ->call('submit')
+        ->assertSet('submitted', false);
+
+    expect(QuoteRequest::query()->count())->toBe($before);
+    Mail::assertNothingQueued();
+});
+
+it('assembles chunked uploads into the original payload', function () {
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+    $payload = str_repeat('ABCDEFGH', 1024);
+    $mid = (int) floor(strlen($payload) / 2);
+    $part1 = UploadedFile::fake()->createWithContent('c0.zip', substr($payload, 0, $mid));
+    $part2 = UploadedFile::fake()->createWithContent('c1.zip', substr($payload, $mid));
+    $session = $uploads->init($image, 'big.zip', $part1->getSize() + $part2->getSize());
+
+    $uploads->appendChunk($session['uuid'], 0, 2, $part1);
+    $meta = $uploads->appendChunk($session['uuid'], 1, 2, $part2);
+
+    expect($meta['completed'])->toBeTrue()
+        ->and(file_get_contents($uploads->assembledPath($session['uuid'])))->toBe($payload);
+
+    $uploads->forget($session['uuid']);
+});
+
+it('hides the quote form block on it pages and shows it on image pages', function () {
+    $image = Division::image();
+    $it = Division::it();
+    $block = app(BlockRegistry::class)->get('quote_form');
+
+    expect($block->isHidden(['_division' => $it]))->toBeTrue()
+        ->and($block->isHidden(['_division' => $image]))->toBeFalse();
+});

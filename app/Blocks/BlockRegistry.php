@@ -16,6 +16,7 @@ use App\Blocks\Types\ImageTextBlock;
 use App\Blocks\Types\LatestPostsBlock;
 use App\Blocks\Types\PricingCardsBlock;
 use App\Blocks\Types\PricingTableBlock;
+use App\Blocks\Types\QuoteFormBlock;
 use App\Blocks\Types\RichTextBlock;
 use App\Blocks\Types\ServicesGridBlock;
 use App\Blocks\Types\StatsBlock;
@@ -95,5 +96,6 @@ class BlockRegistry
         $this->register(new FeatureShowcaseBlock);
         $this->register(new PricingCardsBlock);
         $this->register(new LatestPostsBlock);
+        $this->register(new QuoteFormBlock);
     }
 }

@@ -30,6 +30,7 @@ class SettingsSeeder extends Seeder
             'footer_text' => 'Color Experts International, Inc. is a photo manipulation and graphic design service provider with more than 30 years of experience in the image editing industry.',
             'scripts_head' => '',
             'scripts_body' => '',
+            'quote_reply_minutes' => '30',
         ];
 
         foreach ($defaults as $key => $value) {

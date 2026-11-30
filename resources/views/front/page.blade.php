@@ -42,7 +42,8 @@
                         }
                     }
 
-                    $isHidden = $blockInstance?->isHidden($data) ?? (bool) ($data['hidden'] ?? false);
+                    $isHidden = $blockInstance?->isHidden(array_merge($data, ['_division' => $division]))
+                        ?? (bool) ($data['hidden'] ?? false);
                 @endphp
 
                 @if (! $isHidden && $view && view()->exists($view))
