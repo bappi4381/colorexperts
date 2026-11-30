@@ -6,6 +6,7 @@ use App\Enums\PageStatus;
 use App\Enums\PageTemplate;
 use App\Models\Concerns\BelongsToDivision;
 use Database\Factories\PageFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,7 +61,6 @@ class Page extends Model implements HasMedia
     protected function casts(): array
     {
         return [
-            'template' => PageTemplate::class,
             'status' => PageStatus::class,
             'is_home' => 'boolean',
             'blocks' => 'array',
@@ -68,6 +68,40 @@ class Page extends Model implements HasMedia
             'show_in_menu' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Unknown legacy values fall back to Content so front rendering never 500s.
+     *
+     * @return Attribute<PageTemplate, PageTemplate|string|null>
+     */
+    protected function template(): Attribute
+    {
+        return Attribute::make(
+            get: function (mixed $value): PageTemplate {
+                if ($value instanceof PageTemplate) {
+                    return $value;
+                }
+
+                return PageTemplate::tryFrom((string) $value) ?? PageTemplate::Content;
+            },
+            set: function (mixed $value): ?string {
+                if ($value instanceof PageTemplate) {
+                    return $value->value;
+                }
+
+                if ($value === null || $value === '') {
+                    return PageTemplate::Content->value;
+                }
+
+                return (string) $value;
+            },
+        );
+    }
+
+    public function resolvedTemplate(): PageTemplate
+    {
+        return $this->template;
     }
 
     public function getSlugOptions(): SlugOptions

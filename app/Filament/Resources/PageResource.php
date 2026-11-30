@@ -219,6 +219,7 @@ class PageResource extends Resource
                     fn (PageTemplate $template): array => [$template->value => $template->getLabel()]
                 )->all())
                 ->required()
+                ->live()
                 ->default(PageTemplate::Standard->value)
                 ->helperText(fn (Get $get): string => PageTemplate::tryFrom((string) $get('template'))?->getDescription()
                     ?? 'Choose the layout style for this page.'),
@@ -266,7 +267,18 @@ class PageResource extends Resource
         return [
             Forms\Components\Builder::make('blocks')
                 ->label('Page blocks')
-                ->blocks(fn (): array => app(BlockRegistry::class)->filamentBuilderBlocks())
+                ->blocks(function (Get $get): array {
+                    $template = PageTemplate::tryFrom((string) $get('template')) ?? PageTemplate::Standard;
+                    $divisionId = $get('division_id');
+                    $division = filled($divisionId)
+                        ? Division::query()->find($divisionId)
+                        : null;
+
+                    return app(BlockRegistry::class)->filamentBuilderBlocks(
+                        $template->allowedBlocks(),
+                        $division,
+                    );
+                })
                 ->collapsible()
                 ->collapsed()
                 ->cloneable()
@@ -275,7 +287,7 @@ class PageResource extends Resource
                 ->blockPickerColumns(3)
                 ->blockPickerWidth('4xl')
                 ->deleteAction(fn (FormAction $action): FormAction => $action->requiresConfirmation())
-                ->helperText('Add and arrange content blocks for this page.')
+                ->helperText('Block types are limited by the selected template. IT Services never offers quote or pricing blocks.')
                 ->columnSpanFull(),
         ];
     }

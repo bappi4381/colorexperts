@@ -23,6 +23,8 @@ use App\Blocks\Types\StatsBlock;
 use App\Blocks\Types\StepsBlock;
 use App\Blocks\Types\TestimonialsBlock;
 use App\Blocks\Types\VideoEmbedBlock;
+use App\Enums\PageTemplate;
+use App\Models\Division;
 use Filament\Forms\Components\Builder\Block as FilamentBlock;
 use InvalidArgumentException;
 
@@ -61,11 +63,21 @@ class BlockRegistry
     }
 
     /**
+     * @param  list<string>|null  $allowedTypes
      * @return list<FilamentBlock>
      */
-    public function filamentBuilderBlocks(): array
+    public function filamentBuilderBlocks(?array $allowedTypes = null, ?Division $division = null): array
     {
+        $blocked = ($division?->isIt() ?? false) ? PageTemplate::itBlockedBlocks() : [];
+
         return collect($this->blocks)
+            ->when(
+                $allowedTypes !== null,
+                fn ($blocks) => $blocks->filter(
+                    fn (Block $block): bool => in_array($block->type(), $allowedTypes, true)
+                )
+            )
+            ->reject(fn (Block $block): bool => in_array($block->type(), $blocked, true))
             ->map(fn (Block $block): FilamentBlock => FilamentBlock::make($block->type())
                 ->label(fn (?array $state): string => $block->label())
                 ->icon($block->icon())

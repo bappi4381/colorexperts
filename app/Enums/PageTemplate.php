@@ -10,6 +10,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
     case Home = 'home';
     case Service = 'service';
     case Pricing = 'pricing';
+    case Form = 'form';
+    case Content = 'content';
     case Standard = 'standard';
     case Contact = 'contact';
 
@@ -19,6 +21,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
             self::Home => 'Home',
             self::Service => 'Service',
             self::Pricing => 'Pricing',
+            self::Form => 'Form',
+            self::Content => 'Content',
             self::Standard => 'Standard',
             self::Contact => 'Contact',
         };
@@ -27,11 +31,111 @@ enum PageTemplate: string implements HasDescription, HasLabel
     public function getDescription(): ?string
     {
         return match ($this) {
-            self::Home => 'Landing page for a division.',
-            self::Service => 'Describes a service offering.',
+            self::Home => 'Landing page for a division — free block stack.',
+            self::Service => 'Service page: header or hero, intro, price list, steps, FAQ, CTA.',
             self::Pricing => 'Pricing Plan layout: division Pricing Builder tree of plan cards.',
-            self::Standard => 'General content page.',
-            self::Contact => 'Contact details and form section.',
+            self::Form => 'Narrow centered form (quote, payment, upload, contact).',
+            self::Content => 'General prose content (About, Terms, Career).',
+            self::Standard => 'Legacy general content page (renders as Content).',
+            self::Contact => 'Contact details and form (renders as Form).',
         };
+    }
+
+    /**
+     * Blade view name under resources/views/front/templates.
+     */
+    public function viewName(): string
+    {
+        return match ($this) {
+            self::Home => 'home',
+            self::Service => 'service',
+            self::Pricing => 'pricing',
+            self::Form, self::Contact => 'form',
+            self::Content, self::Standard => 'content',
+        };
+    }
+
+    /**
+     * Block types editors may add for this template.
+     * Existing saved blocks outside this list still render on the front.
+     *
+     * @return list<string>
+     */
+    public function allowedBlocks(): array
+    {
+        return match ($this) {
+            self::Home => [
+                'hero',
+                'services_grid',
+                'steps',
+                'before_after_grid',
+                'pricing_cards',
+                'faq',
+                'testimonials',
+                'clients_logos',
+                'cta_banner',
+                'latest_posts',
+                'quote_form',
+                'feature_list',
+                'feature_showcase',
+                'stats',
+                'rich_text',
+                'image_text',
+                'gallery',
+                'video_embed',
+                'html',
+            ],
+            self::Service => [
+                'hero',
+                'rich_text',
+                'image_text',
+                'before_after',
+                'before_after_grid',
+                'pricing_cards',
+                'steps',
+                'faq',
+                'cta_banner',
+                'feature_list',
+                'gallery',
+                'video_embed',
+                'html',
+            ],
+            self::Pricing => [
+                'faq',
+                'cta_banner',
+                'rich_text',
+                'html',
+            ],
+            self::Form, self::Contact => [
+                'quote_form',
+                'faq',
+                'rich_text',
+                'html',
+            ],
+            self::Content, self::Standard => [
+                'rich_text',
+                'image_text',
+                'gallery',
+                'faq',
+                'feature_list',
+                'stats',
+                'html',
+                'video_embed',
+            ],
+        };
+    }
+
+    /**
+     * Block types never offered or rendered for IT Services.
+     *
+     * @return list<string>
+     */
+    public static function itBlockedBlocks(): array
+    {
+        return [
+            'quote_form',
+            'pricing_table',
+            'pricing_cards',
+        ];
     }
 }
