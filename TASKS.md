@@ -8,7 +8,7 @@ Goal: professional, clean office website. Sob page e ekoi design system.
 
 ## Decisions needed (blocker)
 
-- [ ] `/` brand home (3 division card) hobe naki Image division default thakbe?
+- [x] `/` = **Image division default** (decided). Top nav e 3ta division: **Image Editing**, **Video Production**, **IT Services**
 - [x] Payment gateway: **PayPal** (decided)
 - [x] Payment amount: **Job ID theke server-side fixed amount**, customer change korte parbe na (decided, safe option)
 - [ ] Quote request notification kon email e jabe?
@@ -48,7 +48,8 @@ White background, boro whitespace, alternate section `#f6f8fa`, dark navy footer
 
 ## Phase 1: Foundation
 
-- [ ] 1.1 `front/layout.blade.php`: header/footer er hardcoded Image/Video/IT link remove, `Division::where('is_active')` loop
+- [ ] 1.0 Division display name: `DivisionSeeder` e `name` update: Image => **Image Editing**, Video => **Video Production**, IT => **IT Services** (slug/url_prefix same thakbe: `/`, `/video`, `/it`). Nav, footer, switcher sob jaygay `$division->name` use hobe
+- [ ] 1.1 `front/layout.blade.php`: header/footer er hardcoded Image/Video/IT link remove, `Division::where('is_active')` loop (label = `$division->name`, active state `url_prefix` diye)
 - [ ] 1.2 Header e division `logo` / `sticky_logo` media show kora
 - [ ] 1.3 Sticky header (hero chara page e overlap bondho, scroll e solid background)
 - [ ] 1.4 Footer full: about, service links, contact, social, newsletter
@@ -143,7 +144,8 @@ Flow: Quote request, admin quote/invoice dey + Job ID, client file upload, kaj, 
 
 ## Phase 5: Division content
 
-- [ ] 5.1 Brand home `/` decision onujayi implement
+- [x] 5.1 `/` = Image Editing home (ekhonkar `DivisionHomeController` already eta kore, kono change lagbe na). Video Production `/video`, IT Services `/it`
+- [ ] 5.1a Image home e Video/IT er jonno choto "Our other services" strip (visitor ra 3 division chine)
 - [ ] 5.2 Image division: hero (before/after), services, pricing, FAQ
 - [ ] 5.3 Video division: showreel hero, service list, pricing
 - [ ] 5.4 IT division: hero, service list, case study cards
