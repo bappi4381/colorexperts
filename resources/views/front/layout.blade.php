@@ -9,15 +9,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $page->meta_title ?: $page->title }} — Color Experts</title>
+    @php
+        $canonical = $page->canonical_url ?? null;
+        if (blank($canonical)) {
+            $canonical = url()->current();
+        }
+    @endphp
+    <link rel="canonical" href="{{ $canonical }}">
     @if ($page->meta_description ?? null)
         <meta name="description" content="{{ $page->meta_description }}">
     @endif
-    @if ($page->og_image ?? null)
-        <meta property="og:image" content="{{ $page->og_image }}">
+    @if ($page->robots ?? null)
+        <meta name="robots" content="{{ $page->robots }}">
     @endif
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:title" content="{{ $page->meta_title ?: $page->title }}">
     @if ($page->meta_description ?? null)
         <meta property="og:description" content="{{ $page->meta_description }}">
+    @endif
+    @if ($page->og_image ?? null)
+        <meta property="og:image" content="{{ $page->og_image }}">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -22,6 +22,7 @@ use App\Observers\PricingTierObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
 use App\Services\PricingService;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -42,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Menu::observe(MenuObserver::class);
         MenuItem::observe(MenuItemObserver::class);
         Page::observe(PageObserver::class);

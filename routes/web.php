@@ -9,10 +9,15 @@ use App\Http\Controllers\Front\PaymentController;
 use App\Http\Controllers\Front\PayPalController;
 use App\Http\Controllers\Front\PortfolioController;
 use App\Http\Controllers\Front\QuoteController;
+use App\Http\Controllers\Front\RobotsController;
+use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\UploadFilesController;
 use App\Http\Controllers\PagePreviewController;
 use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/robots.txt', RobotsController::class)->name('front.robots');
+Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
 
 Route::get('/', DivisionHomeController::class)->name('front.home');
 Route::get('/video', DivisionHomeController::class)->name('front.video');

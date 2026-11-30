@@ -19,6 +19,9 @@ class ReservedSlugs
             'storage',
             'login',
             'logout',
+            'robots.txt',
+            'sitemap.xml',
+            'up',
         ];
     }
 

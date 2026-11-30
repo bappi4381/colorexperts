@@ -5,6 +5,9 @@ return [
 
     'chunk_size_mb' => 5,
 
+    /** Days to keep attachments after a quote is paid or rejected. */
+    'attachment_retention_days' => (int) env('QUOTE_ATTACHMENT_RETENTION_DAYS', 90),
+
     'allowed_extensions' => [
         'jpg', 'jpeg', 'png', 'tif', 'tiff', 'psd', 'ai', 'eps', 'pdf', 'mp4', 'mov', 'zip',
     ],

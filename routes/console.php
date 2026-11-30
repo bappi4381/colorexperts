@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('quote:cleanup-uploads --hours=24')
     ->hourly()
     ->withoutOverlapping();
+
+Schedule::command('quote:cleanup-attachments --days='.(int) config('quote.attachment_retention_days', 90))
+    ->daily()
+    ->withoutOverlapping();

@@ -75,13 +75,13 @@ it('seeds main and footer menus with Pricing Portfolio About and company links',
     $mainTitles = MenuItem::query()->where('menu_id', $main->id)->orderBy('sort_order')->pluck('title')->all();
     $footerTitles = MenuItem::query()->where('menu_id', $footer->id)->orderBy('sort_order')->pluck('title')->all();
 
-    expect($mainTitles)->toBe(['Pricing', 'Portfolio', 'About'])
-        ->and($footerTitles)->toBe(['About', 'Blog', 'Career', 'Contact']);
+    expect($mainTitles)->toBe(['Pricing', 'Portfolio', 'Blog', 'About'])
+        ->and($footerTitles)->toBe(['About', 'Blog', 'Portfolio', 'Career', 'Contact']);
 
     $it = Division::it();
     $itMain = Menu::query()->where('division_id', $it->id)->where('location', MenuLocation::Main)->first();
     $itMainTitles = MenuItem::query()->where('menu_id', $itMain->id)->orderBy('sort_order')->pluck('title')->all();
 
-    expect($itMainTitles)->toBe(['Portfolio', 'About'])
+    expect($itMainTitles)->toBe(['Portfolio', 'Blog', 'About'])
         ->and($itMainTitles)->not->toContain('Pricing');
 });
