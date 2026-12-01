@@ -321,9 +321,23 @@ Return a short go-live checklist with anything still open.
 
 ---
 
+## Prompt 17: Review fixes (upload, private files, Job ID, refunds)
+
+```
+Fix these review findings. Follow the rules in AGENTS.md and add tests for each.
+1. Quote chunk upload: routes/web.php throttles both quote upload routes at 20/min, so files over ~100MB fail with 429. Give `init` its own low limit (e.g. 10/min) and the `chunk` route a named limiter high enough for 10 files x 500MB at 5MB chunks (e.g. 600/min per IP). Make resources/js/quote-uploader.js retry a failed chunk up to 3 times with backoff and honour Retry-After on 429.
+2. QuoteUploadService/QuoteChunkUploadController: validate total_chunks == ceil(size / chunk_size_mb) using the size from init (store chunk size in meta), reject chunks larger than chunk_size_mb + a small margin, track received bytes and reject when they exceed the declared size, and use a file lock around the meta read-modify-write.
+3. Quote attachments must be private: set the 'attachments' collection to a private local disk (add a `private` disk in config/filesystems.php if needed, not under public/), and serve downloads only through an authenticated, division-scoped admin route/Filament action using temporary or streamed responses. Also check that no other collection of QuoteRequest is on the public disk. Add a test that an attachment URL is not publicly reachable. (Verify first with: php artisan tinker --execute 'echo config("media-library.disk_name");')
+4. Order::generateJobId: stop using a guessable sequence. Use a prefix + year + random unguessable suffix (e.g. CE-2026-7K3F9Q, from an unambiguous alphabet, unique-checked). Keep existing orders working. In PaymentForm, do not show the client name after lookup (show the amount only, or a masked name like "A*** K***").
+5. OrderPaymentService::handleCaptureRefunded: find the capture id from the link with rel 'up' in resource.links (the first link is the refund itself), also fall back to supplementary_data.related_ids.capture_id when present. When a refund is processed also set the Order to a Refunded status (add OrderStatus::Refunded if missing) and update the QuoteRequest status accordingly. Add tests using a realistic PAYMENT.CAPTURE.REFUNDED payload.
+Run pint, the narrow tests, then php artisan test --compact.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
-2. Prompt 15 (Blog and Portfolio), then 16 (launch).
+2. Prompt 15 (Blog and Portfolio), then 17 (review fixes: do this BEFORE going live), then 16 (launch).
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.
