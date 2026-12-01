@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Services\MenuService;
 use App\Support\CurrentDivision;
+use App\Support\PathCanonical;
 use App\Support\ReservedSlugs;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class PageController extends Controller
         }
 
         if ($page->is_home) {
-            return redirect()->to($page->publicUrl());
+            return new RedirectResponse(PathCanonical::siteUrl($page->publicUrl()));
         }
 
         $division = CurrentDivision::fromPage($page);

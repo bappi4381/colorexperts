@@ -152,50 +152,8 @@ class PageSeeder extends Seeder
                     'eyebrow' => 'Services',
                     'section_title' => 'Image editing services for every product photo',
                     'intro_text' => 'Pick a service to see samples, pricing and turnaround.',
-                    'cards' => [
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Clipping Path',
-                            'description' => 'Clean, hand-drawn paths that remove backgrounds from product photos.',
-                            'price_from' => 'From $0.49 per image',
-                            'link' => '/clipping-path',
-                        ],
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Image Masking',
-                            'description' => 'Hair, fur and transparent objects separated with fine, natural edges.',
-                            'price_from' => 'From $1.49 per image',
-                            'link' => '#',
-                        ],
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Photo Retouching',
-                            'description' => 'Skin, product and fashion retouching that keeps results natural.',
-                            'price_from' => 'From $1.49 per image',
-                            'link' => '#',
-                        ],
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Ghost Mannequin',
-                            'description' => 'Neck joint and mannequin removal for apparel listings.',
-                            'price_from' => 'From $1.49 per image',
-                            'link' => '/ghost-mannequin-effect',
-                        ],
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Shadow Creation',
-                            'description' => 'Drop, natural and reflection shadows for a consistent catalogue look.',
-                            'price_from' => 'From $0.25 per image',
-                            'link' => '/photoshop-shadow',
-                        ],
-                        [
-                            'mode' => 'manual',
-                            'title' => 'Color Correction',
-                            'description' => 'Accurate color, exposure and white balance across a full product range.',
-                            'price_from' => 'From $0.99 per image',
-                            'link' => '#',
-                        ],
-                    ],
+                    // Wired by PricingSeeder to mode=page cards (prices from plan startsFrom).
+                    'cards' => [],
                 ]),
             ],
             [
@@ -219,7 +177,7 @@ class PageSeeder extends Seeder
                             'before_image' => null,
                             'after_image' => null,
                             'link_mode' => 'url',
-                            'link' => '/clipping-path',
+                            'link' => '/clipping-path-service/',
                             'caption' => '',
                         ],
                         [

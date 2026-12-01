@@ -28,6 +28,24 @@ it('renders the pricing builder for an admin', function () {
         ->assertSuccessful();
 });
 
+it('creates a page and pricing plan from the builder', function () {
+    $image = Division::image();
+
+    Livewire::test(PricingBuilder::class, ['division' => $image->id])
+        ->callAction('createPlan', [
+            'title' => 'New Clip Path Service',
+            'display_style' => 'list',
+        ])
+        ->assertRedirect();
+
+    $plan = PricingPlan::query()->where('title_override', 'New Clip Path Service')->first();
+
+    expect($plan)->not->toBeNull()
+        ->and($plan->page?->title)->toBe('New Clip Path Service')
+        ->and($plan->division_id)->toBe($image->id)
+        ->and(PricingNode::query()->where('plan_id', $plan->id)->exists())->toBeTrue();
+});
+
 it('keeps groups at top level (max depth 2)', function () {
     $image = Division::image();
 

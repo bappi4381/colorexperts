@@ -93,6 +93,6 @@ Route::get('/preview/page/{page}', PagePreviewController::class)
     ->middleware(['signed', 'auth'])
     ->name('pages.preview');
 
-Route::get('/{slug}', PageController::class)
+Route::get('/{slug}/', PageController::class)
     ->where('slug', '^(?!admin$|video$|it$).+')
     ->name('front.page');

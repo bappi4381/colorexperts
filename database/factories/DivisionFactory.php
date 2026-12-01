@@ -31,8 +31,9 @@ class DivisionFactory extends Factory
             'sort_order' => fake()->numberBetween(0, 100),
             'has_quote' => true,
             'has_payment' => true,
-            'cta_label' => 'Get a Quote',
+            'cta_label' => 'Get a quote',
             'cta_url' => null,
+            'pricing_page_id' => null,
         ];
     }
 

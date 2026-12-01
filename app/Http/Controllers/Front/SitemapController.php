@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Division;
 use App\Models\Page;
 use App\Models\Post;
+use App\Support\PathCanonical;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -52,7 +53,7 @@ class SitemapController extends Controller
 
         foreach ($pages as $page) {
             $urls[] = [
-                'loc' => url($page->publicUrl()),
+                'loc' => PathCanonical::siteUrl($page->publicUrl()),
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
                 'lastmod' => optional($page->updated_at)?->toAtomString(),

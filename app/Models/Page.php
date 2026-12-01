@@ -7,6 +7,7 @@ use App\Enums\PageTemplate;
 use App\Models\Concerns\BelongsToDivision;
 use Database\Factories\PageFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -167,7 +168,77 @@ class Page extends Model implements HasMedia
             return '/'.ltrim((string) $prefix, '/');
         }
 
-        return '/'.$this->slug;
+        return '/'.$this->slug.'/';
+    }
+
+    /**
+     * Breadcrumb crumbs for service / sub-service templates (Home → ancestors → current).
+     *
+     * @return list<array{title: string, url: string|null}>
+     */
+    public function breadcrumbTrail(): array
+    {
+        $this->loadMissing('division');
+
+        $homeUrl = '/';
+        $homeTitle = 'Home';
+
+        if ($this->division) {
+            $prefix = $this->division->url_prefix;
+            $homeUrl = blank($prefix) ? '/' : '/'.ltrim((string) $prefix, '/');
+            $homeTitle = $this->division->name;
+        }
+
+        $trail = [
+            [
+                'title' => $homeTitle,
+                'url' => $homeUrl,
+            ],
+        ];
+
+        $ancestors = [];
+        $parent = $this->relationLoaded('parent') ? $this->parent : $this->parent()->first();
+        $guard = 0;
+
+        while ($parent !== null && $guard < 50) {
+            $ancestors[] = $parent;
+            $parent = $parent->relationLoaded('parent') ? $parent->parent : $parent->parent()->first();
+            $guard++;
+        }
+
+        foreach (array_reverse($ancestors) as $ancestor) {
+            $trail[] = [
+                'title' => $ancestor->title,
+                'url' => $ancestor->publicUrl(),
+            ];
+        }
+
+        $trail[] = [
+            'title' => $this->title,
+            'url' => null,
+        ];
+
+        return $trail;
+    }
+
+    /**
+     * Published sibling pages under the same parent (excludes this page).
+     *
+     * @return EloquentCollection<int, Page>
+     */
+    public function siblingServices(): EloquentCollection
+    {
+        if ($this->parent_id === null) {
+            return new EloquentCollection;
+        }
+
+        return static::query()
+            ->where('parent_id', $this->parent_id)
+            ->whereKeyNot($this->id)
+            ->where('status', PageStatus::Published)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get();
     }
 
     protected static function booted(): void

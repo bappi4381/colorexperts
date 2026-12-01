@@ -40,7 +40,9 @@
         </div>
 
         <div class="rounded-xl bg-sky-50 p-4 text-sm text-sky-950 ring-1 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-100 dark:ring-sky-900">
-            <p><strong>Level 1:</strong> Top navigation items; only these can be mega menus.</p>
+            <p class="font-semibold">Each division has its own navigation.</p>
+            <p class="mt-1">Select <strong>Image Editing</strong>, <strong>Video Production</strong>, or <strong>IT Services</strong> above — Main and Footer menus are stored separately per division. The public site only shows the menu for the division the visitor is browsing.</p>
+            <p class="mt-3"><strong>Level 1:</strong> Top navigation items; only these can be mega menus.</p>
             <p class="mt-1"><strong>Level 2:</strong> Children under a level 1 item (dropdown or mega column).</p>
             <p class="mt-1"><strong>Level 3:</strong> Nested children under level 2; deepest allowed level.</p>
         </div>

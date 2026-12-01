@@ -1,0 +1,433 @@
+/*
+ | Color Experts — office admin + login overlay
+ | Loaded after Filament theme. Plain CSS (no Tailwind build required).
+ */
+
+.fi-body {
+    background-color: #f4f7fb;
+}
+
+.fi-sidebar {
+    border-right: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid #e2e8f0;
+    min-height: 3.5rem;
+}
+
+.fi-topbar,
+.fi-topbar > nav,
+.fi-topbar nav {
+    border-bottom: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+}
+
+.fi-sidebar-item-button {
+    border-radius: 0.5rem;
+}
+
+.fi-sidebar-item-button:hover {
+    background-color: #f1f5f9;
+}
+
+.fi-sidebar-item-button[aria-current='page'],
+.fi-sidebar-item-button[aria-current='true'] {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.fi-sidebar-item-button[aria-current='page'] .fi-sidebar-item-icon,
+.fi-sidebar-item-button[aria-current='true'] .fi-sidebar-item-icon {
+    color: #2563eb;
+}
+
+.fi-sidebar-group-label {
+    color: #64748b !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+}
+
+.fi-ta-ctn,
+.fi-section,
+.fi-wi-stats-overview-stat {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ce-admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.ce-admin-brand-mark {
+    display: inline-flex;
+    height: 2rem;
+    width: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: #2563eb;
+    color: #fff;
+}
+
+.ce-admin-brand-text {
+    display: flex;
+    min-width: 0;
+    max-width: 9.5rem;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.ce-admin-brand-text > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+}
+
+.ce-admin-brand-text > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #64748b;
+}
+
+.fi-sidebar-closed .ce-admin-brand-text {
+    display: none;
+}
+
+/* Auth layout */
+
+.ce-auth-layout {
+    display: grid;
+    min-height: 100vh;
+    width: 100%;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 0%, rgba(15, 23, 42, 0.04), transparent 36%),
+        #f4f7fb;
+}
+
+.ce-auth-aside {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    background: #0f172a;
+}
+
+.ce-auth-aside-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.ce-auth-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(40px);
+    opacity: 0.55;
+    will-change: transform, opacity;
+}
+
+.ce-auth-orb-a {
+    width: 18rem;
+    height: 18rem;
+    top: -4rem;
+    left: -3rem;
+    background: #2563eb;
+    animation: ce-orb-drift-a 14s ease-in-out infinite alternate;
+}
+
+.ce-auth-orb-b {
+    width: 14rem;
+    height: 14rem;
+    right: -3rem;
+    top: 38%;
+    background: #0ea5e9;
+    animation: ce-orb-drift-b 18s ease-in-out infinite alternate;
+}
+
+.ce-auth-orb-c {
+    width: 16rem;
+    height: 16rem;
+    left: 15%;
+    bottom: -5rem;
+    background: #6366f1;
+    opacity: 0.35;
+    animation: ce-orb-drift-c 16s ease-in-out infinite alternate;
+}
+
+.ce-auth-color-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2563eb, #38bdf8, #6366f1, #2563eb);
+    background-size: 220% 100%;
+    animation: ce-color-bar 8s linear infinite;
+}
+
+.ce-auth-aside-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 2.5rem;
+    color: #e2e8f0;
+}
+
+.ce-auth-aside-copy {
+    display: grid;
+    gap: 0;
+}
+
+.ce-auth-aside .ce-admin-brand-text > span:first-child {
+    color: #ffffff;
+}
+
+.ce-auth-aside .ce-admin-brand-text > span:last-child {
+    color: #94a3b8;
+}
+
+.ce-auth-eyebrow {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93c5fd;
+}
+
+.ce-auth-title {
+    margin: 0;
+    max-width: 18rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.ce-auth-lead {
+    margin: 1rem 0 0;
+    max-width: 22rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+}
+
+.ce-auth-points {
+    margin: 1.5rem 0 0;
+    padding: 1.25rem 0 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ce-auth-points li {
+    position: relative;
+    padding-left: 1.15rem;
+    font-size: 0.875rem;
+    color: #cbd5e1;
+}
+
+.ce-auth-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: #60a5fa;
+}
+
+.ce-auth-aside-foot {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.ce-auth-panel {
+    display: flex;
+    width: 100%;
+    flex-grow: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.ce-auth-card.fi-simple-main {
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 !important;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 0 !important;
+    overflow: hidden;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 18px 40px rgba(15, 23, 42, 0.06);
+}
+
+.ce-auth-mobile-brand {
+    margin: 0 0 1rem;
+}
+
+.ce-auth-form .fi-simple-page {
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+.ce-auth-form .fi-simple-page > section {
+    gap: 0 !important;
+}
+
+.ce-auth-form .fi-simple-header {
+    gap: 0.4rem;
+    text-align: left;
+    padding: 1.5rem 1.5rem 1.15rem;
+    border-bottom: 1px solid #eef2f7;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.ce-auth-form .fi-simple-header-heading {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.ce-auth-form .fi-simple-header-subheading {
+    font-size: 0.875rem !important;
+    line-height: 1.45;
+    color: #64748b !important;
+}
+
+.ce-auth-form-stack {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.ce-auth-fields-block {
+    display: grid;
+    gap: 1rem;
+}
+
+.ce-auth-fields-block .fi-fo-component-ctn {
+    gap: 1rem !important;
+}
+
+.ce-auth-fields-block .fi-fo-field-wrp {
+    gap: 0.4rem !important;
+}
+
+.ce-auth-fields-block .fi-input-wrp {
+    border-radius: 0.55rem !important;
+    min-height: 2.75rem !important;
+    background: #f8fafc !important;
+}
+
+.ce-auth-fields-block .fi-input-wrp:focus-within {
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+.ce-auth-fields-block .fi-checkbox-input {
+    margin-top: 0.15rem;
+}
+
+.ce-auth-actions-block {
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid #eef2f7;
+}
+
+.ce-auth-actions-block .fi-btn {
+    min-height: 2.75rem !important;
+    border-radius: 0.55rem !important;
+    font-size: 0.9375rem !important;
+}
+
+.ce-auth-panel-note {
+    margin: 0;
+    max-width: 26rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+@keyframes ce-orb-drift-a {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+    100% { transform: translate(2.5rem, 1.5rem) scale(1.12); opacity: 0.7; }
+}
+
+@keyframes ce-orb-drift-b {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+    100% { transform: translate(-2rem, -1.25rem) scale(1.18); opacity: 0.65; }
+}
+
+@keyframes ce-orb-drift-c {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.28; }
+    100% { transform: translate(1.5rem, -2rem) scale(1.1); opacity: 0.45; }
+}
+
+@keyframes ce-color-bar {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 220% 50%; }
+}
+
+@media (min-width: 1024px) {
+    .ce-auth-layout {
+        grid-template-columns: minmax(18rem, 28rem) minmax(0, 1fr);
+    }
+
+    .ce-auth-aside {
+        display: block;
+    }
+
+    .ce-auth-panel {
+        padding: 2.5rem;
+    }
+
+    .ce-auth-form .fi-simple-header {
+        padding: 1.75rem 1.75rem 1.25rem;
+    }
+
+    .ce-auth-form-stack {
+        padding: 1.35rem 1.75rem 1.75rem;
+    }
+
+    .ce-auth-mobile-brand {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ce-auth-orb,
+    .ce-auth-color-bar {
+        animation: none !important;
+    }
+}

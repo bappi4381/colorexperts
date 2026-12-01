@@ -28,13 +28,15 @@ it('renders each template with a page header', function (PageTemplate $template)
         'blocks' => [],
     ]);
 
-    $this->get('/'.$page->slug)
+    $this->get('/'.$page->slug.'/')
         ->assertOk()
         ->assertSee($page->title, false)
         ->assertSee('ce-page-header', false)
         ->assertSee($image->name, false);
 })->with([
     'service' => PageTemplate::Service,
+    'image_service' => PageTemplate::ImageService,
+    'image_sub_service' => PageTemplate::ImageSubService,
     'form' => PageTemplate::Form,
     'content' => PageTemplate::Content,
     'contact' => PageTemplate::Contact,
@@ -62,7 +64,7 @@ it('falls back to the content template for an unknown template value', function 
         ->and($fresh->resolvedTemplate())->toBe(PageTemplate::Content)
         ->and($fresh->resolvedTemplate()->viewName())->toBe('content');
 
-    $this->get('/'.$page->slug)
+    $this->get('/'.$page->slug.'/')
         ->assertOk()
         ->assertSee('Legacy Mystery', false)
         ->assertSee('ce-page-header', false);
@@ -93,7 +95,7 @@ it('does not render a quote_form block on IT pages', function () {
         ],
     ]);
 
-    $html = $this->get('/'.$page->slug)->assertOk()->getContent();
+    $html = $this->get('/'.$page->slug.'/')->assertOk()->getContent();
 
     expect($html)->toContain('Visible IT copy')
         ->and($html)->not->toContain('Should not show')
@@ -106,6 +108,50 @@ it('maps standard and contact templates to content and form views', function () 
         ->and(PageTemplate::Contact->viewName())->toBe('form')
         ->and(PageTemplate::Content->viewName())->toBe('content')
         ->and(PageTemplate::Form->viewName())->toBe('form');
+});
+
+it('maps legacy service and image service templates to the image_service view', function () {
+    expect(PageTemplate::Service->viewName())->toBe('image_service')
+        ->and(PageTemplate::ImageService->viewName())->toBe('image_service')
+        ->and(PageTemplate::ImageSubService->viewName())->toBe('image_sub_service');
+});
+
+it('renders image sub-service breadcrumb and sibling links', function () {
+    $image = Division::image();
+
+    $parent = Page::factory()->forDivision($image)->published()->create([
+        'title' => 'Photo Retouching',
+        'slug' => 'photo-retouching-parent-nav',
+        'template' => PageTemplate::ImageService,
+        'blocks' => [],
+    ]);
+
+    $sibling = Page::factory()->forDivision($image)->published()->create([
+        'title' => 'Photo Restoration',
+        'slug' => 'photo-restoration-sibling-nav',
+        'template' => PageTemplate::ImageSubService,
+        'parent_id' => $parent->id,
+        'blocks' => [],
+    ]);
+
+    $page = Page::factory()->forDivision($image)->published()->create([
+        'title' => 'High End Retouching',
+        'slug' => 'high-end-retouching-nav',
+        'template' => PageTemplate::ImageSubService,
+        'parent_id' => $parent->id,
+        'excerpt' => 'Sub-service excerpt',
+        'blocks' => [],
+    ]);
+
+    $this->get('/'.$page->slug.'/')
+        ->assertOk()
+        ->assertSee($image->name, false)
+        ->assertSee('Photo Retouching', false)
+        ->assertSee('High End Retouching', false)
+        ->assertSee('Photo Restoration', false)
+        ->assertSee('/'.$sibling->slug.'/', false)
+        ->assertSee('aria-label="Breadcrumb"', false)
+        ->assertSee('aria-label="Related services"', false);
 });
 
 it('hides quote and pricing blocks from the IT filament picker', function () {

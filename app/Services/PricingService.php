@@ -96,6 +96,34 @@ class PricingService
         return $plan->startsFrom();
     }
 
+    /**
+     * Marketing label for services_grid cards, e.g. "From $0.49 per image".
+     */
+    public function formattedStartsFromForPage(Page|int $page): ?string
+    {
+        $plan = $this->plansForPage($page);
+
+        if ($plan === null || ! $plan->is_active) {
+            return null;
+        }
+
+        $pageModel = $page instanceof Page ? $page : $plan->page;
+
+        if ($pageModel !== null && $pageModel->status !== PageStatus::Published) {
+            return null;
+        }
+
+        $startsFrom = $plan->startsFrom();
+
+        if ($startsFrom === null) {
+            return null;
+        }
+
+        $unit = filled($plan->unit_label) ? (string) $plan->unit_label : 'per image';
+
+        return 'From $'.number_format((float) $startsFrom, 2).' '.$unit;
+    }
+
     public function forget(?int $divisionId = null, ?int $pageId = null): void
     {
         if ($pageId !== null) {

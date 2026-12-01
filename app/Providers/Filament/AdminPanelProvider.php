@@ -28,6 +28,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Livewire;
 
@@ -41,20 +42,24 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Color Experts')
+            ->brandLogo(fn (): HtmlString => new HtmlString(view('filament.brand')->render()))
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.ico'))
             ->font('Inter')
             ->colors([
-                'primary' => Color::Rose,
+                'primary' => Color::hex('#2563EB'),
+                'gray' => Color::Slate,
             ])
             ->spa()
             ->unsavedChangesAlerts()
             ->sidebarCollapsibleOnDesktop()
-            ->sidebarWidth('14rem')
-            ->collapsedSidebarWidth('4rem')
+            ->sidebarWidth('15rem')
+            ->collapsedSidebarWidth('4.25rem')
             ->maxContentWidth(MaxWidth::Full)
-            ->darkMode(true)
+            ->darkMode(false)
             ->theme(asset('css/filament/admin/theme.css').'?v='.filemtime(public_path('css/filament/admin/theme.css')))
             ->globalSearch(true)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->navigationGroups([
                 NavigationGroup::make('Dashboard'),
                 NavigationGroup::make('Content')->icon('heroicon-o-rectangle-stack'),
@@ -70,6 +75,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([])
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): string => '<link rel="stylesheet" href="'.e(asset('css/filament/admin/ce-office.css').'?v='.filemtime(public_path('css/filament/admin/ce-office.css'))).'" data-navigate-track />',
+            )
             ->renderHook(
                 PanelsRenderHook::TOPBAR_START,
                 fn (): string => Blade::render('@livewire(\'division-switcher\')'),

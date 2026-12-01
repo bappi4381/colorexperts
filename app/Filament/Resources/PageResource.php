@@ -20,6 +20,7 @@ use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
+use Filament\Support\Colors\Color;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -221,7 +222,7 @@ class PageResource extends Resource
                 ->required()
                 ->live()
                 ->default(PageTemplate::Standard->value)
-                ->helperText(fn (Get $get): string => PageTemplate::tryFrom((string) $get('template'))?->getDescription()
+                ->helperText(fn (Get $get): string => PageTemplate::tryResolve($get('template'))?->getDescription()
                     ?? 'Choose the layout style for this page.'),
             Forms\Components\Textarea::make('excerpt')
                 ->label('Excerpt')
@@ -268,7 +269,7 @@ class PageResource extends Resource
             Forms\Components\Builder::make('blocks')
                 ->label('Page blocks')
                 ->blocks(function (Get $get): array {
-                    $template = PageTemplate::tryFrom((string) $get('template')) ?? PageTemplate::Standard;
+                    $template = PageTemplate::resolve($get('template'));
                     $divisionId = $get('division_id');
                     $division = filled($divisionId)
                         ? Division::query()->find($divisionId)
@@ -354,16 +355,20 @@ class PageResource extends Resource
                 Tables\Columns\TextColumn::make('division.name')
                     ->label('Division')
                     ->badge()
-                    ->color(fn (Page $record): string => 'gray')
-                    ->formatStateUsing(fn (?string $state, Page $record): string => $state ?? 'Shared')
-                    ->extraAttributes(fn (Page $record): array => [
-                        'style' => 'background-color:'.($record->division?->accent_color ?? '#64748B').';color:#fff;',
-                    ]),
+                    ->color(function (Page $record): string|array {
+                        $accent = $record->division?->accent_color;
+
+                        if (blank($accent)) {
+                            return 'gray';
+                        }
+
+                        return Color::hex($accent);
+                    })
+                    ->formatStateUsing(fn (?string $state): string => $state ?? 'Shared'),
                 Tables\Columns\TextColumn::make('template')
                     ->badge()
-                    ->formatStateUsing(fn (PageTemplate|string|null $state): string => $state instanceof PageTemplate
-                        ? $state->getLabel()
-                        : (PageTemplate::tryFrom((string) $state)?->getLabel() ?? (string) $state)),
+                    ->formatStateUsing(fn (mixed $state): string => PageTemplate::tryResolve($state)?->getLabel()
+                        ?? (is_scalar($state) ? (string) $state : '')),
                 Tables\Columns\TextColumn::make('status')
                     ->badge(),
                 Tables\Columns\IconColumn::make('show_in_menu')

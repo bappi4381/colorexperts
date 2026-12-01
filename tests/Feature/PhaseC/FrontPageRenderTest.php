@@ -37,7 +37,7 @@ it('renders published page blocks on the catch-all slug route', function () {
         ],
     ]);
 
-    $this->get('/clipping-path-demo')
+    $this->get('/clipping-path-demo/')
         ->assertSuccessful()
         ->assertSee('Clipping Path')
         ->assertSee('Clipping Path Hero')
@@ -52,5 +52,5 @@ it('returns 404 for draft pages on the catch-all route', function () {
         'slug' => 'draft-only-page',
     ]);
 
-    $this->get('/draft-only-page')->assertNotFound();
+    $this->get('/draft-only-page/')->assertNotFound();
 });

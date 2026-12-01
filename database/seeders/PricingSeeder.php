@@ -15,6 +15,8 @@ use App\Models\PricingItem;
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
 use App\Models\PricingTier;
+use App\Services\MenuService;
+use App\Services\PricingService;
 use Illuminate\Database\Seeder;
 
 class PricingSeeder extends Seeder
@@ -25,11 +27,15 @@ class PricingSeeder extends Seeder
      * To confirm with stakeholders:
      * - Image: Complex Paths $6.90 (some reference pages disagree).
      * - Video Audio Editing: seeded $10/$15/$20 from the home matrix (pricing page elsewhere shows $15/$20/$25).
+     * - Masking / Retouching / Color Correction: VERIFY AGAINST LIVE (seeded for homepage startsFrom targets).
      */
     public function run(): void
     {
         $this->seedImagePricing();
         $this->seedVideoPricing();
+
+        app(PricingService::class)->forgetAll();
+        app(MenuService::class)->forgetAll();
     }
 
     private function seedImagePricing(): void
@@ -40,20 +46,61 @@ class PricingSeeder extends Seeder
             return;
         }
 
+        // VERIFY AGAINST LIVE — item lists tuned so startsFrom() matches homepage targets.
         $definitions = [
             [
                 'title' => 'Clipping Path',
-                'slug' => 'clipping-path',
+                'slug' => 'clipping-path-service',
+                'card_title' => 'Clipping Path',
+                'card_description' => 'Clean, hand-drawn paths that remove backgrounds from product photos.',
                 'items' => [
                     ['label' => 'Basic Paths', 'price' => '0.49'],
                     ['label' => 'Simple Paths', 'price' => '0.99'],
-                    ['label' => 'Complex Paths', 'price' => '6.90'],
+                    ['label' => 'Complex Paths', 'price' => '6.90'], // VERIFY AGAINST LIVE
                     ['label' => 'Super Complex Path', 'price' => '7.99'],
                 ],
             ],
             [
+                'title' => 'Image Masking',
+                'slug' => 'photoshop-masking-services',
+                'card_title' => 'Image Masking',
+                'card_description' => 'Hair, fur and transparent objects separated with fine, natural edges.',
+                // VERIFY AGAINST LIVE — DemoSeed-based; live site starts at $1.50. startsFrom => 1.49
+                'items' => [
+                    ['label' => 'Hair masking', 'price' => '1.49'],
+                    ['label' => 'Fur masking', 'price' => '2.50'],
+                    ['label' => 'Layered mask pack', 'price' => '3.50'],
+                ],
+            ],
+            [
+                'title' => 'Photo Retouching',
+                'slug' => 'photo-retouching-service',
+                'card_title' => 'Photo Retouching',
+                'card_description' => 'Skin, product and fashion retouching that keeps results natural.',
+                // VERIFY AGAINST LIVE — DemoSeed-based; live site starts at $0.49. startsFrom => 1.49
+                'items' => [
+                    ['label' => 'Basic retouch', 'price' => '1.49'],
+                    ['label' => 'Product polish', 'price' => '1.49'],
+                    ['label' => 'High-end retouch', 'price' => '2.99'],
+                ],
+            ],
+            [
+                'title' => 'Ghost Mannequin Effect',
+                'slug' => 'ghost-mannequin-effects-photoshop',
+                'card_title' => 'Ghost Mannequin',
+                'card_description' => 'Neck joint and mannequin removal for apparel listings.',
+                'items' => [
+                    ['label' => 'Neck Joint', 'price' => '1.49'],
+                    ['label' => 'Remove Mannequin', 'price' => '1.49'],
+                    ['label' => '3D Ghost Mannequin', 'price' => '1.75'],
+                    ['label' => 'Bottom or Sleeves Joint', 'price' => '2.49'],
+                ],
+            ],
+            [
                 'title' => 'Photoshop Shadow',
-                'slug' => 'photoshop-shadow',
+                'slug' => 'photoshop-shadow-creation',
+                'card_title' => 'Shadow Creation',
+                'card_description' => 'Drop, natural and reflection shadows for a consistent catalogue look.',
                 'items' => [
                     ['label' => 'Drop Shadow', 'price' => '0.25'],
                     ['label' => 'Natural Shadow', 'price' => '0.99'],
@@ -62,13 +109,15 @@ class PricingSeeder extends Seeder
                 ],
             ],
             [
-                'title' => 'Ghost Mannequin Effect',
-                'slug' => 'ghost-mannequin-effect',
+                'title' => 'Color Correction',
+                'slug' => 'photoshop-color-correction',
+                'card_title' => 'Color Correction',
+                'card_description' => 'Accurate color, exposure and white balance across a full product range.',
+                // VERIFY AGAINST LIVE — DemoSeed-based raised for homepage; live site starts at $0.49. startsFrom => 0.99
                 'items' => [
-                    ['label' => 'Neck Joint', 'price' => '1.49'],
-                    ['label' => 'Remove Mannequin', 'price' => '1.49'],
-                    ['label' => '3D Ghost Mannequin', 'price' => '1.75'],
-                    ['label' => 'Bottom or Sleeves Joint', 'price' => '2.49'],
+                    ['label' => 'Basic', 'price' => '0.99'],
+                    ['label' => 'Advanced', 'price' => '0.99'],
+                    ['label' => 'Premium', 'price' => '1.99'],
                 ],
             ],
         ];
@@ -85,6 +134,7 @@ class PricingSeeder extends Seeder
         ]);
 
         $planIds = [];
+        $pagesBySlug = [];
 
         foreach (array_values($definitions) as $index => $definition) {
             $page = Page::query()->updateOrCreate(
@@ -92,7 +142,7 @@ class PricingSeeder extends Seeder
                 [
                     'division_id' => $image->id,
                     'title' => $definition['title'],
-                    'template' => PageTemplate::Service,
+                    'template' => PageTemplate::ImageService,
                     'is_home' => false,
                     'blocks' => [],
                     'excerpt' => '[Replace in admin] Short service intro.',
@@ -150,6 +200,7 @@ class PricingSeeder extends Seeder
             ]);
 
             $planIds[] = $plan->id;
+            $pagesBySlug[$definition['slug']] = $page;
         }
 
         Page::query()->updateOrCreate(
@@ -170,6 +221,16 @@ class PricingSeeder extends Seeder
             ],
         );
 
+        $this->syncImageHomeBlocks($image, $definitions, $pagesBySlug, $planIds);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $definitions
+     * @param  array<string, Page>  $pagesBySlug
+     * @param  list<int>  $planIds
+     */
+    private function syncImageHomeBlocks(Division $image, array $definitions, array $pagesBySlug, array $planIds): void
+    {
         $home = Page::query()
             ->where('division_id', $image->id)
             ->where('is_home', true)
@@ -180,15 +241,33 @@ class PricingSeeder extends Seeder
         }
 
         $blocks = $home->blocks ?? [];
+        $serviceCards = [];
 
-        foreach ($blocks as $index => $block) {
-            if (($block['type'] ?? null) !== 'pricing_cards') {
+        foreach ($definitions as $definition) {
+            $page = $pagesBySlug[$definition['slug']] ?? null;
+
+            if ($page === null) {
                 continue;
             }
 
-            $blocks[$index]['data']['source'] = 'picked';
-            $blocks[$index]['data']['layout'] = 'cards';
-            $blocks[$index]['data']['pricing_plan_ids'] = $planIds;
+            $serviceCards[] = [
+                'mode' => 'page',
+                'page_id' => $page->id,
+                'title' => $definition['card_title'],
+                'description' => $definition['card_description'],
+            ];
+        }
+
+        foreach ($blocks as $index => $block) {
+            if (($block['type'] ?? null) === 'pricing_cards') {
+                $blocks[$index]['data']['source'] = 'picked';
+                $blocks[$index]['data']['layout'] = 'cards';
+                $blocks[$index]['data']['pricing_plan_ids'] = $planIds;
+            }
+
+            if (($block['type'] ?? null) === 'services_grid') {
+                $blocks[$index]['data']['cards'] = $serviceCards;
+            }
         }
 
         $home->update(['blocks' => $blocks]);

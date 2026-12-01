@@ -6,6 +6,7 @@ use Database\Factories\DivisionFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
@@ -34,6 +35,7 @@ class Division extends Model implements HasMedia
         'has_payment',
         'cta_label',
         'cta_url',
+        'pricing_page_id',
     ];
 
     /**
@@ -83,7 +85,65 @@ class Division extends Model implements HasMedia
 
     public function primaryCtaLabel(): string
     {
-        return filled($this->cta_label) ? (string) $this->cta_label : 'Get a Quote';
+        if (filled($this->cta_label)) {
+            return (string) $this->cta_label;
+        }
+
+        return $this->isIt() ? 'Talk to us' : 'Get a quote';
+    }
+
+    /**
+     * Division tagline for the navbar logo block.
+     */
+    public function navTagline(): string
+    {
+        if (filled($this->tagline)) {
+            return (string) $this->tagline;
+        }
+
+        return match ($this->slug) {
+            'video' => 'Video production division',
+            'it' => 'IT solutions division',
+            default => 'Image editing division',
+        };
+    }
+
+    /**
+     * CSS custom properties for navbar tint (no hex in Blade).
+     *
+     * @return array{--nav-tint-bg: string, --nav-tint-fg: string}
+     */
+    public function navTintCssVariables(): array
+    {
+        $accent = filled($this->accent_color) ? (string) $this->accent_color : '#2563EB';
+
+        return [
+            '--nav-tint-fg' => $accent,
+            '--nav-tint-bg' => 'color-mix(in srgb, '.$accent.' 12%, white)',
+        ];
+    }
+
+    /**
+     * Inline style string for the navbar root element.
+     */
+    public function navThemeStyle(): string
+    {
+        $vars = $this->navTintCssVariables();
+
+        return collect($vars)
+            ->map(fn (string $value, string $name): string => $name.': '.$value)
+            ->implode('; ');
+    }
+
+    public function pricingPageUrl(): ?string
+    {
+        $page = $this->pricingPage;
+
+        if ($page === null) {
+            return null;
+        }
+
+        return $page->publicUrl();
     }
 
     public function primaryCtaUrl(): string
@@ -130,6 +190,11 @@ class Division extends Model implements HasMedia
     public function pages(): HasMany
     {
         return $this->hasMany(Page::class);
+    }
+
+    public function pricingPage(): BelongsTo
+    {
+        return $this->belongsTo(Page::class, 'pricing_page_id');
     }
 
     public function menus(): HasMany

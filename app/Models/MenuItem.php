@@ -52,11 +52,40 @@ class MenuItem extends Model
     }
 
     /**
+     * Dual-read: navbar v2 mega type or legacy is_mega flag.
+     */
+    public function isMegaItem(): bool
+    {
+        return $this->type === MenuItemType::Mega || (bool) $this->is_mega;
+    }
+
+    public function isGroupItem(): bool
+    {
+        return $this->type === MenuItemType::Group;
+    }
+
+    /**
+     * Alias for show_from_price_badge (no second column).
+     */
+    public function showPrice(): bool
+    {
+        return (bool) $this->show_from_price_badge;
+    }
+
+    /**
+     * Type string for legacy front / Menu Builder consumers.
+     */
+    public function legacyTypeValue(): string
+    {
+        return $this->type->legacyValue();
+    }
+
+    /**
      * Computed from-price for page menu items when the badge toggle is on.
      */
     public function fromPriceBadge(): ?string
     {
-        if (! $this->show_from_price_badge || $this->type !== MenuItemType::Page || blank($this->page_id)) {
+        if (! $this->showPrice() || $this->type !== MenuItemType::Page || blank($this->page_id)) {
             return null;
         }
 
@@ -99,7 +128,7 @@ class MenuItem extends Model
     public function resolvedUrl(): ?string
     {
         return match ($this->type) {
-            MenuItemType::Label => null,
+            MenuItemType::Label, MenuItemType::Mega, MenuItemType::Group => null,
             MenuItemType::Link => $this->url,
             MenuItemType::Page => $this->resolvePageUrl(),
         };

@@ -12,7 +12,20 @@
     @php
         $canonical = $page->canonical_url ?? null;
         if (blank($canonical)) {
-            $canonical = url()->current();
+            if (is_object($page) && method_exists($page, 'publicUrl')) {
+                $canonical = \App\Support\PathCanonical::siteUrl($page->publicUrl());
+            } else {
+                $path = request()->getPathInfo() ?: '/';
+                if ($path !== '/' && ! \App\Support\PathCanonical::isExemptFromTrailingSlash($path) && ! str_ends_with($path, '/')) {
+                    $path = \App\Support\PathCanonical::withTrailingSlash($path);
+                }
+                $canonical = \App\Support\PathCanonical::siteUrl($path);
+            }
+        } elseif (! str_starts_with((string) $canonical, 'http')) {
+            $path = \App\Support\PathCanonical::isExemptFromTrailingSlash((string) $canonical)
+                ? '/'.ltrim((string) $canonical, '/')
+                : \App\Support\PathCanonical::withTrailingSlash((string) $canonical);
+            $canonical = \App\Support\PathCanonical::siteUrl($path);
         }
     @endphp
     <link rel="canonical" href="{{ $canonical }}">
@@ -45,12 +58,14 @@
         Skip to content
     </a>
 
-    @include('front.partials.utility-bar', ['division' => $division, 'siteSettings' => $siteSettings])
-    @include('front.partials.site-header', [
-        'division' => $division,
-        'menu' => $menu ?? [],
-        'siteSettings' => $siteSettings,
-    ])
+    <div class="sticky top-0 z-50">
+        @include('front.partials.utility-bar', ['division' => $division, 'siteSettings' => $siteSettings])
+        @include('front.partials.site-header', [
+            'division' => $division,
+            'menu' => $menu ?? [],
+            'siteSettings' => $siteSettings,
+        ])
+    </div>
 
     <main id="content">
         @yield('content')

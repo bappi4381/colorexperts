@@ -2,6 +2,10 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\PageStatus;
+use App\Enums\PageTemplate;
+use App\Enums\PricingButtonMode;
+use App\Enums\PricingDisplayStyle;
 use App\Enums\PricingNodeType;
 use App\Filament\Resources\PricingPlanResource;
 use App\Models\Division;
@@ -10,6 +14,7 @@ use App\Models\PricingNode;
 use App\Models\PricingPlan;
 use App\Services\DivisionContext;
 use App\Services\PricingService;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -79,6 +84,117 @@ class PricingBuilder extends FilamentPage implements HasForms
 
         $this->renameGroupForm->fill(['title' => '']);
         $this->loadTree();
+    }
+
+    /**
+     * @return array<int, Actions\Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Actions\Action::make('createPlan')
+                ->label('Create pricing plan')
+                ->icon('heroicon-o-plus')
+                ->form([
+                    Forms\Components\TextInput::make('title')
+                        ->label('Plan / page title')
+                        ->required()
+                        ->maxLength(255)
+                        ->helperText('Creates a service page and a pricing plan linked to it.'),
+                    Forms\Components\Select::make('display_style')
+                        ->label('Display style')
+                        ->options(collect(PricingDisplayStyle::cases())->mapWithKeys(
+                            fn (PricingDisplayStyle $style): array => [$style->value => $style->getLabel()]
+                        )->all())
+                        ->required()
+                        ->default(fn (): string => $this->defaultDisplayStyle()->value)
+                        ->helperText('List = Image item rows. Tiers = Video Basic/Medium/Advanced.'),
+                ])
+                ->action(function (array $data): void {
+                    $this->createPlanWithPage(
+                        title: (string) $data['title'],
+                        displayStyle: PricingDisplayStyle::tryFrom((string) $data['display_style']) ?? $this->defaultDisplayStyle(),
+                    );
+                }),
+        ];
+    }
+
+    public function createPlanWithPage(string $title, ?PricingDisplayStyle $displayStyle = null): void
+    {
+        $divisionId = $this->resolvedDivisionId();
+
+        if ($divisionId === null) {
+            Notification::make()
+                ->title('Select a division first')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        Gate::authorize('create', PricingPlan::class);
+
+        $title = trim($title);
+
+        if ($title === '') {
+            Notification::make()
+                ->title('Title is required')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $displayStyle ??= $this->defaultDisplayStyle();
+        $baseSlug = Str::slug($title) ?: 'pricing-plan';
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (Page::query()->where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$suffix;
+            $suffix++;
+        }
+
+        $page = Page::query()->create([
+            'division_id' => $divisionId,
+            'title' => $title,
+            'slug' => $slug,
+            'template' => PageTemplate::Service,
+            'is_home' => false,
+            'blocks' => [],
+            'status' => PageStatus::Draft,
+            'show_in_menu' => false,
+            'sort_order' => 0,
+        ]);
+
+        $plan = PricingPlan::query()->create([
+            'page_id' => $page->id,
+            'division_id' => $divisionId,
+            'title_override' => $title,
+            'display_style' => $displayStyle,
+            'button_mode' => PricingButtonMode::FreeTrialAndQuote,
+            'is_active' => true,
+        ]);
+
+        $this->addPlanForPage((int) $page->id);
+        $this->save();
+
+        Notification::make()
+            ->title('Pricing plan created')
+            ->body('Draft page “'.$title.'” is in the tree. Add prices on the next screen.')
+            ->success()
+            ->send();
+
+        $this->redirect(PricingPlanResource::getUrl('edit', ['record' => $plan]));
+    }
+
+    private function defaultDisplayStyle(): PricingDisplayStyle
+    {
+        $division = Division::query()->find($this->resolvedDivisionId());
+
+        return $division?->isVideo()
+            ? PricingDisplayStyle::Tiers
+            : PricingDisplayStyle::List;
     }
 
     protected function getForms(): array

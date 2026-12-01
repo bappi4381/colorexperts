@@ -188,14 +188,18 @@ class MenuService
 
                 return [
                     'id' => $item->id,
-                    'type' => $item->type->value,
+                    // Dual-read: expose legacy type/label + is_mega so the current front navbar
+                    // and Menu Builder keep working until Slice 2/3 switch consumers.
+                    'type' => $item->legacyTypeValue(),
+                    'nav_type' => $item->type->value,
                     'title' => $item->resolvedTitle(),
                     'url' => $item->resolvedUrl(),
                     'icon' => $item->icon,
                     'badge' => $item->badge,
                     'target' => $item->target ?: '_self',
-                    'is_mega' => (bool) $item->is_mega,
-                    'show_from_price_badge' => (bool) $item->show_from_price_badge,
+                    'is_mega' => $item->isMegaItem(),
+                    'show_from_price_badge' => $item->showPrice(),
+                    'show_price' => $item->showPrice(),
                     'from_price' => $fromPrice,
                     'page_id' => $item->page_id,
                     'children' => $this->buildTree($items, $item->id, $depth + 1),

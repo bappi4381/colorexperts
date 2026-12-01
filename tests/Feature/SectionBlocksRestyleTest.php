@@ -32,7 +32,7 @@ it('renders restyled section blocks with design-system wrappers and service card
                             'title' => 'Clipping Path',
                             'description' => 'Clean hand-drawn paths.',
                             'price_from' => 'From $0.49 per image',
-                            'link' => '/clipping-path',
+                            'link' => '/clipping-path-service/',
                         ],
                     ],
                     'background' => 'white',
@@ -80,7 +80,7 @@ it('renders restyled section blocks with design-system wrappers and service card
         ],
     ]);
 
-    $this->get('/section-blocks-demo')
+    $this->get('/section-blocks-demo/')
         ->assertOk()
         ->assertSee('ce-section', false)
         ->assertSee('ce-section-alt', false)

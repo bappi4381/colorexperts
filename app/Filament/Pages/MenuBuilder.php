@@ -41,7 +41,7 @@ class MenuBuilder extends FilamentPage implements HasForms
 
     protected static string $view = 'filament.pages.menu-builder';
 
-    protected static ?string $title = 'Menu builder';
+    protected static ?string $title = 'Division menu builder';
 
     #[Url]
     public string|int|null $division = null;
@@ -703,7 +703,11 @@ class MenuBuilder extends FilamentPage implements HasForms
         return collect(MenuLocation::cases())
             ->map(fn (MenuLocation $location): array => [
                 'value' => $location->value,
-                'label' => $location->name,
+                'label' => match ($location) {
+                    MenuLocation::Main => 'Main header (this division only)',
+                    MenuLocation::Footer => 'Footer (this division only)',
+                    default => $location->name,
+                },
             ])
             ->all();
     }
@@ -803,15 +807,16 @@ class MenuBuilder extends FilamentPage implements HasForms
             'key' => (string) $item->id,
             'id' => $item->id,
             'parent_key' => $parentKey,
-            'type' => $item->type->value,
+            // Dual-read until Slice 2: Menu Builder still edits label + is_mega.
+            'type' => $item->legacyTypeValue(),
             'page_id' => $item->page_id,
             'title' => $item->title,
             'url' => $item->url,
             'icon' => $item->icon,
             'badge' => $item->badge,
             'target' => $item->target ?: '_self',
-            'is_mega' => (bool) $item->is_mega,
-            'show_from_price_badge' => (bool) $item->show_from_price_badge,
+            'is_mega' => $item->isMegaItem(),
+            'show_from_price_badge' => $item->showPrice(),
             'is_active' => (bool) $item->is_active,
             'sort_order' => (int) $item->sort_order,
             'resolved_title' => $item->resolvedTitle(),
@@ -1029,12 +1034,23 @@ class MenuBuilder extends FilamentPage implements HasForms
     private function persistPayload(array $item, int $menuId, ?int $parentId): array
     {
         $type = MenuItemType::from($item['type']);
+        $isMega = (bool) ($item['is_mega'] ?? false);
+
+        // Dual-read write path: keep storing navbar v2 types when possible.
+        if ($type === MenuItemType::Label && $isMega) {
+            $type = MenuItemType::Mega;
+        } elseif ($type === MenuItemType::Label && $parentId !== null) {
+            $parentType = MenuItem::query()->whereKey($parentId)->value('type');
+            if (in_array($parentType, [MenuItemType::Mega->value, 'mega'], true)) {
+                $type = MenuItemType::Group;
+            }
+        }
 
         $pageId = $type === MenuItemType::Page ? ($item['page_id'] ?? null) : null;
         $url = $type === MenuItemType::Link ? ($item['url'] ?? null) : null;
         $title = $item['title'] ?? null;
 
-        if ($type === MenuItemType::Label) {
+        if ($type->isStructural()) {
             $pageId = null;
             $url = null;
         }
@@ -1049,7 +1065,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'icon' => $item['icon'] ?? null,
             'badge' => $item['badge'] ?? null,
             'target' => $item['target'] ?? '_self',
-            'is_mega' => (bool) ($item['is_mega'] ?? false),
+            'is_mega' => $type === MenuItemType::Mega || $isMega,
             'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
             'is_active' => (bool) ($item['is_active'] ?? true),
             'sort_order' => (int) ($item['sort_order'] ?? 0),

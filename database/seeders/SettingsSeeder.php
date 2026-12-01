@@ -21,7 +21,8 @@ class SettingsSeeder extends Seeder
             'address' => '358 Foxridge Dr Sw, Leesburg, Virginia 20175, United States',
             'registration_lines' => '',
             'phones' => [
-                ['label' => 'Main', 'number' => '+97150-2036-939'],
+                ['label' => 'USA', 'number' => '+1 757 540-5884 (Toll Free)'],
+                ['label' => 'UAE', 'number' => '+97150-2036-939'],
             ],
             'emails' => [
                 ['label' => 'Main', 'email' => 'info@colorexpertsbd.com'],

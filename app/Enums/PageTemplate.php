@@ -9,6 +9,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
 {
     case Home = 'home';
     case Service = 'service';
+    case ImageService = 'image_service';
+    case ImageSubService = 'image_sub_service';
     case Pricing = 'pricing';
     case Form = 'form';
     case Content = 'content';
@@ -19,7 +21,9 @@ enum PageTemplate: string implements HasDescription, HasLabel
     {
         return match ($this) {
             self::Home => 'Home',
-            self::Service => 'Service',
+            self::Service => 'Service (legacy)',
+            self::ImageService => 'Image service',
+            self::ImageSubService => 'Image sub-service',
             self::Pricing => 'Pricing',
             self::Form => 'Form',
             self::Content => 'Content',
@@ -28,11 +32,45 @@ enum PageTemplate: string implements HasDescription, HasLabel
         };
     }
 
+    /**
+     * Normalize form/model state that may already be a PageTemplate instance.
+     */
+    public static function resolve(mixed $value, self $default = self::Standard): self
+    {
+        if ($value instanceof self) {
+            return $value;
+        }
+
+        if ($value === null || $value === '') {
+            return $default;
+        }
+
+        return self::tryFrom((string) $value) ?? $default;
+    }
+
+    /**
+     * Like resolve(), but returns null when the value is empty or unrecognized.
+     */
+    public static function tryResolve(mixed $value): ?self
+    {
+        if ($value instanceof self) {
+            return $value;
+        }
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return self::tryFrom((string) $value);
+    }
+
     public function getDescription(): ?string
     {
         return match ($this) {
             self::Home => 'Landing page for a division — free block stack.',
-            self::Service => 'Service page: header or hero, intro, price list, steps, FAQ, CTA.',
+            self::Service => 'Legacy alias for Image service. Prefer Image service for new pages.',
+            self::ImageService => 'Image parent service: header or hero, intro, price list, steps, FAQ, CTA.',
+            self::ImageSubService => 'Image sub-service under a parent: breadcrumb, siblings, price list, FAQ, CTA.',
             self::Pricing => 'Pricing Plan layout: division Pricing Builder tree of plan cards.',
             self::Form => 'Narrow centered form (quote, payment, upload, contact).',
             self::Content => 'General prose content (About, Terms, Career).',
@@ -48,7 +86,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
     {
         return match ($this) {
             self::Home => 'home',
-            self::Service => 'service',
+            self::Service, self::ImageService => 'image_service',
+            self::ImageSubService => 'image_sub_service',
             self::Pricing => 'pricing',
             self::Form, self::Contact => 'form',
             self::Content, self::Standard => 'content',
@@ -85,7 +124,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
                 'video_embed',
                 'html',
             ],
-            self::Service => [
+            self::Service, self::ImageService => [
                 'hero',
                 'rich_text',
                 'image_text',
@@ -96,6 +135,19 @@ enum PageTemplate: string implements HasDescription, HasLabel
                 'faq',
                 'cta_banner',
                 'feature_list',
+                'gallery',
+                'video_embed',
+                'html',
+            ],
+            self::ImageSubService => [
+                'hero',
+                'rich_text',
+                'image_text',
+                'before_after',
+                'before_after_grid',
+                'steps',
+                'faq',
+                'cta_banner',
                 'gallery',
                 'video_embed',
                 'html',

@@ -34,7 +34,7 @@ it('hides soft-deleted pages from menus and returns 404 on the front', function 
     $menus = app(MenuService::class);
     expect(collect($menus->tree($division, 'main'))->pluck('title'))->toContain('Soon Deleted');
 
-    $this->get('/soon-deleted')->assertSuccessful();
+    $this->get('/soon-deleted/')->assertSuccessful();
 
     $page->delete();
     $menus->forgetAll();
@@ -43,5 +43,5 @@ it('hides soft-deleted pages from menus and returns 404 on the front', function 
 
     expect($titles)->not->toContain('Soon Deleted');
 
-    $this->get('/soon-deleted')->assertNotFound();
+    $this->get('/soon-deleted/')->assertNotFound();
 });

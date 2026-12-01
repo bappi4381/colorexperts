@@ -1,5 +1,6 @@
 @php
     use App\Models\Page;
+    use App\Services\PricingService;
     use Illuminate\Support\Facades\Storage;
 
     $cards = $data['cards'] ?? null;
@@ -17,7 +18,11 @@
         ->pluck('page_id')
         ->all();
 
-    $pages = blank($pageIds) ? collect() : Page::query()->whereIn('id', $pageIds)->get()->keyBy('id');
+    $pages = blank($pageIds)
+        ? collect()
+        : Page::query()->whereIn('id', $pageIds)->get()->keyBy('id');
+
+    $pricing = app(PricingService::class);
     $eyebrow = $data['eyebrow'] ?? '';
     $sectionTitle = $data['section_title'] ?? '';
     $introText = $data['intro_text'] ?? '';
@@ -34,7 +39,7 @@
                 $mode = $card['mode'] ?? 'manual';
                 $title = $card['title'] ?? '';
                 $description = $card['description'] ?? '';
-                $priceFrom = $card['price_from'] ?? '';
+                $priceFrom = null;
                 $link = $card['link'] ?? '#';
                 $icon = $card['icon_image'] ?? null;
                 $service = null;
@@ -43,11 +48,14 @@
                     $service = $pages->get($card['page_id'] ?? null);
                     if ($service) {
                         $title = filled($title) ? $title : $service->title;
-                        $link = url('/'.$service->slug);
+                        $link = $service->publicUrl();
                         if (blank($description) && filled($service->excerpt)) {
                             $description = $service->excerpt;
                         }
+                        $priceFrom = $pricing->formattedStartsFromForPage($service);
                     }
+                } else {
+                    $priceFrom = filled($card['price_from'] ?? null) ? (string) $card['price_from'] : null;
                 }
             @endphp
 

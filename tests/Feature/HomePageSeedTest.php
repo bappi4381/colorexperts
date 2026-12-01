@@ -58,7 +58,7 @@ it('seeds three division homes that match the design-demo block order', function
     $itResponse = $this->get('/it')->assertOk();
     $itHtml = $itResponse->getContent();
 
-    expect($itHtml)->toContain('Contact Us')
+    expect($itHtml)->toContain('Talk to us')
         ->and($itHtml)->not->toContain('Get a Free Trial')
         ->and($itHtml)->not->toContain('Free Trial')
         ->and($itHtml)->not->toContain('Upload Files')
@@ -72,16 +72,42 @@ it('seeds main and footer menus with Pricing Portfolio About and company links',
     $main = Menu::query()->where('division_id', $image->id)->where('location', MenuLocation::Main)->first();
     $footer = Menu::query()->where('division_id', $image->id)->where('location', MenuLocation::Footer)->first();
 
-    $mainTitles = MenuItem::query()->where('menu_id', $main->id)->orderBy('sort_order')->pluck('title')->all();
-    $footerTitles = MenuItem::query()->where('menu_id', $footer->id)->orderBy('sort_order')->pluck('title')->all();
+    $mainTitles = MenuItem::query()
+        ->where('menu_id', $main->id)
+        ->whereNull('parent_id')
+        ->orderBy('sort_order')
+        ->pluck('title')
+        ->all();
+    $footerTitles = MenuItem::query()
+        ->where('menu_id', $footer->id)
+        ->whereNull('parent_id')
+        ->orderBy('sort_order')
+        ->pluck('title')
+        ->all();
 
-    expect($mainTitles)->toBe(['Pricing', 'Portfolio', 'Blog', 'About'])
+    expect($mainTitles)->toBe(['Home', 'Services', 'Pricing', 'Portfolio', 'About'])
         ->and($footerTitles)->toBe(['About', 'Blog', 'Portfolio', 'Career', 'Contact']);
 
     $it = Division::it();
     $itMain = Menu::query()->where('division_id', $it->id)->where('location', MenuLocation::Main)->first();
-    $itMainTitles = MenuItem::query()->where('menu_id', $itMain->id)->orderBy('sort_order')->pluck('title')->all();
+    $itMainTitles = MenuItem::query()
+        ->where('menu_id', $itMain->id)
+        ->whereNull('parent_id')
+        ->orderBy('sort_order')
+        ->pluck('title')
+        ->all();
 
-    expect($itMainTitles)->toBe(['Portfolio', 'Blog', 'About'])
+    expect($itMainTitles)->toBe(['Home', 'Services', 'Portfolio', 'About', 'Contact'])
         ->and($itMainTitles)->not->toContain('Pricing');
+
+    $video = Division::video();
+    $videoMain = Menu::query()->where('division_id', $video->id)->where('location', MenuLocation::Main)->first();
+    $videoMainTitles = MenuItem::query()
+        ->where('menu_id', $videoMain->id)
+        ->whereNull('parent_id')
+        ->orderBy('sort_order')
+        ->pluck('title')
+        ->all();
+
+    expect($videoMainTitles)->toBe(['Home', 'Services', 'Pricing', 'Portfolio', 'About']);
 });

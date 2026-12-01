@@ -35,13 +35,13 @@ it('uses the division root for home pages instead of the slug path', function ()
     $regular = Page::factory()->create([
         'division_id' => $image->id,
         'title' => 'Clipping path',
-        'slug' => 'clipping-path',
+        'slug' => 'clipping-path-service',
         'is_home' => false,
     ]);
 
     expect($imageHome->publicUrl())->toBe('/')
         ->and($videoHome->publicUrl())->toBe('/video')
-        ->and($regular->publicUrl())->toBe('/clipping-path');
+        ->and($regular->publicUrl())->toBe('/clipping-path-service/');
 });
 
 it('redirects an image home slug url to the division root', function () {
@@ -56,5 +56,5 @@ it('redirects an image home slug url to the division root', function () {
         'published_at' => now(),
     ]);
 
-    $this->get('/home')->assertRedirect('/');
+    $this->get('/home/')->assertRedirect('/');
 });

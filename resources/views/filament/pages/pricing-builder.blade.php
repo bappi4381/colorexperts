@@ -33,9 +33,17 @@
             <div class="space-y-4 lg:col-span-4">
                 <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
                     <h2 class="text-base font-semibold text-gray-950 dark:text-white">Add to tree</h2>
-                    <x-filament::button wire:click="addGroup" size="sm" class="mt-3">
-                        Add group
-                    </x-filament::button>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <x-filament::button wire:click="addGroup" size="sm">
+                            Add group
+                        </x-filament::button>
+                        <x-filament::button color="gray" size="sm" outlined tag="button" x-on:click="$wire.mountAction('createPlan')">
+                            Create pricing plan
+                        </x-filament::button>
+                    </div>
+                    <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                        A pricing plan must link to a page. Use <strong>Create pricing plan</strong> to make both, or attach an existing page below.
+                    </p>
 
                     <div class="mt-6" x-data="{ tab: 'pages' }">
                         <div class="flex gap-2 border-b border-gray-200 pb-2 dark:border-gray-700">
@@ -56,7 +64,7 @@
                                         </x-filament::button>
                                     </div>
                                 @empty
-                                    <p class="text-sm text-gray-500">All pages in this division already have a plan.</p>
+                                    <p class="text-sm text-gray-500">No free pages left. Click <strong>Create pricing plan</strong> above to make a new one.</p>
                                 @endforelse
                             </div>
                         </div>

@@ -1,5 +1,7 @@
 @php
+    use App\Enums\MenuLocation;
     use App\Models\Division;
+    use App\Services\MenuService;
 
     $navDivisions = Division::navigation();
     $companyName = $siteSettings->get('company_name', 'Color Experts', $division) ?: 'Color Experts';
@@ -8,7 +10,12 @@
     $phone = $siteSettings->primaryPhone($division);
     $email = $siteSettings->primaryEmail($division);
     $address = $siteSettings->address($division);
-    $pricingUrl = $division->isIt() ? '#' : (blank($division->url_prefix) ? '/pricing-plan' : '/'.$division->url_prefix.'/pricing-plan');
+    $pricingUrl = match ($division->slug ?? null) {
+        'it' => null,
+        'video' => '/video-pricing/',
+        default => '/pricing-plan/',
+    };
+    $footerMenu = app(MenuService::class)->tree($division, MenuLocation::Footer);
 @endphp
 
 <footer class="bg-ink text-sm text-white/70">
@@ -20,7 +27,10 @@
                     style="background: var(--ce-accent)"
                     aria-hidden="true"
                 >CE</span>
-                <span class="text-[19px] font-bold text-white">{{ $companyName }}</span>
+                <span class="flex flex-col leading-tight">
+                    <span class="text-[19px] font-bold text-white">{{ $companyName }}</span>
+                    <span class="text-xs text-white/55">{{ $division->name }}</span>
+                </span>
             </div>
             <p class="mt-4 max-w-md">{{ $footerText }}</p>
         </div>
@@ -31,20 +41,25 @@
                 @foreach ($navDivisions as $navDivision)
                     <a href="{{ $navDivision->homeUrl() }}" class="hover:text-white">{{ $navDivision->name }}</a>
                 @endforeach
-                @unless ($division->isIt())
+                @if ($pricingUrl)
                     <a href="{{ $pricingUrl }}" class="hover:text-white">Pricing</a>
-                @endunless
+                @endif
             </nav>
         </div>
 
         <div class="min-w-0 flex-[1_1_10rem]">
             <p class="mb-3.5 font-semibold text-white">Company</p>
             <nav class="flex flex-col gap-2" aria-label="Footer company">
-                <a href="#" class="hover:text-white">About</a>
-                <a href="#" class="hover:text-white">Portfolio</a>
-                <a href="#" class="hover:text-white">Blog</a>
-                <a href="#" class="hover:text-white">Career</a>
-                <a href="#" class="hover:text-white">Contact</a>
+                @forelse ($footerMenu as $item)
+                    @if (filled($item['url'] ?? null))
+                        <a href="{{ $item['url'] }}" class="hover:text-white">{{ $item['title'] }}</a>
+                    @else
+                        <span>{{ $item['title'] }}</span>
+                    @endif
+                @empty
+                    <a href="{{ $division->blogUrl() }}" class="hover:text-white">Blog</a>
+                    <a href="{{ $division->portfolioUrl() }}" class="hover:text-white">Portfolio</a>
+                @endforelse
             </nav>
         </div>
 

@@ -89,7 +89,8 @@ class ServicesGridBlock extends Block
                         ->helperText('Short card description under the title.'),
                     TextInput::make('price_from')
                         ->label('Price from')
-                        ->helperText('Optional, e.g. From $0.49 per image.'),
+                        ->helperText('Manual cards only. Page cards always use the linked plan startsFrom().')
+                        ->visible(fn (Get $get): bool => $get('mode') !== 'page'),
                     TextInput::make('link')
                         ->label('Link')
                         ->url()
@@ -103,7 +104,7 @@ class ServicesGridBlock extends Block
                             ->orderBy('title')
                             ->pluck('title', 'id')
                             ->all())
-                        ->helperText('The published page this card represents.')
+                        ->helperText('The published page this card represents. Price comes from its pricing plan.')
                         ->visible(fn (Get $get): bool => $get('mode') === 'page')
                         ->required(fn (Get $get): bool => $get('mode') === 'page'),
                 ])
