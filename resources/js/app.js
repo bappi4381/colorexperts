@@ -31,4 +31,6 @@ if (siteHeader) {
 
     syncHeaderShadow();
     window.addEventListener('scroll', syncHeaderShadow, { passive: true });
+
+    import('./menu-nav');
 }

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\MenuItemType;
 use App\Enums\MenuLocation;
 use App\Enums\PageStatus;
+use App\Filament\Pages\Concerns\HandlesNestedTree;
 use App\Models\Division;
 use App\Models\Menu;
 use App\Models\MenuItem;
@@ -29,6 +30,7 @@ use Livewire\Attributes\Url;
  */
 class MenuBuilder extends FilamentPage implements HasForms
 {
+    use HandlesNestedTree;
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-wrench-screwdriver';
@@ -164,10 +166,16 @@ class MenuBuilder extends FilamentPage implements HasForms
                     ->maxLength(255),
                 Forms\Components\Toggle::make('target_blank')
                     ->label('Open in new tab'),
-                Forms\Components\Toggle::make('is_mega')
-                    ->label('Mega menu')
-                    ->helperText('Only available for top-level items that have children.')
-                    ->visible(fn (): bool => $this->editingLevel() === 1),
+                Forms\Components\Select::make('item_type')
+                    ->label('Item type')
+                    ->options(collect(MenuItemType::cases())->mapWithKeys(
+                        fn (MenuItemType $type): array => [$type->value => ucfirst($type->value)]
+                    )->all())
+                    ->required()
+                    ->disabled(fn (): bool => $this->editingItemIsPage())
+                    ->helperText(fn (): string => $this->editingItemIsPage()
+                        ? 'Page items stay type Page.'
+                        : 'Mega only at top level; group only under mega.'),
                 Forms\Components\Toggle::make('show_from_price_badge')
                     ->label('Show from-price badge')
                     ->helperText('Read-only badge from the page’s pricing plan (computed, not stored as a price).')
@@ -365,16 +373,6 @@ class MenuBuilder extends FilamentPage implements HasForms
         }
     }
 
-    public function moveUp(string $key): void
-    {
-        $this->moveAmongSiblings($key, -1);
-    }
-
-    public function moveDown(string $key): void
-    {
-        $this->moveAmongSiblings($key, 1);
-    }
-
     public function indent(string $key): void
     {
         $index = $this->indexOfKey($key);
@@ -409,10 +407,6 @@ class MenuBuilder extends FilamentPage implements HasForms
 
         $newParentKey = $siblings[$position - 1];
         $this->items[$index]['parent_key'] = $newParentKey;
-
-        if ($this->levelFor($this->items[$index]) > 1) {
-            $this->items[$index]['is_mega'] = false;
-        }
 
         $this->reindexSortOrders();
         $this->isDirty = true;
@@ -458,7 +452,7 @@ class MenuBuilder extends FilamentPage implements HasForms
             'icon' => $item['icon'],
             'badge' => $item['badge'],
             'target_blank' => ($item['target'] ?? '_self') === '_blank',
-            'is_mega' => (bool) ($item['is_mega'] ?? false),
+            'item_type' => $item['type'] ?? MenuItemType::Label->value,
             'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
         ]);
     }
@@ -476,13 +470,21 @@ class MenuBuilder extends FilamentPage implements HasForms
         }
 
         $data = $this->editForm->getState();
-        $level = $this->levelFor($this->items[$index]);
 
         $this->items[$index]['title'] = filled($data['title'] ?? null) ? $data['title'] : null;
         $this->items[$index]['icon'] = filled($data['icon'] ?? null) ? $data['icon'] : null;
         $this->items[$index]['badge'] = filled($data['badge'] ?? null) ? $data['badge'] : null;
         $this->items[$index]['target'] = ($data['target_blank'] ?? false) ? '_blank' : '_self';
-        $this->items[$index]['is_mega'] = $level === 1 && (bool) ($data['is_mega'] ?? false);
+
+        if (($this->items[$index]['type'] ?? null) !== MenuItemType::Page->value) {
+            $chosen = MenuItemType::tryFrom((string) ($data['item_type'] ?? '')) ?? MenuItemType::Label;
+            $this->items[$index]['type'] = $chosen->value;
+
+            if ($chosen === MenuItemType::Page) {
+                $this->items[$index]['type'] = MenuItemType::Label->value;
+            }
+        }
+
         $this->items[$index]['show_from_price_badge'] = ($this->items[$index]['type'] ?? null) === MenuItemType::Page->value
             && (bool) ($data['show_from_price_badge'] ?? false);
         $this->items[$index]['resolved_title'] = $this->resolveDraftTitle($this->items[$index]);
@@ -496,48 +498,9 @@ class MenuBuilder extends FilamentPage implements HasForms
         $this->editingKey = null;
     }
 
-    /**
-     * @param  list<array{key: string, parent_key: ?string}>  $order
-     */
-    public function reorderFromSortable(array $order): void
+    protected function abortSortableReorderIfInvalid(): bool
     {
-        $keyed = collect($this->items)->keyBy('key');
-        $updated = [];
-
-        foreach ($order as $position => $row) {
-            $key = $row['key'] ?? null;
-
-            if ($key === null || ! $keyed->has($key)) {
-                continue;
-            }
-
-            $item = $keyed->get($key);
-            $parentKey = $row['parent_key'] ?? null;
-
-            if ($parentKey === '' || $parentKey === 'null') {
-                $parentKey = null;
-            }
-
-            $item['parent_key'] = $parentKey;
-            $item['sort_order'] = $position;
-            $updated[] = $item;
-        }
-
-        foreach ($keyed as $key => $item) {
-            if (collect($updated)->contains(fn (array $row): bool => $row['key'] === $key)) {
-                continue;
-            }
-
-            $updated[] = $item;
-        }
-
-        $this->items = array_values($updated);
-
-        foreach ($this->items as $index => $item) {
-            if ($this->levelFor($item) > 1) {
-                $this->items[$index]['is_mega'] = false;
-            }
-
+        foreach ($this->items as $item) {
             if ($this->levelFor($item) > MenuItem::MAX_DEPTH) {
                 Notification::make()
                     ->title('Maximum depth is 3 levels')
@@ -546,11 +509,11 @@ class MenuBuilder extends FilamentPage implements HasForms
 
                 $this->loadMenu();
 
-                return;
+                return true;
             }
         }
 
-        $this->isDirty = true;
+        return false;
     }
 
     public function save(): void
@@ -783,7 +746,6 @@ class MenuBuilder extends FilamentPage implements HasForms
             'icon' => null,
             'badge' => null,
             'target' => '_self',
-            'is_mega' => false,
             'show_from_price_badge' => false,
             'is_active' => true,
             'sort_order' => is_numeric($sort) ? ((int) $sort + 1) : 0,
@@ -807,128 +769,19 @@ class MenuBuilder extends FilamentPage implements HasForms
             'key' => (string) $item->id,
             'id' => $item->id,
             'parent_key' => $parentKey,
-            // Dual-read until Slice 2: Menu Builder still edits label + is_mega.
-            'type' => $item->legacyTypeValue(),
+            'type' => $item->type->value,
             'page_id' => $item->page_id,
             'title' => $item->title,
             'url' => $item->url,
             'icon' => $item->icon,
             'badge' => $item->badge,
             'target' => $item->target ?: '_self',
-            'is_mega' => $item->isMegaItem(),
             'show_from_price_badge' => $item->showPrice(),
             'is_active' => (bool) $item->is_active,
             'sort_order' => (int) $item->sort_order,
             'resolved_title' => $item->resolvedTitle(),
             'warnings' => $item->warningFlags(),
         ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function collectDescendantKeys(string $key): array
-    {
-        $keys = [];
-
-        foreach ($this->items as $item) {
-            if (($item['parent_key'] ?? null) !== $key) {
-                continue;
-            }
-
-            $keys[] = $item['key'];
-            $keys = array_merge($keys, $this->collectDescendantKeys($item['key']));
-        }
-
-        return $keys;
-    }
-
-    private function moveAmongSiblings(string $key, int $direction): void
-    {
-        $item = $this->itemByKey($key);
-
-        if ($item === null) {
-            return;
-        }
-
-        $siblings = $this->siblingKeys($item['parent_key'] ?? null);
-        $position = array_search($key, $siblings, true);
-
-        if ($position === false) {
-            return;
-        }
-
-        $target = $position + $direction;
-
-        if ($target < 0 || $target >= count($siblings)) {
-            return;
-        }
-
-        $swapKey = $siblings[$target];
-        $a = $this->indexOfKey($key);
-        $b = $this->indexOfKey($swapKey);
-
-        if ($a === null || $b === null) {
-            return;
-        }
-
-        $sortA = $this->items[$a]['sort_order'];
-        $this->items[$a]['sort_order'] = $this->items[$b]['sort_order'];
-        $this->items[$b]['sort_order'] = $sortA;
-        $this->isDirty = true;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function siblingKeys(?string $parentKey): array
-    {
-        return collect($this->items)
-            ->filter(fn (array $item): bool => ($item['parent_key'] ?? null) === $parentKey)
-            ->sortBy('sort_order')
-            ->pluck('key')
-            ->values()
-            ->all();
-    }
-
-    private function indexOfKey(string $key): ?int
-    {
-        foreach ($this->items as $index => $item) {
-            if ($item['key'] === $key) {
-                return $index;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function itemByKey(string $key): ?array
-    {
-        $index = $this->indexOfKey($key);
-
-        return $index === null ? null : $this->items[$index];
-    }
-
-    /**
-     * @param  array<string, mixed>  $item
-     */
-    private function levelFor(array $item): int
-    {
-        $level = 1;
-        $parentKey = $item['parent_key'] ?? null;
-        $guard = 0;
-
-        while ($parentKey !== null && $guard < 20) {
-            $level++;
-            $parent = $this->itemByKey($parentKey);
-            $parentKey = $parent['parent_key'] ?? null;
-            $guard++;
-        }
-
-        return $level;
     }
 
     private function editingLevel(): int
@@ -940,23 +793,6 @@ class MenuBuilder extends FilamentPage implements HasForms
         $item = $this->itemByKey($this->editingKey);
 
         return $item ? $this->levelFor($item) : 1;
-    }
-
-    private function reindexSortOrders(): void
-    {
-        $grouped = collect($this->items)->groupBy(fn (array $item): string => (string) ($item['parent_key'] ?? 'root'));
-
-        foreach ($grouped as $rows) {
-            $sorted = $rows->sortBy('sort_order')->values();
-
-            foreach ($sorted as $position => $item) {
-                $index = $this->indexOfKey($item['key']);
-
-                if ($index !== null) {
-                    $this->items[$index]['sort_order'] = $position;
-                }
-            }
-        }
     }
 
     /**
@@ -981,21 +817,44 @@ class MenuBuilder extends FilamentPage implements HasForms
                 $errors[] = 'Page items require a page.';
             }
 
-            if ($item['type'] === MenuItemType::Label->value && (filled($item['url'] ?? null) || filled($item['page_id'] ?? null))) {
-                $errors[] = 'Labels cannot have a URL or page.';
+            if (in_array($item['type'] ?? '', [MenuItemType::Label->value, MenuItemType::Mega->value, MenuItemType::Group->value], true)
+                && (filled($item['url'] ?? null) || filled($item['page_id'] ?? null))) {
+                $errors[] = 'Structural items cannot have a URL or page.';
             }
 
-            if (($item['is_mega'] ?? false) && $level !== 1) {
+            $type = MenuItemType::tryFrom((string) ($item['type'] ?? '')) ?? MenuItemType::Label;
+
+            if ($type === MenuItemType::Mega && $level !== 1) {
                 $errors[] = 'Mega menu can only be set on top-level items.';
             }
 
-            if ($item['is_mega'] ?? false) {
-                $childCount = collect($this->items)
-                    ->filter(fn (array $child): bool => ($child['parent_key'] ?? null) === $item['key'])
-                    ->count();
+            if ($type === MenuItemType::Mega) {
+                $children = collect($this->items)
+                    ->filter(fn (array $child): bool => ($child['parent_key'] ?? null) === $item['key']);
 
-                if ($childCount < 1) {
-                    $errors[] = 'Mega menu items must have at least one child.';
+                $leafCount = $children->filter(function (array $child): bool {
+                    $childType = MenuItemType::tryFrom((string) ($child['type'] ?? '')) ?? MenuItemType::Label;
+
+                    return in_array($childType, [MenuItemType::Group, MenuItemType::Link, MenuItemType::Page], true);
+                })->count();
+
+                if ($leafCount < 1) {
+                    $errors[] = 'Mega menu items must have at least one group or link child.';
+                }
+            }
+
+            if ($type === MenuItemType::Group) {
+                $parentKey = $item['parent_key'] ?? null;
+
+                if ($parentKey === null) {
+                    $errors[] = 'Group items must be nested under a mega item.';
+                } else {
+                    $parent = $this->itemByKey($parentKey);
+                    $parentType = MenuItemType::tryFrom((string) ($parent['type'] ?? '')) ?? MenuItemType::Label;
+
+                    if ($parentType !== MenuItemType::Mega) {
+                        $errors[] = 'Group items must be nested under a mega item.';
+                    }
                 }
             }
         }
@@ -1034,17 +893,6 @@ class MenuBuilder extends FilamentPage implements HasForms
     private function persistPayload(array $item, int $menuId, ?int $parentId): array
     {
         $type = MenuItemType::from($item['type']);
-        $isMega = (bool) ($item['is_mega'] ?? false);
-
-        // Dual-read write path: keep storing navbar v2 types when possible.
-        if ($type === MenuItemType::Label && $isMega) {
-            $type = MenuItemType::Mega;
-        } elseif ($type === MenuItemType::Label && $parentId !== null) {
-            $parentType = MenuItem::query()->whereKey($parentId)->value('type');
-            if (in_array($parentType, [MenuItemType::Mega->value, 'mega'], true)) {
-                $type = MenuItemType::Group;
-            }
-        }
 
         $pageId = $type === MenuItemType::Page ? ($item['page_id'] ?? null) : null;
         $url = $type === MenuItemType::Link ? ($item['url'] ?? null) : null;
@@ -1065,7 +913,6 @@ class MenuBuilder extends FilamentPage implements HasForms
             'icon' => $item['icon'] ?? null,
             'badge' => $item['badge'] ?? null,
             'target' => $item['target'] ?? '_self',
-            'is_mega' => $type === MenuItemType::Mega || $isMega,
             'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
             'is_active' => (bool) ($item['is_active'] ?? true),
             'sort_order' => (int) ($item['sort_order'] ?? 0),

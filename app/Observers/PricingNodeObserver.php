@@ -4,11 +4,15 @@ namespace App\Observers;
 
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
+use App\Services\MenuService;
 use App\Services\PricingService;
 
 class PricingNodeObserver
 {
-    public function __construct(private PricingService $pricing) {}
+    public function __construct(
+        private PricingService $pricing,
+        private MenuService $menus,
+    ) {}
 
     public function saved(PricingNode $pricingNode): void
     {
@@ -29,5 +33,6 @@ class PricingNodeObserver
         }
 
         $this->pricing->forget($pricingNode->division_id, $pageId ?: null);
+        $this->menus->forgetAll();
     }
 }

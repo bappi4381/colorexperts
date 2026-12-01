@@ -16,7 +16,7 @@ class UploadFilesController extends Controller
     {
         $division = $this->resolveDivision($prefix);
 
-        if (! $division->has_payment) {
+        if (! $division->has_upload) {
             throw new NotFoundHttpException;
         }
 

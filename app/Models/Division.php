@@ -33,6 +33,7 @@ class Division extends Model implements HasMedia
         'sort_order',
         'has_quote',
         'has_payment',
+        'has_upload',
         'cta_label',
         'cta_url',
         'pricing_page_id',
@@ -49,6 +50,7 @@ class Division extends Model implements HasMedia
             'sort_order' => 'integer',
             'has_quote' => 'boolean',
             'has_payment' => 'boolean',
+            'has_upload' => 'boolean',
         ];
     }
 

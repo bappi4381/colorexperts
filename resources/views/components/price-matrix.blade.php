@@ -28,7 +28,7 @@
     }
 
     $quoteUrl = $division?->primaryCtaUrl() ?? '/get-a-quote';
-    $pricingPageUrl = $viewAllUrl ?? (filled($division?->url_prefix) ? '/'.$division->url_prefix.'-pricing' : '/pricing-plan');
+    $pricingPageUrl = $viewAllUrl ?? $division?->pricingPageUrl() ?? '/pricing-plan';
 @endphp
 
 <section {{ $attributes->class(['ce-price-matrix space-y-6']) }}>

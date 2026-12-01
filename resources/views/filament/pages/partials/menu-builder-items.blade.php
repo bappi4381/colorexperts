@@ -15,8 +15,11 @@
                 {{ $node['type'] }}
             </span>
 
-            @if ($node['is_mega'] ?? false)
+            @if (($node['type'] ?? '') === 'mega')
                 <span class="rounded bg-violet-100 px-1.5 py-0.5 text-xs text-violet-800 dark:bg-violet-500/20 dark:text-violet-200">Mega</span>
+            @endif
+            @if (($node['type'] ?? '') === 'group')
+                <span class="rounded bg-sky-100 px-1.5 py-0.5 text-xs text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">Group</span>
             @endif
 
             @if ($node['has_warnings'] ?? false)

@@ -18,7 +18,7 @@ class MenuSeeder extends Seeder
      * Run the database seeds.
      *
      * Each division owns its own Main + Footer menus (edited in Menu Builder).
-     * Trees use navbar v2 types (mega/group) while keeping is_mega dual-read.
+     * Trees use explicit navbar types (mega/group/page/link/label).
      */
     public function run(): void
     {
@@ -116,7 +116,6 @@ class MenuSeeder extends Seeder
             [
                 'title' => 'Services',
                 'type' => MenuItemType::Mega,
-                'is_mega' => true,
                 'children' => [
                     [
                         'title' => 'Remove Background',
@@ -162,7 +161,6 @@ class MenuSeeder extends Seeder
             [
                 'title' => 'Services',
                 'type' => MenuItemType::Mega,
-                'is_mega' => true,
                 'children' => [
                     [
                         'title' => 'Editing',
@@ -210,7 +208,6 @@ class MenuSeeder extends Seeder
                 // REPLACE WITH REAL IT SERVICES
                 'title' => 'Services',
                 'type' => MenuItemType::Mega,
-                'is_mega' => true,
                 'children' => [
                     [
                         // REPLACE WITH REAL IT SERVICES
@@ -267,9 +264,6 @@ class MenuSeeder extends Seeder
                 $type = MenuItemType::Link;
             }
 
-            $isMega = $type === MenuItemType::Mega
-                || ($parentId === null && (bool) ($node['is_mega'] ?? false));
-
             // New mega-linked pages opt in via show_price; existing rows keep DB defaults otherwise.
             $showPrice = $type === MenuItemType::Page && (bool) ($node['show_price'] ?? false);
 
@@ -281,7 +275,6 @@ class MenuSeeder extends Seeder
                 'title' => $node['title'] ?? ($page?->title),
                 'url' => $type === MenuItemType::Link ? ($node['url'] ?? '#') : null,
                 'target' => '_self',
-                'is_mega' => $isMega,
                 'show_from_price_badge' => $showPrice,
                 'is_active' => true,
                 'sort_order' => $index,

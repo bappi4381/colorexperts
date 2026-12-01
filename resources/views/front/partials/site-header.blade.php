@@ -5,7 +5,7 @@
     $logoUrl = $division->getFirstMediaUrl('logo') ?: null;
     $companyName = $siteSettings->get('company_name', 'Color Experts', $division) ?: 'Color Experts';
 
-    $uploadUrl = $division->has_payment
+    $uploadUrl = $division->has_upload
         ? (blank($division->url_prefix)
             ? route('front.upload-files')
             : route('front.division.upload-files', ['prefix' => $division->url_prefix]))
@@ -29,7 +29,7 @@
                 >CE</span>
                 <span class="flex min-w-0 flex-col leading-tight">
                     <span class="truncate text-[17px] font-bold tracking-[-0.01em] sm:text-[19px]">{{ $companyName }}</span>
-                    <span class="text-xs text-ink-soft">{{ $division->name }} · International, Inc.</span>
+                    <span class="text-xs text-ink-soft">{{ $division->navTagline() }}</span>
                 </span>
             @endif
         </a>
@@ -42,6 +42,7 @@
                 'depth' => 1,
                 'currentPath' => $currentPath,
                 'isHome' => $isHome,
+                'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
             ])
         </nav>
 
@@ -89,7 +90,14 @@
                         @endforeach
                     </div>
 
-                    @include('front.partials.menu', ['menu' => $menu, 'variant' => 'mobile'])
+                    @include('front.partials.menu-items', [
+                        'nodes' => $menu ?? [],
+                        'variant' => 'mobile',
+                        'depth' => 1,
+                        'currentPath' => $currentPath,
+                        'isHome' => $isHome,
+                        'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
+                    ])
 
                     <div class="mt-3 flex flex-col gap-2">
                         @if ($uploadUrl)

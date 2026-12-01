@@ -77,7 +77,11 @@ class DivisionResource extends Resource
                     ->default(true),
                 Forms\Components\Toggle::make('has_payment')
                     ->label('Has payment')
-                    ->helperText('When off, Upload Files and Payment links are hidden for this division.')
+                    ->helperText('When off, Payment links are hidden for this division.')
+                    ->default(true),
+                Forms\Components\Toggle::make('has_upload')
+                    ->label('Has upload')
+                    ->helperText('When off, Upload Files is hidden for this division.')
                     ->default(true),
                 Forms\Components\TextInput::make('cta_label')
                     ->label('Primary CTA label')

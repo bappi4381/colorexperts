@@ -30,7 +30,6 @@ class MenuItemFactory extends Factory
             'icon' => null,
             'badge' => null,
             'target' => '_self',
-            'is_mega' => false,
             'is_active' => true,
             'sort_order' => 0,
         ];
@@ -64,6 +63,26 @@ class MenuItemFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'type' => MenuItemType::Label,
+            'page_id' => null,
+            'title' => $title ?? fake()->words(2, true),
+            'url' => null,
+        ]);
+    }
+
+    public function mega(?string $title = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'type' => MenuItemType::Mega,
+            'page_id' => null,
+            'title' => $title ?? fake()->words(2, true),
+            'url' => null,
+        ]);
+    }
+
+    public function group(?string $title = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'type' => MenuItemType::Group,
             'page_id' => null,
             'title' => $title ?? fake()->words(2, true),
             'url' => null,

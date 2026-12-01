@@ -179,6 +179,20 @@
     color: var(--ce-accent);
 }
 
+.ce-mega-panel,
+.ce-menu-flyout {
+    display: none;
+}
+
+[data-menu-item][data-menu-open] > .ce-mega-panel,
+[data-menu-item][data-menu-open] > .ce-menu-flyout,
+[data-menu-item][data-menu-hover] > .ce-mega-panel,
+[data-menu-item][data-menu-hover] > .ce-menu-flyout,
+[data-menu-item][data-menu-focus] > .ce-mega-panel,
+[data-menu-item][data-menu-focus] > .ce-menu-flyout {
+    display: block;
+}
+
 
 @layer utilities {
     .font-display {

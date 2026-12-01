@@ -107,9 +107,8 @@ class DemoSeedCommand extends Command
                 'title' => 'Home',
             ],
             [
-                'type' => MenuItemType::Label,
+                'type' => MenuItemType::Mega,
                 'title' => 'Image editing',
-                'is_mega' => true,
                 'children' => [
                     ['type' => MenuItemType::Page, 'page' => $clipping],
                     ['type' => MenuItemType::Page, 'page' => $retouching],
@@ -729,7 +728,6 @@ class DemoSeedCommand extends Command
                 'icon' => $node['icon'] ?? null,
                 'badge' => $node['badge'] ?? null,
                 'target' => $node['target'] ?? '_self',
-                'is_mega' => (bool) ($node['is_mega'] ?? false),
                 'is_active' => true,
                 'sort_order' => $index,
             ]);

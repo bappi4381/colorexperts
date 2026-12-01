@@ -31,7 +31,6 @@ class MenuItem extends Model
         'icon',
         'badge',
         'target',
-        'is_mega',
         'show_from_price_badge',
         'is_active',
         'sort_order',
@@ -44,19 +43,15 @@ class MenuItem extends Model
     {
         return [
             'type' => MenuItemType::class,
-            'is_mega' => 'boolean',
             'show_from_price_badge' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
 
-    /**
-     * Dual-read: navbar v2 mega type or legacy is_mega flag.
-     */
     public function isMegaItem(): bool
     {
-        return $this->type === MenuItemType::Mega || (bool) $this->is_mega;
+        return $this->type === MenuItemType::Mega;
     }
 
     public function isGroupItem(): bool
@@ -70,14 +65,6 @@ class MenuItem extends Model
     public function showPrice(): bool
     {
         return (bool) $this->show_from_price_badge;
-    }
-
-    /**
-     * Type string for legacy front / Menu Builder consumers.
-     */
-    public function legacyTypeValue(): string
-    {
-        return $this->type->legacyValue();
     }
 
     /**

@@ -24,8 +24,10 @@ class MenuService
      *     icon: ?string,
      *     badge: ?string,
      *     target: string,
-     *     is_mega: bool,
      *     page_id: ?int,
+     *     page_is_home: bool,
+     *     show_from_price_badge: bool,
+     *     from_price: ?string,
      *     children: list<array>
      * }>
      */
@@ -169,8 +171,10 @@ class MenuService
      *     icon: ?string,
      *     badge: ?string,
      *     target: string,
-     *     is_mega: bool,
      *     page_id: ?int,
+     *     page_is_home: bool,
+     *     show_from_price_badge: bool,
+     *     from_price: ?string,
      *     children: list<array>
      * }>
      */
@@ -188,20 +192,16 @@ class MenuService
 
                 return [
                     'id' => $item->id,
-                    // Dual-read: expose legacy type/label + is_mega so the current front navbar
-                    // and Menu Builder keep working until Slice 2/3 switch consumers.
-                    'type' => $item->legacyTypeValue(),
-                    'nav_type' => $item->type->value,
+                    'type' => $item->type->value,
                     'title' => $item->resolvedTitle(),
                     'url' => $item->resolvedUrl(),
                     'icon' => $item->icon,
                     'badge' => $item->badge,
                     'target' => $item->target ?: '_self',
-                    'is_mega' => $item->isMegaItem(),
-                    'show_from_price_badge' => $item->showPrice(),
-                    'show_price' => $item->showPrice(),
-                    'from_price' => $fromPrice,
                     'page_id' => $item->page_id,
+                    'page_is_home' => (bool) ($item->page?->is_home ?? false),
+                    'show_from_price_badge' => $item->showPrice(),
+                    'from_price' => $fromPrice,
                     'children' => $this->buildTree($items, $item->id, $depth + 1),
                 ];
             })
