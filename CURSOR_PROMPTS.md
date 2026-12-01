@@ -335,9 +335,41 @@ Run pint, the narrow tests, then php artisan test --compact.
 
 ---
 
+## Prompt 18: Navbar cleanup (one menu type, 3 levels, mobile, price badge)
+
+```
+Read AGENTS.md first. Clean up the navbar v2 work. Do not add dependencies. Keep it simple.
+1. MenuItemType is the single source of truth: page, link, label, mega, group. Add a migration that backfills type from is_mega (label + is_mega=true -> mega, direct child of a mega -> group) and then drops `is_mega`. Remove legacyValue(), the 'nav_type' key and all dual-read code from MenuItem, MenuService, MenuBuilder, MenuSeeder and tests. MenuService returns one `type` string.
+2. Menu Builder: replace the guess logic in persistPayload with an explicit type picker (Page, Link, Label, Mega, Group). Validation: mega only at level 1 and needs at least one group/link child; group only under mega.
+3. Front: one recursive partial `front/partials/menu-items.blade.php` used by desktop and mobile (the separate `menu.blade.php` goes away). Render mega > group > link (3 levels, nothing dropped). Desktop: open on hover, click and keyboard (Tab, Esc closes), `aria-expanded` on triggers. Mobile: accordion, no hover. Respect prefers-reduced-motion.
+4. Active state: compare Page id / path, not the title 'Home' (use is_home). When a child is active, highlight its parent as well.
+5. Render the from-price badge ("From $0.49") when `show_from_price_badge` is on. Make the Pricing observers (plan, item, tier, node) also call MenuService::forgetAll(), so the menu cache never shows an old price.
+6. Header cleanup: remove the hardcoded "International, Inc." (use the company_name setting), add a `has_upload` flag on Division (migration, default = has_payment) and use it for the Upload Files button, and make price-matrix's "View all pricing" link use Division::pricingPageUrl() instead of guessing url_prefix.'-pricing'.
+7. Extract the duplicated tree code of MenuBuilder and PricingBuilder (moveUp, moveDown, indent, outdent, reorderFromSortable, reindexSortOrders, collectDescendantKeys) into a shared trait `App\Filament\Pages\Concerns\HandlesNestedTree`. Behaviour must not change.
+Tests: tree with 3 levels, mobile and desktop markup, active parent, price badge shown/hidden, cache cleared after a PricingItem price change, migration backfill. Run pint, the narrow tests, then php artisan test --compact.
+```
+
+---
+
+## Prompt 19: Pricing structure and before/after galleries
+
+```
+Read AGENTS.md first. Fix the pricing structure. Do not add dependencies.
+1. One source of truth: the PricingNode tree (group > plan) per division. PricingCardsBlock and PricingTableBlock must read from PricingService (tree or byIds), not from their own data. Remove every leftover "category" name (`$category` props, `pricing_categories` migration leftovers, comments) after checking nothing uses them.
+2. Before/after galleries: today a PricingPlan has only one before/after pair (singleFile collections). Add a `pricing_samples` table (pricing_plan_id nullable, pricing_node_id nullable for group-level samples, caption, sort_order) with Spatie media collections `before` and `after` (singleFile each) on a PricingSample model (factory + observer that clears the pricing cache). Migrate the existing plan before/after media into one sample each. In Filament add a Repeater/relation manager "Before / After samples" on the plan and on the group (reorderable, caption, two image uploads). Keep the old before/after upload working until the migration is done, then remove it.
+3. Front: <x-price-list> shows a sample gallery: 0 samples = hidden, 1 = a single before/after, many = a slider/carousel with arrows and dots (subtle, reduced-motion safe, keyboard accessible, lazy images with width/height). A group heading can show its own samples above its plans.
+4. Pricing page: move the flattenPlans logic out of the Blade into `PricingService::pageViewModel(Division)`. Render strictly in tree order (group > plan), tier and list plans can be mixed, and tier plans inside a group are no longer lost. The IT message stays.
+5. Merge `image_service` and `image_sub_service` into one partial (the sub-service adds breadcrumb + siblings). Show the plan card with its sample gallery beside it, not a narrow max-w-xl box. The "Free Trial" button must link to the Quote page with `?service=<page slug>` (prefill the 'I'm Looking For' field) or be hidden, never `#`.
+6. Have one starts-from rollup (PricingService), PricingNode::startsFromRollup() calls it.
+Tests: sample gallery 0/1/many, group-level sample, tree order with mixed tier/list plans, cache cleared after a sample change, Free Trial link, migration of existing before/after. Run pint, the narrow tests, then php artisan test --compact.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
-2. Prompt 15 (Blog and Portfolio), then 17 (review fixes: do this BEFORE going live), then 16 (launch).
+2. Prompt 18 (navbar cleanup), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
+3. Prompt 15 (Blog and Portfolio), then 17 (review fixes: do this BEFORE going live), then 16 (launch).
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.

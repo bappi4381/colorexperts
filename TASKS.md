@@ -184,6 +184,43 @@ Flow: Quote request, admin quote/invoice dey + Job ID, client file upload, kaj, 
 
 ---
 
+## Phase 4B: Navbar and Pricing cleanup (review of commit 6278893, 2026-12-01)
+
+Navbar v2 ar Pricing Builder er por kothao kothao "hojorobolo" hoyeche. Code porhe ja pelam:
+
+### Navbar problems
+- Menu type 3 vabe ache: `type` (page/link/label/mega/group), `is_mega` flag, ar `legacyValue()` (mega/group ke `label` banay). `MenuService` `type`, `nav_type`, `is_mega` tinta-i pathay, Menu Builder ekhono label + is_mega edit kore ar save er somoy type guess kore (mega/group). Front partial `type === 'label'` dekhe, kintu group ke label bole.
+- Mega menu er column er niche sudhu 1 level render hoy (`MenuItem::MAX_DEPTH = 3` kintu 3rd level mega te hariye jay).
+- Dropdown/mega sudhu CSS `group-hover`; touch ar keyboard e kaj kore na (focus-within ache, kintu Esc/aria-expanded nai). Mobile e alada partial (`menu.blade.php`) ar `<details>`.
+- Active state: Home chena hoy title `'Home'` string diye; parent active hoy na jodi child page e thaki.
+- `show_from_price_badge` toggle Menu Builder e ache, `from_price` tree te ache, kintu **front partial kothao render kore na** (toggle kichu kore na).
+- Pricing change korle menu cache clear hoy na (`from_price` menu tree er cache e bondi, 1 ghonta stale).
+- Header e hardcoded: `International, Inc.`; Upload Files button `has_payment` flag diye (alada `has_upload` dorkar); price-matrix "View all pricing" link `url_prefix.'-pricing'` guess kore, `Division::pricingPageUrl()` (`pricing_page_id`) bebohar kore na.
+- `MenuBuilder` (1134 line) ar `PricingBuilder` (1142 line) e ekoi code copy: moveUp/moveDown/indent/outdent/reorder/validate.
+
+### Pricing and before/after problems
+- Ekoi jinis tin jaygay: (1) `PricingPlan` (page-wise, `hasOne`) + items/tiers, (2) `PricingNode` tree (division-wise group/plan), (3) `PricingCardsBlock` / `PricingTableBlock`. Kon ta source of truth, clear na. Purono "category" naam ekhono ache (`$category` prop, `pricing_categories` migration).
+- **Before/after: plan e shudhu 1 jora** (`before` + `after` singleFile). Reference site e ekta price group e onek before/after sample thake; model e eta hoy na. Group (`PricingNode` group) e kono media nai. Price item e media nai.
+- `pricing.blade.php` e tier plan gulo age flat kore dekhay, tarpor group; tree order nosto. Tier plan group er bhitore thakle haray. View e logic (`flattenPlans`) ache.
+- `image_service` ar `image_sub_service` template prai copy; plan sudhu `max-w-xl` ekta card e.
+- `Free Trial` button er href `#` (kaj kore na).
+- Starts-from rollup duita jaygay (`PricingService` ar `PricingNode::startsFromRollup`).
+
+### Tasks
+- [ ] 4B.1 Navbar: `MenuItemType` ke ekmatro source of truth banano (`page`, `link`, `label`, `mega`, `group`). Migration diye `is_mega` backfill + drop; `legacyValue()`, `nav_type`, dual-read soriye feli. Menu Builder e type picker (Page / Link / Label / Mega / Group) dewa, guess bondho.
+- [ ] 4B.2 Navbar: ekta recursive partial (desktop + mobile), 3 level porjonto (mega > group > link). Mobile e accordion (`aria-expanded`), desktop e hover + click + keyboard (Esc, Tab), `prefers-reduced-motion` mene.
+- [ ] 4B.3 Navbar: active state `Page` id / path diye (Home chena hobe `is_home`), child active hole parent o highlight.
+- [ ] 4B.4 `show_from_price_badge` front e render ("From $0.49"), pricing change e menu cache forget (observer), test.
+- [ ] 4B.5 Header cleanup: hardcoded text soriye `Setting` theke, `has_upload` flag, price-matrix link `Division::pricingPageUrl()`.
+- [ ] 4B.6 Builder shared trait (`HandlesNestedTree`): MenuBuilder + PricingBuilder er ekoi code ek jaygay, tests jemon ache temon thakbe.
+- [ ] 4B.7 Pricing: ekta source of truth thik kora: **page ke group/plan er sathe link** (`PricingNode` tree), page-level plan sudhu detail page e. Block gulo oi tree theke read kore. "category" naam sob jaygay soriye.
+- [ ] 4B.8 **Before/after gallery per price group**: `pricing_plans` e multi-pair (new `pricing_samples` table ba `before_after_pairs`: plan_id, before, after, caption, sort_order, Spatie media), Filament repeater (plan edit), group-level sample o dewa jabe. Front e slider/carousel, 1ta thakle single pair, 0 hole hide.
+- [ ] 4B.9 Pricing page view model: `PricingPageViewModel` / service method, Blade e kono flatten logic nai, tree order mene render (group > plan, tier ar list mixed thakle o order thik).
+- [ ] 4B.10 `image_service` ar `image_sub_service` ek template + partial e merge, plan card er pashe sample gallery, Free Trial button real link (Quote page, `?service=` prefill) ba hide.
+- [ ] 4B.11 Tests: navbar tree (3 level, mobile + desktop markup), active state, price badge, cache invalidation, pricing order, sample gallery count 0/1/many.
+
+---
+
 ## Working note
 
 Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.
