@@ -11,15 +11,10 @@ use App\Models\Page;
 use App\Services\MenuService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class MenuSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * Each division owns its own Main + Footer menus (edited in Menu Builder).
-     * Trees use explicit navbar types (mega/group/page/link/label).
-     */
     public function run(): void
     {
         DivisionSeeder::syncPricingPages();
@@ -65,12 +60,21 @@ class MenuSeeder extends Seeder
             ->where('location', MenuLocation::Footer->value)
             ->first();
 
+        $topbar = Menu::query()
+            ->where('division_id', $division->id)
+            ->where('location', MenuLocation::Topbar->value)
+            ->first();
+
         if ($main) {
             $this->replaceMenuTree($main, $this->mainTreeFor($division));
         }
 
         if ($footer) {
             $this->replaceMenuTree($footer, $this->footerTreeFor($division));
+        }
+
+        if ($topbar) {
+            $this->replaceMenuTree($topbar, $this->topbarTreeFor($division));
         }
     }
 
@@ -84,6 +88,34 @@ class MenuSeeder extends Seeder
             'it' => $this->itMainTree($division),
             default => $this->imageMainTree($division),
         };
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function topbarTreeFor(Division $division): array
+    {
+        $prefix = match ($division->slug) {
+            'video' => 'video-',
+            'it' => 'it-',
+            default => '',
+        };
+
+        if ($division->isIt()) {
+            return [
+                ['title' => 'Blog', 'slug' => $prefix.'blog'],
+                ['title' => 'FAQ', 'slug' => $prefix.'faq'],
+            ];
+        }
+
+        return [
+            ['title' => 'Portfolio', 'slug' => $prefix === '' ? 'portfolio' : $prefix.'portfolio'],
+            ['title' => 'Blog', 'slug' => $prefix.'blog'],
+            ['title' => 'Glossary', 'slug' => $prefix.'glossary'],
+            ['title' => 'About Us', 'slug' => $prefix.'about'],
+            ['title' => 'Contact Us', 'slug' => $prefix.'contact'],
+            ['title' => 'FAQ', 'slug' => $prefix.'faq'],
+        ];
     }
 
     /**
@@ -111,43 +143,92 @@ class MenuSeeder extends Seeder
      */
     private function imageMainTree(Division $division): array
     {
+        $video = Division::video();
+
         return [
             ['title' => 'Home', 'url' => $division->homeUrl()],
             [
-                'title' => 'Services',
+                'title' => 'Image Editing',
                 'type' => MenuItemType::Mega,
                 'children' => [
-                    [
-                        'title' => 'Remove Background',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => 'Clipping Path', 'slug' => 'clipping-path-service', 'show_price' => true],
-                            ['title' => 'Ghost Mannequin', 'slug' => 'ghost-mannequin-effects-photoshop', 'show_price' => true],
-                            ['title' => 'Image Masking', 'slug' => 'photoshop-masking-services', 'show_price' => true],
-                            ['title' => 'Shadow Creation', 'slug' => 'photoshop-shadow-creation', 'show_price' => true],
-                        ],
-                    ],
-                    [
-                        'title' => 'Photo Retouching',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => 'Photo Retouching', 'slug' => 'photo-retouching-service', 'show_price' => true],
-                            ['title' => 'Color Correction', 'slug' => 'photoshop-color-correction', 'show_price' => true],
-                        ],
-                    ],
-                    [
-                        'title' => 'Pricing & plans',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => 'Pricing', 'slug' => 'pricing-plan'],
-                            ['title' => 'FTP Tutorial', 'slug' => 'ftp-tutorial'],
-                        ],
-                    ],
+                    $this->group('Remove Background From Images', [
+                        ['title' => 'Clipping Path Service', 'slug' => 'clipping-path-service', 'show_price' => true],
+                        ['title' => 'Ghost Mannequin Effect', 'slug' => 'ghost-mannequin-effects-photoshop', 'show_price' => true],
+                        ['title' => 'Photoshop Image Masking', 'slug' => 'photoshop-masking-services', 'show_price' => true],
+                        ['title' => 'Photoshop Shadow Service', 'slug' => 'photoshop-shadow-creation', 'show_price' => true],
+                    ]),
+                    $this->group('Professional Photo Retouching', [
+                        ['title' => 'Photo Restoration Service', 'slug' => 'photo-restoration-service', 'show_price' => true],
+                        ['title' => 'Photoshop Color Correction', 'slug' => 'photoshop-color-correction', 'show_price' => true],
+                        ['title' => 'High End Photo Retouching', 'slug' => 'high-end-photo-retouching', 'show_price' => true],
+                        ['title' => 'Image Blending Service', 'slug' => 'image-blending-service', 'show_price' => true],
+                    ]),
+                    $this->group('Photography Post Production', [
+                        ['title' => 'Product Photo Editing', 'slug' => 'product-photo-editing', 'show_price' => true],
+                        ['title' => 'Fashion Photo Retouching', 'slug' => 'fashion-photo-retouching', 'show_price' => true],
+                        ['title' => 'Wedding Photo Retouching', 'slug' => 'wedding-photo-retouching', 'show_price' => true],
+                        ['title' => 'Real Estate Photo Editing', 'slug' => 'real-estate-photo-editing', 'show_price' => true],
+                    ]),
+                    $this->group('Creative Editing Services', [
+                        ['title' => 'Creative Photo Manipulation', 'slug' => 'creative-photo-manipulation', 'show_price' => true],
+                        ['title' => '3D Modeling Services', 'slug' => '3d-modeling-services', 'show_price' => true],
+                        ['title' => 'Desktop Publishing', 'slug' => 'desktop-publishing', 'show_price' => true],
+                        ['title' => 'Video Editing and Post Production Services', 'slug' => 'video-editing-and-post-production-services', 'show_price' => true],
+                    ]),
+                    $this->group('Vector Illustration & Conversion', [
+                        ['title' => 'Raster to Vector Conversion', 'slug' => 'raster-to-vector-conversion', 'show_price' => true],
+                        ['title' => 'Vector Line Drawing & Artwork', 'slug' => 'vector-line-drawing-artwork', 'show_price' => true],
+                    ]),
                 ],
             ],
-            ['title' => 'Pricing', 'slug' => 'pricing-plan'],
-            ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
-            ['title' => 'About', 'slug' => 'about'],
+            [
+                'title' => 'Video Production',
+                'type' => MenuItemType::Mega,
+                'url' => $video?->homeUrl(),
+                'children' => [
+                    $this->group('Video Editing Services', [
+                        ['title' => 'E-Commerce Video Editing Services', 'slug' => 'e-commerce-video-editing-services'],
+                        ['title' => 'Video Background Removal Services', 'slug' => 'video-background-removal-services'],
+                        ['title' => 'Video Object Removal Services', 'slug' => 'video-object-removal-services'],
+                        ['title' => 'Rotoscoping Services', 'slug' => 'rotoscoping-services'],
+                        ['title' => 'Subtitling Services', 'slug' => 'subtitling-services'],
+                        ['title' => 'Video Ad Creation Service', 'slug' => 'video-ad-creation-service'],
+                        ['title' => 'Vlog Editing Services', 'slug' => 'vlog-editing-services'],
+                        ['title' => 'Video Masking', 'slug' => 'video-masking'],
+                    ]),
+                    $this->group('Video Post Production Services', [
+                        ['title' => 'Video Color Grading Services', 'slug' => 'video-color-grading-services'],
+                        ['title' => 'Drone Video Editing Services', 'slug' => 'drone-video-editing-services'],
+                        ['title' => 'Wedding Video Editing Services', 'slug' => 'wedding-video-editing-services'],
+                        ['title' => 'Music Video Editing Services', 'slug' => 'music-video-editing-services'],
+                        ['title' => 'Corporate Video Editing Services', 'slug' => 'corporate-video-editing-services'],
+                        ['title' => 'Explanatory Video', 'slug' => 'explanatory-video'],
+                    ]),
+                    $this->group('Audio Editing', [
+                        ['title' => 'Audio Enhancement Services', 'slug' => 'audio-enhancement-services'],
+                        ['title' => 'Audio Mixing Services', 'slug' => 'audio-mixing-services'],
+                        ['title' => 'Audio Noise Reduction Services', 'slug' => 'audio-noise-reduction-services'],
+                        ['title' => 'Dialogue Editing', 'slug' => 'dialogue-editing'],
+                        ['title' => 'Artificial Voice Over Editing Service', 'slug' => 'artificial-voice-over-editing-service'],
+                        ['title' => 'Podcast Audio Editing', 'slug' => 'podcast-audio-editing'],
+                        ['title' => 'Voice Over Editing', 'slug' => 'voice-over-editing'],
+                    ]),
+                ],
+            ],
+            ['title' => 'IT Services', 'url' => Division::it()?->homeUrl() ?? '/it'],
+            ['title' => 'Price', 'slug' => 'pricing-plan'],
+            ['title' => 'Payment', 'url' => route('front.payment')],
+            [
+                'title' => 'Offers',
+                'type' => MenuItemType::Group,
+                'children' => [
+                    ['title' => 'First Order Free', 'slug' => 'first-order-free'],
+                    ['title' => 'Comeback Campaign', 'slug' => 'comeback-campaign'],
+                    ['title' => 'Get Up to 40% Off', 'slug' => 'get-up-to-40-off'],
+                    ['title' => 'Christmas Photo Editing', 'slug' => 'christmas-photo-editing'],
+                ],
+            ],
+            ['title' => 'Upload Files', 'url' => route('front.upload-files'), 'gold' => true],
         ];
     }
 
@@ -159,45 +240,51 @@ class MenuSeeder extends Seeder
         return [
             ['title' => 'Home', 'url' => $division->homeUrl()],
             [
-                'title' => 'Services',
-                'type' => MenuItemType::Mega,
+                'title' => 'Video Editing',
+                'type' => MenuItemType::Group,
                 'children' => [
-                    [
-                        'title' => 'Editing',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => 'Video Editing', 'slug' => 'video-editing', 'show_price' => true],
-                            ['title' => 'Audio Editing', 'slug' => 'audio-editing', 'show_price' => true],
-                        ],
-                    ],
-                    [
-                        'title' => 'Animation',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => '2D Animation', 'slug' => '2d-animation', 'show_price' => true],
-                            ['title' => '3D Animation', 'slug' => '3d-animation', 'show_price' => true],
-                            ['title' => 'Story Boarding', 'slug' => 'story-boarding', 'show_price' => true],
-                        ],
-                    ],
-                    [
-                        'title' => 'Pricing & plans',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            ['title' => 'Pricing', 'slug' => 'video-pricing'],
-                            ['title' => 'FTP Tutorial', 'slug' => 'video-ftp-tutorial'],
-                        ],
-                    ],
+                    ['title' => 'E-Commerce Video Editing Services', 'slug' => 'e-commerce-video-editing-services'],
+                    ['title' => 'Video Background Removal Services', 'slug' => 'video-background-removal-services'],
+                    ['title' => 'Video Object Removal Services', 'slug' => 'video-object-removal-services'],
+                    ['title' => 'Rotoscoping Services', 'slug' => 'rotoscoping-services'],
+                    ['title' => 'Subtitling Services', 'slug' => 'subtitling-services'],
+                    ['title' => 'Video Ad Creation Service', 'slug' => 'video-ad-creation-service'],
+                    ['title' => 'Vlog Editing Services', 'slug' => 'vlog-editing-services'],
+                    ['title' => 'Video Masking', 'slug' => 'video-masking'],
                 ],
             ],
-            ['title' => 'Pricing', 'slug' => 'video-pricing'],
-            ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
-            ['title' => 'About', 'slug' => 'video-about'],
+            [
+                'title' => 'Post Production',
+                'type' => MenuItemType::Group,
+                'children' => [
+                    ['title' => 'Video Color Grading Services', 'slug' => 'video-color-grading-services'],
+                    ['title' => 'Drone Video Editing Services', 'slug' => 'drone-video-editing-services'],
+                    ['title' => 'Wedding Video Editing Services', 'slug' => 'wedding-video-editing-services'],
+                    ['title' => 'Music Video Editing Services', 'slug' => 'music-video-editing-services'],
+                    ['title' => 'Corporate Video Editing Services', 'slug' => 'corporate-video-editing-services'],
+                    ['title' => 'Explanatory Video', 'slug' => 'explanatory-video'],
+                ],
+            ],
+            [
+                'title' => 'Audio Editing',
+                'type' => MenuItemType::Group,
+                'children' => [
+                    ['title' => 'Audio Enhancement Services', 'slug' => 'audio-enhancement-services'],
+                    ['title' => 'Audio Mixing Services', 'slug' => 'audio-mixing-services'],
+                    ['title' => 'Audio Noise Reduction Services', 'slug' => 'audio-noise-reduction-services'],
+                    ['title' => 'Dialogue Editing', 'slug' => 'dialogue-editing'],
+                    ['title' => 'Artificial Voice Over Editing Service', 'slug' => 'artificial-voice-over-editing-service'],
+                    ['title' => 'Podcast Audio Editing', 'slug' => 'podcast-audio-editing'],
+                    ['title' => 'Voice Over Editing', 'slug' => 'voice-over-editing'],
+                ],
+            ],
+            ['title' => 'Price', 'slug' => 'video-pricing'],
+            ['title' => 'Payment', 'url' => route('front.division.payment', ['prefix' => 'video'])],
+            ['title' => 'Upload Files', 'url' => route('front.division.upload-files', ['prefix' => 'video']), 'gold' => true],
         ];
     }
 
     /**
-     * REPLACE WITH REAL IT SERVICES — placeholder links only.
-     *
      * @return list<array<string, mixed>>
      */
     private function itMainTree(Division $division): array
@@ -205,30 +292,31 @@ class MenuSeeder extends Seeder
         return [
             ['title' => 'Home', 'url' => $division->homeUrl()],
             [
-                // REPLACE WITH REAL IT SERVICES
                 'title' => 'Services',
-                'type' => MenuItemType::Mega,
+                'type' => MenuItemType::Group,
                 'children' => [
-                    [
-                        // REPLACE WITH REAL IT SERVICES
-                        'title' => 'Solutions',
-                        'type' => MenuItemType::Group,
-                        'children' => [
-                            // REPLACE WITH REAL IT SERVICES
-                            ['title' => 'Web development', 'url' => $division->homeUrl()],
-                            // REPLACE WITH REAL IT SERVICES
-                            ['title' => 'App development', 'url' => $division->homeUrl()],
-                            // REPLACE WITH REAL IT SERVICES
-                            ['title' => 'UI/UX design', 'url' => $division->homeUrl()],
-                            // REPLACE WITH REAL IT SERVICES
-                            ['title' => 'Maintenance and support', 'url' => $division->homeUrl()],
-                        ],
-                    ],
+                    ['title' => 'Web Development', 'slug' => 'it-web-development'],
+                    ['title' => 'Mobile Apps', 'slug' => 'it-mobile-apps'],
+                    ['title' => 'Cloud and Hosting', 'slug' => 'it-cloud-and-hosting'],
+                    ['title' => 'IT Support', 'slug' => 'it-support'],
                 ],
             ],
-            ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
-            ['title' => 'About', 'slug' => 'it-about'],
-            ['title' => 'Contact', 'slug' => 'it-contact'],
+            ['title' => 'Portfolio', 'slug' => 'it-portfolio'],
+            ['title' => 'About Us', 'slug' => 'it-about'],
+            ['title' => 'Contact Us', 'slug' => 'it-contact'],
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $children
+     * @return array<string, mixed>
+     */
+    private function group(string $title, array $children): array
+    {
+        return [
+            'title' => $title,
+            'type' => MenuItemType::Group,
+            'children' => $children,
         ];
     }
 
@@ -253,6 +341,10 @@ class MenuSeeder extends Seeder
                 ? Page::query()->where('slug', $node['slug'])->first()
                 : null;
 
+            if (isset($node['slug']) && $page === null) {
+                throw new RuntimeException('MenuSeeder missing page for slug: '.$node['slug']);
+            }
+
             $explicitType = $node['type'] ?? null;
             if ($explicitType instanceof MenuItemType) {
                 $type = $explicitType;
@@ -264,7 +356,6 @@ class MenuSeeder extends Seeder
                 $type = MenuItemType::Link;
             }
 
-            // New mega-linked pages opt in via show_price; existing rows keep DB defaults otherwise.
             $showPrice = $type === MenuItemType::Page && (bool) ($node['show_price'] ?? false);
 
             $item = MenuItem::query()->create([
@@ -273,7 +364,11 @@ class MenuSeeder extends Seeder
                 'type' => $type,
                 'page_id' => $type === MenuItemType::Page ? $page?->id : null,
                 'title' => $node['title'] ?? ($page?->title),
-                'url' => $type === MenuItemType::Link ? ($node['url'] ?? '#') : null,
+                'url' => match (true) {
+                    $type === MenuItemType::Link => ($node['url'] ?? '#'),
+                    in_array($type, [MenuItemType::Mega, MenuItemType::Group], true) && filled($node['url'] ?? null) => $node['url'],
+                    default => null,
+                },
                 'target' => '_self',
                 'show_from_price_badge' => $showPrice,
                 'is_active' => true,

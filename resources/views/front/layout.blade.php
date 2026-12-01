@@ -49,7 +49,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if ($accent)
-        <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); }</style>
+        <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); --ce-nav: #0b2a4a; }</style>
+    @else
+        <style>:root { --ce-nav: #0b2a4a; }</style>
     @endif
     {!! $siteSettings->get('scripts_head', '', $division) !!}
 </head>

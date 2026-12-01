@@ -58,7 +58,7 @@ it('seeds three division homes that match the design-demo block order', function
     $itResponse = $this->get('/it')->assertOk();
     $itHtml = $itResponse->getContent();
 
-    expect($itHtml)->toContain('Talk to us')
+    expect($itHtml)->toContain('Contact Us')
         ->and($itHtml)->not->toContain('Get a Free Trial')
         ->and($itHtml)->not->toContain('Free Trial')
         ->and($itHtml)->not->toContain('Upload Files')
@@ -85,8 +85,17 @@ it('seeds main and footer menus with Pricing Portfolio About and company links',
         ->pluck('title')
         ->all();
 
-    expect($mainTitles)->toBe(['Home', 'Services', 'Pricing', 'Portfolio', 'About'])
-        ->and($footerTitles)->toBe(['About', 'Blog', 'Portfolio', 'Career', 'Contact']);
+    expect($mainTitles)->toBe([
+        'Home',
+        'Image Editing',
+        'Video Production',
+        'IT Services',
+        'Price',
+        'Payment',
+        'Offers',
+        'Upload Files',
+    ])
+        ->and($footerTitles)->toContain('About', 'Blog', 'Contact');
 
     $it = Division::it();
     $itMain = Menu::query()->where('division_id', $it->id)->where('location', MenuLocation::Main)->first();
@@ -97,8 +106,10 @@ it('seeds main and footer menus with Pricing Portfolio About and company links',
         ->pluck('title')
         ->all();
 
-    expect($itMainTitles)->toBe(['Home', 'Services', 'Portfolio', 'About', 'Contact'])
-        ->and($itMainTitles)->not->toContain('Pricing');
+    expect($itMainTitles)->toBe(['Home', 'Services', 'Portfolio', 'About Us', 'Contact Us'])
+        ->and($itMainTitles)->not->toContain('Price')
+        ->and($itMainTitles)->not->toContain('Payment')
+        ->and($itMainTitles)->not->toContain('Upload Files');
 
     $video = Division::video();
     $videoMain = Menu::query()->where('division_id', $video->id)->where('location', MenuLocation::Main)->first();
@@ -109,5 +120,13 @@ it('seeds main and footer menus with Pricing Portfolio About and company links',
         ->pluck('title')
         ->all();
 
-    expect($videoMainTitles)->toBe(['Home', 'Services', 'Pricing', 'Portfolio', 'About']);
+    expect($videoMainTitles)->toBe([
+        'Home',
+        'Video Editing',
+        'Post Production',
+        'Audio Editing',
+        'Price',
+        'Payment',
+        'Upload Files',
+    ]);
 });

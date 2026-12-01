@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Blocks\BlockRegistry;
+use App\Enums\MenuLocation;
 use App\Models\Division;
 use App\Models\Menu;
 use App\Models\MenuItem;
@@ -22,10 +23,12 @@ use App\Observers\PricingTierObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
 use App\Services\PricingService;
+use App\Services\SettingsService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -66,5 +69,18 @@ class AppServiceProvider extends ServiceProvider
         PricingItem::observe(PricingItemObserver::class);
         PricingTier::observe(PricingTierObserver::class);
         PricingNode::observe(PricingNodeObserver::class);
+
+        View::composer(['front.partials.utility-bar', 'front.partials.site-header'], function ($view): void {
+            $division = $view->getData()['division'] ?? null;
+
+            if (! $division instanceof Division) {
+                return;
+            }
+
+            $view->with([
+                'topbarMenu' => app(MenuService::class)->tree($division, MenuLocation::Topbar),
+                'siteSettings' => $view->getData()['siteSettings'] ?? app(SettingsService::class),
+            ]);
+        });
     }
 }

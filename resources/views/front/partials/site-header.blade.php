@@ -1,7 +1,4 @@
 @php
-    use App\Models\Division;
-
-    $navDivisions = Division::navigation();
     $logoUrl = $division->getFirstMediaUrl('logo') ?: null;
     $companyName = $siteSettings->get('company_name', 'Color Experts', $division) ?: 'Color Experts';
 
@@ -14,101 +11,102 @@
     $currentPath = trim(request()->path(), '/');
     $homePath = trim((string) ($division->url_prefix ?? ''), '/');
     $isHome = $currentPath === $homePath;
+
+    $showQuoteCta = $division->has_quote;
+    $ctaUrl = $division->primaryCtaUrl();
+    $ctaLabel = $division->primaryCtaLabel();
+    $topbarNodes = $topbarMenu ?? [];
 @endphp
 
-<header class="ce-site-header relative border-b border-line bg-white text-ink" data-site-header>
-    <div class="ce-container flex flex-wrap items-center justify-between gap-x-5 gap-y-3 py-3.5 lg:py-4">
-        <a href="{{ $division->homeUrl() }}" class="flex min-w-0 items-center gap-2.5">
-            @if ($logoUrl)
-                <img src="{{ $logoUrl }}" alt="{{ $companyName }}" class="h-10 w-auto">
-            @else
-                <span
-                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[15px] font-bold text-white"
-                    style="background: var(--ce-accent)"
-                    aria-hidden="true"
-                >CE</span>
-                <span class="flex min-w-0 flex-col leading-tight">
-                    <span class="truncate text-[17px] font-bold tracking-[-0.01em] sm:text-[19px]">{{ $companyName }}</span>
-                    <span class="text-xs text-ink-soft">{{ $division->navTagline() }}</span>
-                </span>
-            @endif
-        </a>
-
-        {{-- Primary nav: this division's Menu Builder tree only --}}
-        <nav class="hidden items-center gap-x-0.5 text-[13px] font-semibold tracking-[0.03em] uppercase lg:flex" aria-label="Primary">
-            @include('front.partials.menu-items', [
-                'nodes' => $menu ?? [],
-                'variant' => 'header',
-                'depth' => 1,
-                'currentPath' => $currentPath,
-                'isHome' => $isHome,
-                'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
-            ])
-        </nav>
-
-        <div class="flex items-center gap-2 sm:gap-3">
-            <nav class="ce-division-switch hidden md:inline-flex" aria-label="Divisions">
-                @foreach ($navDivisions as $navDivision)
-                    @php $isActive = $navDivision->isActiveDivision($division); @endphp
-                    <a
-                        href="{{ $navDivision->homeUrl() }}"
-                        @if ($isActive) aria-current="page" @endif
-                        @class(['is-active' => $isActive])
-                    >
-                        {{ $navDivision->name }}
-                    </a>
-                @endforeach
-            </nav>
-
-            @if ($uploadUrl)
-                <a href="{{ $uploadUrl }}" class="ce-btn-nav-upload hidden xl:inline-flex">
-                    Upload Files
-                </a>
-            @endif
-
-            <a href="{{ $division->primaryCtaUrl() }}" class="ce-btn-nav-quote hidden sm:inline-flex">
-                {{ $division->primaryCtaLabel() }}
+<header class="ce-site-header bg-[var(--ce-nav,#0b2a4a)] text-white" data-site-header>
+    <div class="ce-container">
+        <div class="ce-site-header-main flex min-h-[68px] items-center gap-4 min-[1241px]:min-h-[84px]">
+            <a href="{{ url('/') }}" class="ce-site-logo flex shrink-0 items-center gap-2.5 font-extrabold uppercase leading-tight tracking-wide">
+                @if ($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="{{ $companyName }}" class="h-10 w-auto min-[1241px]:h-12">
+                @else
+                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-white/50 bg-white/10 text-[15px] font-bold min-[1241px]:h-12 min-[1241px]:w-12" aria-hidden="true">CE</span>
+                    <span class="flex min-w-0 flex-col text-[16px] min-[1241px]:text-[19px]">
+                        <span class="truncate">{{ $companyName }}</span>
+                        <span class="text-[12px] font-semibold normal-case tracking-normal text-white/80 min-[1241px]:text-[15px]">{{ $division->navTagline() }}</span>
+                    </span>
+                @endif
             </a>
 
-            <details class="relative lg:hidden">
-                <summary class="list-none cursor-pointer rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink">
+            <nav class="ce-primary-nav hidden min-w-0 flex-1 min-[1241px]:block" aria-label="Primary">
+                @include('front.partials.menu-items', [
+                    'nodes' => $menu ?? [],
+                    'variant' => 'header',
+                    'depth' => 1,
+                    'currentPath' => $currentPath,
+                    'isHome' => $isHome,
+                    'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
+                    'uploadUrl' => $uploadUrl,
+                    'division' => $division,
+                ])
+            </nav>
+
+            <div class="ms-auto flex shrink-0 items-center gap-3">
+                @if ($showQuoteCta)
+                    <a href="{{ $ctaUrl }}" class="ce-nav-cta hidden rounded-full border-2 border-white bg-white px-5 py-2.5 text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)] shadow-[0_0_0_3px_rgba(255,255,255,0.18)] hover:border-[#fbbf24] hover:bg-[#fbbf24] min-[1241px]:inline-flex">
+                        {{ $ctaLabel }}
+                    </a>
+                @else
+                    <a href="{{ $ctaUrl }}" class="ce-nav-cta hidden rounded-full border-2 border-white bg-white px-5 py-2.5 text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)] shadow-[0_0_0_3px_rgba(255,255,255,0.18)] hover:border-[#fbbf24] hover:bg-[#fbbf24] min-[1241px]:inline-flex">
+                        {{ $ctaLabel }}
+                    </a>
+                @endif
+
+                <button type="button" class="ce-nav-burger inline-flex items-center rounded-lg border border-white/40 px-3.5 py-2 text-sm font-bold min-[1241px]:hidden" data-nav-drawer-open aria-expanded="false" aria-controls="ce-nav-drawer">
                     Menu
-                </summary>
-                <div class="absolute end-0 z-50 mt-2 w-[min(100vw-2rem,22rem)] rounded-xl border border-line bg-white p-3 text-ink shadow-xl">
-                    <div class="mb-3 space-y-1 border-b border-line pb-3">
-                        <p class="px-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">Switch division</p>
-                        @foreach ($navDivisions as $navDivision)
-                            @php $isActive = $navDivision->isActiveDivision($division); @endphp
-                            <a
-                                href="{{ $navDivision->homeUrl() }}"
-                                @if ($isActive) aria-current="page" @endif
-                                class="block rounded-md px-2 py-2 text-sm {{ $isActive ? 'bg-paper font-semibold' : 'hover:bg-paper' }}"
-                                @if ($isActive) style="color: var(--ce-accent)" @endif
-                            >
-                                {{ $navDivision->name }}
-                            </a>
-                        @endforeach
-                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
 
-                    @include('front.partials.menu-items', [
-                        'nodes' => $menu ?? [],
-                        'variant' => 'mobile',
-                        'depth' => 1,
-                        'currentPath' => $currentPath,
-                        'isHome' => $isHome,
-                        'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
-                    ])
+    <div id="ce-mega-host" class="relative">
+        @include('front.partials.menu-items', [
+            'nodes' => $menu ?? [],
+            'variant' => 'mega-host',
+            'depth' => 1,
+            'currentPath' => $currentPath,
+            'isHome' => $isHome,
+            'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
+        ])
+    </div>
 
-                    <div class="mt-3 flex flex-col gap-2">
-                        @if ($uploadUrl)
-                            <a href="{{ $uploadUrl }}" class="ce-btn-nav-upload w-full">Upload Files</a>
-                        @endif
-                        <a href="{{ $division->primaryCtaUrl() }}" class="ce-btn-nav-quote w-full">
-                            {{ $division->primaryCtaLabel() }}
-                        </a>
-                    </div>
-                </div>
-            </details>
+    <div id="ce-nav-drawer" class="ce-nav-drawer fixed inset-0 z-[60] hidden overflow-auto bg-[var(--ce-nav,#0b2a4a)] p-4 pb-28 text-white min-[1241px]:hidden" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="mb-4 flex items-center justify-between">
+            <strong class="text-lg">Menu</strong>
+            <button type="button" class="rounded-lg border border-white/40 px-3 py-2 text-sm font-bold" data-nav-drawer-close>Close</button>
+        </div>
+
+        @include('front.partials.menu-items', [
+            'nodes' => $menu ?? [],
+            'variant' => 'drawer',
+            'depth' => 1,
+            'currentPath' => $currentPath,
+            'isHome' => $isHome,
+            'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
+            'uploadUrl' => $uploadUrl,
+            'division' => $division,
+            'videoHomeUrl' => \App\Models\Division::video()?->homeUrl(),
+        ])
+
+        @if ($topbarNodes !== [])
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-white/15 pt-3 text-sm text-white/80">
+                @foreach ($topbarNodes as $node)
+                    @if (filled($node['url'] ?? null))
+                        <a href="{{ $node['url'] }}" class="hover:text-white">{{ $node['title'] }}</a>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+
+        <div class="fixed inset-x-0 bottom-0 border-t border-white/15 bg-[var(--ce-nav,#0b2a4a)] p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <a href="{{ $ctaUrl }}" class="ce-nav-cta block rounded-full border-2 border-white bg-white px-5 py-3 text-center text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)]">
+                {{ $ctaLabel }}
+            </a>
         </div>
     </div>
 </header>

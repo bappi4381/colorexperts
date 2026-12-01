@@ -58,7 +58,7 @@ class DivisionSeeder extends Seeder
                 'has_quote' => false,
                 'has_payment' => false,
                 'has_upload' => false,
-                'cta_label' => 'Talk to us',
+                'cta_label' => 'Contact Us',
                 'cta_url' => '/it/contact',
                 'pricing_slug' => null,
             ],

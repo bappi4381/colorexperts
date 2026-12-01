@@ -110,6 +110,18 @@ class ManageSettings extends Page implements HasForms
                             ]),
                         Forms\Components\Tabs\Tab::make('Contact')
                             ->schema([
+                                Forms\Components\TextInput::make('contact_phone_usa')
+                                    ->label('USA phone (top strip)')
+                                    ->tel()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('contact_phone_uae')
+                                    ->label('UAE phone (top strip)')
+                                    ->tel()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('contact_email')
+                                    ->label('Email (top strip)')
+                                    ->email()
+                                    ->maxLength(255),
                                 Forms\Components\Repeater::make('phones')
                                     ->schema([
                                         Forms\Components\TextInput::make('label')

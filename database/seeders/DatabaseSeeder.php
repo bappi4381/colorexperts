@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             PageSeeder::class,
             PricingSeeder::class,
+            MenuPagesSeeder::class,
             MenuSeeder::class,
         ]);
     }

@@ -38,7 +38,7 @@ it('returns a three level menu tree with explicit type strings', function () {
     $image = Division::image();
     $tree = app(MenuService::class)->tree($image, MenuLocation::Main);
 
-    $services = collect($tree)->firstWhere('title', 'Services');
+    $services = collect($tree)->firstWhere('title', 'Image Editing');
 
     expect($services)->not->toBeNull()
         ->and($services['type'])->toBe(MenuItemType::Mega->value)
@@ -65,7 +65,7 @@ it('renders desktop header and mobile menu markup from one partial', function ()
         ->assertSee('data-menu-trigger', false)
         ->assertSee('aria-expanded', false)
         ->assertDontSee('front.partials.menu', false)
-        ->assertSee('group/acc', false);
+        ->assertSee('data-nav-drawer', false);
 });
 
 it('highlights active parents via aria-current on descendant links', function () {

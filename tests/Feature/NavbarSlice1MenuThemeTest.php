@@ -26,7 +26,7 @@ it('seeds division themes and pricing pages idempotently', function () {
         ->and($it->navTagline())->toBe('IT solutions division')
         ->and($image->primaryCtaLabel())->toBe('Get a quote')
         ->and($video->primaryCtaLabel())->toBe('Get a quote')
-        ->and($it->primaryCtaLabel())->toBe('Talk to us')
+        ->and($it->primaryCtaLabel())->toBe('Contact Us')
         ->and($image->pricing_page_id)->not->toBeNull()
         ->and($video->pricing_page_id)->not->toBeNull()
         ->and($it->pricing_page_id)->toBeNull();
@@ -56,7 +56,7 @@ it('renders navbar for all three divisions with resolved menu urls', function ()
             ->assertOk()
             ->assertSee($name, false)
             ->assertSee('Home', false)
-            ->assertSee('Services', false);
+            ->assertSee('Image Editing', false);
     }
 
     $image = Division::image();
@@ -82,7 +82,7 @@ it('renders navbar for all three divisions with resolved menu urls', function ()
     expect($urls)->not->toBeEmpty()
         ->and($urls->contains(fn (string $url): bool => str_contains($url, 'clipping-path-service')))->toBeTrue();
 
-    $services = collect($tree)->firstWhere('title', 'Services');
+    $services = collect($tree)->firstWhere('title', 'Image Editing');
     expect($services['type'])->toBe(MenuItemType::Mega->value);
 });
 

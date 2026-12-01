@@ -293,6 +293,18 @@ class MenuBuilder extends FilamentPage implements HasForms
             ]);
         }
 
+        $unpublishedCount = $pages->filter(
+            fn (ContentPage $page): bool => $page->status !== PageStatus::Published
+        )->count();
+
+        if ($unpublishedCount > 0) {
+            Notification::make()
+                ->title($unpublishedCount.' unpublished page'.($unpublishedCount === 1 ? '' : 's').' added')
+                ->body('Unpublished pages are hidden on the live site until you publish them.')
+                ->warning()
+                ->send();
+        }
+
         $this->selectedPageIds = [];
         $this->isDirty = true;
     }
@@ -669,6 +681,7 @@ class MenuBuilder extends FilamentPage implements HasForms
                 'label' => match ($location) {
                     MenuLocation::Main => 'Main header (this division only)',
                     MenuLocation::Footer => 'Footer (this division only)',
+                    MenuLocation::Topbar => 'Top strip',
                     default => $location->name,
                 },
             ])

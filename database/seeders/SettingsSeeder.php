@@ -16,6 +16,9 @@ class SettingsSeeder extends Seeder
         $settings = app(SettingsService::class);
 
         $defaults = [
+            'contact_phone_usa' => '+1 757 540-5884 (Toll Free)',
+            'contact_phone_uae' => '+97150-2036-939',
+            'contact_email' => 'info@colorexpertsbd.com',
             'company_name' => 'Color Experts',
             'pay_to_name' => 'Color Experts International, Inc',
             'address' => '358 Foxridge Dr Sw, Leesburg, Virginia 20175, United States',

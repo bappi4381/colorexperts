@@ -114,11 +114,19 @@ class MenuItem extends Model
 
     public function resolvedUrl(): ?string
     {
-        return match ($this->type) {
-            MenuItemType::Label, MenuItemType::Mega, MenuItemType::Group => null,
-            MenuItemType::Link => $this->url,
-            MenuItemType::Page => $this->resolvePageUrl(),
-        };
+        if ($this->type === MenuItemType::Page) {
+            return $this->resolvePageUrl();
+        }
+
+        if ($this->type === MenuItemType::Link) {
+            return $this->url;
+        }
+
+        if (in_array($this->type, [MenuItemType::Mega, MenuItemType::Group], true) && filled($this->url)) {
+            return $this->url;
+        }
+
+        return null;
     }
 
     public function level(): int
