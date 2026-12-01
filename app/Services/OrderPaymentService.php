@@ -342,19 +342,17 @@ class OrderPaymentService
      */
     private function handleCaptureRefunded(array $event): void
     {
-        $captureId = (string) data_get($event, 'resource.id', '');
-        $relatedCaptureId = (string) data_get($event, 'resource.links.0.href', '');
+        $captureId = $this->resolveRefundedCaptureId($event);
 
-        $payment = Payment::query()
-            ->when($captureId !== '', fn ($query) => $query->where('paypal_capture_id', $captureId))
-            ->first();
+        $payment = null;
 
-        if ($payment === null && preg_match('#/captures/([A-Z0-9]+)#', $relatedCaptureId, $matches) === 1) {
-            $payment = Payment::query()->where('paypal_capture_id', $matches[1])->first();
+        if ($captureId !== '') {
+            $payment = Payment::query()->where('paypal_capture_id', $captureId)->first();
         }
 
         if ($payment === null) {
             $paypalOrderId = (string) data_get($event, 'resource.supplementary_data.related_ids.order_id', '');
+
             if ($paypalOrderId !== '') {
                 $payment = Payment::query()->where('paypal_order_id', $paypalOrderId)->first();
             }
@@ -364,10 +362,59 @@ class OrderPaymentService
             return;
         }
 
-        $payment->forceFill([
-            'status' => PaymentStatus::Refunded,
-            'payload' => $event,
-        ])->save();
+        DB::transaction(function () use ($payment, $event, $captureId): void {
+            /** @var Payment $lockedPayment */
+            $lockedPayment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $order = Order::query()->whereKey($lockedPayment->order_id)->lockForUpdate()->firstOrFail();
+
+            $lockedPayment->forceFill([
+                'status' => PaymentStatus::Refunded,
+                'paypal_capture_id' => $captureId !== '' ? $captureId : $lockedPayment->paypal_capture_id,
+                'payload' => $event,
+            ])->save();
+
+            $order->forceFill([
+                'status' => OrderStatus::Refunded,
+            ])->save();
+
+            if ($order->quote_request_id) {
+                QuoteRequest::query()
+                    ->whereKey($order->quote_request_id)
+                    ->update(['status' => QuoteStatus::Refunded]);
+            }
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $event
+     */
+    private function resolveRefundedCaptureId(array $event): string
+    {
+        $fromRelated = (string) data_get($event, 'resource.supplementary_data.related_ids.capture_id', '');
+
+        if ($fromRelated !== '') {
+            return $fromRelated;
+        }
+
+        $links = data_get($event, 'resource.links', []);
+
+        if (! is_array($links)) {
+            return '';
+        }
+
+        foreach ($links as $link) {
+            if (! is_array($link) || ($link['rel'] ?? null) !== 'up') {
+                continue;
+            }
+
+            $href = (string) ($link['href'] ?? '');
+
+            if ($href !== '' && preg_match('#/captures/([A-Z0-9]+)#i', $href, $matches) === 1) {
+                return $matches[1];
+            }
+        }
+
+        return '';
     }
 
     /**

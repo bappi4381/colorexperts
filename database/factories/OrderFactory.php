@@ -20,7 +20,7 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'job_id' => 'CE-'.now()->format('Y').'-'.str_pad((string) fake()->unique()->numberBetween(1, 99999), 5, '0', STR_PAD_LEFT),
+            'job_id' => fn (): string => Order::generateJobId(),
             'quote_request_id' => null,
             'division_id' => Division::factory(),
             'client_name' => fake()->name(),

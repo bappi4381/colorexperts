@@ -39,7 +39,7 @@ it('renders a hero block heading on a published page', function () {
         ],
     ]);
 
-    $this->get('/hero-image-page')
+    $this->get('/hero-image-page/')
         ->assertOk()
         ->assertSee('Hero Image Heading', false)
         ->assertSee('Image Editing', false)
@@ -73,7 +73,7 @@ it('renders a video element when the hero background type is video', function ()
         ],
     ]);
 
-    $this->get('/hero-video-page')
+    $this->get('/hero-video-page/')
         ->assertOk()
         ->assertSee('Hero Video Heading', false)
         ->assertSee('<video', false)

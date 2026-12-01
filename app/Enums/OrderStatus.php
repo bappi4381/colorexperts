@@ -12,6 +12,7 @@ enum OrderStatus: string implements HasColor, HasLabel
     case InProgress = 'in_progress';
     case Delivered = 'delivered';
     case Paid = 'paid';
+    case Refunded = 'refunded';
     case Cancelled = 'cancelled';
 
     public function getLabel(): string
@@ -22,6 +23,7 @@ enum OrderStatus: string implements HasColor, HasLabel
             self::InProgress => 'In progress',
             self::Delivered => 'Delivered',
             self::Paid => 'Paid',
+            self::Refunded => 'Refunded',
             self::Cancelled => 'Cancelled',
         };
     }
@@ -34,12 +36,13 @@ enum OrderStatus: string implements HasColor, HasLabel
             self::InProgress => 'primary',
             self::Delivered => 'gray',
             self::Paid => 'success',
+            self::Refunded => 'danger',
             self::Cancelled => 'danger',
         };
     }
 
     public function isPayable(): bool
     {
-        return ! in_array($this, [self::Paid, self::Cancelled], true);
+        return ! in_array($this, [self::Paid, self::Refunded, self::Cancelled], true);
     }
 }

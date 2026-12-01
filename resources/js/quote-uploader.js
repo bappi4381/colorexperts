@@ -1,4 +1,5 @@
 const CHUNK_PARAM = 'chunk';
+const MAX_CHUNK_RETRIES = 3;
 
 function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
@@ -21,8 +22,63 @@ function extensionOf(name) {
     return parts.length > 1 ? parts.pop().toLowerCase() : '';
 }
 
+function sleep(ms) {
+    return new Promise((resolve) => {
+        setTimeout(resolve, ms);
+    });
+}
+
+function retryDelayMs(attempt, response) {
+    const retryAfter = response?.headers?.get('Retry-After');
+
+    if (retryAfter) {
+        const asSeconds = Number(retryAfter);
+        if (!Number.isNaN(asSeconds) && asSeconds >= 0) {
+            return asSeconds * 1000;
+        }
+
+        const asDate = Date.parse(retryAfter);
+        if (!Number.isNaN(asDate)) {
+            return Math.max(0, asDate - Date.now());
+        }
+    }
+
+    return Math.min(1000 * (2 ** attempt), 8000);
+}
+
+async function errorFromResponse(response, fallback) {
+    const payload = await response.json().catch(() => ({}));
+
+    return payload.message
+        || Object.values(payload.errors || {}).flat()[0]
+        || fallback;
+}
+
+async function fetchWithRetry(url, options, fallbackMessage) {
+    let lastError = fallbackMessage;
+
+    for (let attempt = 0; attempt <= MAX_CHUNK_RETRIES; attempt += 1) {
+        const response = await fetch(url, options);
+
+        if (response.ok) {
+            return response;
+        }
+
+        const retryable = response.status === 429 || response.status >= 500;
+        lastError = await errorFromResponse(response, fallbackMessage);
+
+        if (!retryable || attempt === MAX_CHUNK_RETRIES) {
+            throw new Error(lastError);
+        }
+
+        await sleep(retryDelayMs(attempt, response));
+    }
+
+    throw new Error(lastError);
+}
+
 async function initUpload(initUrl, divisionId, file) {
-    const response = await fetch(initUrl, {
+    const response = await fetchWithRetry(initUrl, {
         method: 'POST',
         headers: {
             Accept: 'application/json',
@@ -35,12 +91,7 @@ async function initUpload(initUrl, divisionId, file) {
             filename: file.name,
             size: file.size,
         }),
-    });
-
-    if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.message || Object.values(payload.errors || {}).flat()[0] || 'Upload init failed');
-    }
+    }, 'Upload init failed');
 
     return response.json();
 }
@@ -56,7 +107,7 @@ async function uploadChunks(chunkUrlTemplate, uuid, file, chunkSize) {
         form.append('total_chunks', String(totalChunks));
         form.append(CHUNK_PARAM, blob, file.name);
 
-        const response = await fetch(chunkUrlTemplate.replace('__UUID__', uuid), {
+        await fetchWithRetry(chunkUrlTemplate.replace('__UUID__', uuid), {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -64,12 +115,7 @@ async function uploadChunks(chunkUrlTemplate, uuid, file, chunkSize) {
                 'X-Requested-With': 'XMLHttpRequest',
             },
             body: form,
-        });
-
-        if (!response.ok) {
-            const payload = await response.json().catch(() => ({}));
-            throw new Error(payload.message || Object.values(payload.errors || {}).flat()[0] || `Chunk ${index} failed`);
-        }
+        }, `Chunk ${index} failed`);
     }
 }
 

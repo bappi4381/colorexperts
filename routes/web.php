@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\QuoteAttachmentDownloadController;
 use App\Http\Controllers\Api\QuoteChunkUploadController;
 use App\Http\Controllers\Front\BlogController;
 use App\Http\Controllers\Front\ContactController;
@@ -82,11 +83,16 @@ Route::post('/webhooks/paypal', PayPalWebhookController::class)
     ->middleware('throttle:120,1')
     ->name('webhooks.paypal');
 
-Route::middleware('throttle:20,1')->group(function (): void {
-    Route::post('/quote/uploads', [QuoteChunkUploadController::class, 'init'])
-        ->name('quote.uploads.init');
-    Route::post('/quote/uploads/{uuid}/chunk', [QuoteChunkUploadController::class, 'chunk'])
-        ->name('quote.uploads.chunk');
+Route::post('/quote/uploads', [QuoteChunkUploadController::class, 'init'])
+    ->middleware('throttle:quote-upload-init')
+    ->name('quote.uploads.init');
+Route::post('/quote/uploads/{uuid}/chunk', [QuoteChunkUploadController::class, 'chunk'])
+    ->middleware('throttle:quote-upload-chunk')
+    ->name('quote.uploads.chunk');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/internal/quote-attachments/{quoteRequest}/{media}', QuoteAttachmentDownloadController::class)
+        ->name('admin.quote-attachments.download');
 });
 
 Route::get('/preview/page/{page}', PagePreviewController::class)

@@ -25,7 +25,7 @@
                 wire:model="job_id"
                 @disabled($lookedUp)
                 autocomplete="off"
-                placeholder="CE-2026-00001"
+                placeholder="CE-2026-7K3F9Q"
             >
             @error('job_id') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>

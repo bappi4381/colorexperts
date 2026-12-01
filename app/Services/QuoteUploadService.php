@@ -12,6 +12,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class QuoteUploadService
 {
+    private const CHUNK_SIZE_MARGIN_BYTES = 65536;
+
     public function diskRoot(): string
     {
         return storage_path('app/quote-uploads');
@@ -23,7 +25,7 @@ class QuoteUploadService
     }
 
     /**
-     * @return array{uuid: string, filename: string, extension: string, size: int, max_file_mb: int}
+     * @return array{uuid: string, filename: string, extension: string, size: int, max_file_mb: int, chunk_size_mb: int, total_chunks: int}
      */
     public function init(Division $division, string $filename, int $size): array
     {
@@ -33,6 +35,7 @@ class QuoteUploadService
         $this->assertExtensionAllowed($extension);
         $this->assertFileSizeAllowed($division, $size);
 
+        $chunkSizeMb = $this->chunkSizeMb();
         $uuid = (string) Str::uuid();
         $dir = $this->directoryFor($uuid);
         File::ensureDirectoryExists($dir);
@@ -42,9 +45,12 @@ class QuoteUploadService
             'filename' => $this->safeFilename($filename),
             'extension' => $extension,
             'size' => $size,
+            'chunk_size_mb' => $chunkSizeMb,
+            'total_chunks' => $this->expectedTotalChunks($size, $chunkSizeMb),
             'division_id' => $division->id,
             'division_slug' => $division->slug,
             'chunks_received' => [],
+            'received_bytes' => 0,
             'created_at' => now()->toIso8601String(),
             'completed' => false,
         ];
@@ -57,6 +63,8 @@ class QuoteUploadService
             'extension' => $extension,
             'size' => $size,
             'max_file_mb' => $this->maxFileMb($division),
+            'chunk_size_mb' => $chunkSizeMb,
+            'total_chunks' => $meta['total_chunks'],
         ];
     }
 
@@ -66,38 +74,69 @@ class QuoteUploadService
         int $totalChunks,
         UploadedFile $chunk,
     ): array {
-        $meta = $this->readMeta($uuid);
+        return $this->withMetaLock($uuid, function (array $meta) use ($uuid, $chunkIndex, $totalChunks, $chunk): array {
+            if ($meta['completed'] ?? false) {
+                return $meta;
+            }
 
-        if ($meta['completed'] ?? false) {
+            $chunkSizeMb = (int) ($meta['chunk_size_mb'] ?? $this->chunkSizeMb());
+            $chunkSizeBytes = $chunkSizeMb * 1024 * 1024;
+            $declaredSize = (int) ($meta['size'] ?? 0);
+            $expectedTotalChunks = $this->expectedTotalChunks($declaredSize, $chunkSizeMb);
+
+            if ($totalChunks !== $expectedTotalChunks) {
+                throw new HttpException(422, 'Invalid total chunk count.');
+            }
+
+            if (isset($meta['total_chunks']) && (int) $meta['total_chunks'] !== $totalChunks) {
+                throw new HttpException(422, 'Total chunk count does not match the upload session.');
+            }
+
+            if ($chunkIndex < 0 || $chunkIndex >= $totalChunks) {
+                throw new HttpException(422, 'Invalid chunk index.');
+            }
+
+            $chunkBytes = (int) $chunk->getSize();
+            $maxChunkBytes = $chunkSizeBytes + self::CHUNK_SIZE_MARGIN_BYTES;
+
+            if ($chunkBytes <= 0 || $chunkBytes > $maxChunkBytes) {
+                throw new HttpException(422, 'Chunk exceeds the maximum allowed size.');
+            }
+
+            $alreadyReceived = in_array($chunkIndex, $meta['chunks_received'] ?? [], true);
+            $receivedBytes = (int) ($meta['received_bytes'] ?? 0);
+
+            if (! $alreadyReceived) {
+                $receivedBytes += $chunkBytes;
+
+                if ($receivedBytes > $declaredSize) {
+                    throw new HttpException(422, 'Upload exceeds the declared file size.');
+                }
+            }
+
+            $dir = $this->directoryFor($uuid);
+            $chunkPath = $dir.DIRECTORY_SEPARATOR.'chunk-'.$chunkIndex;
+            File::put($chunkPath, File::get($chunk->getRealPath()));
+
+            $received = collect($meta['chunks_received'] ?? [])
+                ->push($chunkIndex)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
+
+            $meta['chunks_received'] = $received;
+            $meta['total_chunks'] = $totalChunks;
+            $meta['chunk_size_mb'] = $chunkSizeMb;
+            $meta['received_bytes'] = $receivedBytes;
+
+            if (count($received) === $totalChunks) {
+                $this->assemble($uuid, $meta, $totalChunks);
+                $meta['completed'] = true;
+            }
+
             return $meta;
-        }
-
-        if ($chunkIndex < 0 || $chunkIndex >= $totalChunks) {
-            throw new HttpException(422, 'Invalid chunk index.');
-        }
-
-        $dir = $this->directoryFor($uuid);
-        $chunkPath = $dir.DIRECTORY_SEPARATOR.'chunk-'.$chunkIndex;
-        File::put($chunkPath, File::get($chunk->getRealPath()));
-
-        $received = collect($meta['chunks_received'] ?? [])
-            ->push($chunkIndex)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
-
-        $meta['chunks_received'] = $received;
-        $meta['total_chunks'] = $totalChunks;
-
-        if (count($received) === $totalChunks) {
-            $this->assemble($uuid, $meta, $totalChunks);
-            $meta['completed'] = true;
-        }
-
-        $this->writeMeta($uuid, $meta);
-
-        return $meta;
+        });
     }
 
     /**
@@ -189,6 +228,11 @@ class QuoteUploadService
         return (int) config('quote.divisions.'.$division->slug.'.max_file_mb', 500);
     }
 
+    public function chunkSizeMb(): int
+    {
+        return max(1, (int) config('quote.chunk_size_mb', 5));
+    }
+
     /**
      * @return list<string>
      */
@@ -233,6 +277,46 @@ class QuoteUploadService
         $basename = basename(str_replace(["\0", '/', '\\'], '', $filename));
 
         return $basename !== '' ? $basename : 'upload.bin';
+    }
+
+    public function expectedTotalChunks(int $size, ?int $chunkSizeMb = null): int
+    {
+        $chunkSizeBytes = max(1, ($chunkSizeMb ?? $this->chunkSizeMb()) * 1024 * 1024);
+
+        return max(1, (int) ceil($size / $chunkSizeBytes));
+    }
+
+    /**
+     * @template TReturn
+     *
+     * @param  callable(array<string, mixed>): array<string, mixed>  $callback
+     * @return array<string, mixed>
+     */
+    private function withMetaLock(string $uuid, callable $callback): array
+    {
+        $dir = $this->directoryFor($uuid);
+        File::ensureDirectoryExists($dir);
+
+        $lockPath = $dir.DIRECTORY_SEPARATOR.'meta.lock';
+        $lockHandle = fopen($lockPath, 'c+');
+
+        if ($lockHandle === false) {
+            throw new HttpException(500, 'Unable to lock upload session.');
+        }
+
+        try {
+            if (! flock($lockHandle, LOCK_EX)) {
+                throw new HttpException(500, 'Unable to lock upload session.');
+            }
+
+            $meta = $callback($this->readMeta($uuid));
+            $this->writeMeta($uuid, $meta);
+
+            return $meta;
+        } finally {
+            flock($lockHandle, LOCK_UN);
+            fclose($lockHandle);
+        }
     }
 
     /**

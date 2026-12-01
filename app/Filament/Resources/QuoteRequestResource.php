@@ -112,10 +112,13 @@ class QuoteRequestResource extends Resource
                                     ->label('File'),
                                 Infolists\Components\TextEntry::make('human_readable_size')
                                     ->label('Size'),
-                                Infolists\Components\TextEntry::make('original_url')
+                                Infolists\Components\TextEntry::make('id')
                                     ->label('Download')
-                                    ->url(fn ($state): string => (string) $state, true)
-                                    ->formatStateUsing(fn (): string => 'Download'),
+                                    ->formatStateUsing(fn (): string => 'Download')
+                                    ->url(fn ($state, $record): string => route('admin.quote-attachments.download', [
+                                        'quoteRequest' => $record,
+                                        'media' => $state,
+                                    ])),
                             ])
                             ->columns(3)
                             ->placeholder('No attachments'),

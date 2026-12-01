@@ -37,5 +37,5 @@ it('allows cross-division page links in menus', function () {
 
     expect($linked)->not->toBeNull()
         ->and($linked['title'])->toBe('Video Editing')
-        ->and($linked['url'])->toBe('/video-editing-cross');
+        ->and($linked['url'])->toBe('/video-editing-cross/');
 });

@@ -35,8 +35,8 @@ it('seeds three division homes that match the design-demo block order', function
         ->and(collect($itHome->blocks)->pluck('type')->all())->not->toContain('pricing_cards');
 
     $pricingCards = collect($imageHome->blocks)->firstWhere('type', 'pricing_cards');
-    expect($pricingCards['data']['pricing_plan_ids'] ?? [])->toHaveCount(3)
-        ->and(PricingPlan::query()->count())->toBeGreaterThanOrEqual(3);
+    expect($pricingCards['data']['pricing_plan_ids'] ?? [])->toHaveCount(6)
+        ->and(PricingPlan::query()->count())->toBeGreaterThanOrEqual(6);
 
     $this->get('/')
         ->assertOk()

@@ -88,7 +88,7 @@ it('renders the pricing plan template from the pricing builder tree', function (
         'blocks' => [],
     ]);
 
-    $this->get('/'.$page->slug)
+    $this->get('/'.$page->slug.'/')
         ->assertOk()
         ->assertSee('Pricing Plan')
         ->assertSee('Starts from 25¢ per image.')

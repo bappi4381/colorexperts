@@ -213,7 +213,7 @@ it('rolls up child_pages starts-from for pricing_cards consumers', function () {
     ]);
     PricingItem::factory()->create(['pricing_plan_id' => $planB->id, 'price' => '0.75']);
 
-    $this->get('/'.$parent->slug)
+    $this->get('/'.$parent->slug.'/')
         ->assertOk()
         ->assertSee('Child A Plan')
         ->assertSee('Child B Plan')
@@ -285,14 +285,14 @@ it('updates every consumer when one item price changes', function () {
         'blocks' => [],
     ]);
 
-    $this->get('/'.$servicePage->slug)->assertOk()->assertSee('$0.49');
+    $this->get('/'.$servicePage->slug.'/')->assertOk()->assertSee('$0.49');
     $this->get('/')->assertOk()->assertSee('$0.49');
-    $this->get('/pricing-plan')->assertOk()->assertSee('$0.49');
+    $this->get('/pricing-plan/')->assertOk()->assertSee('$0.49');
 
     Cache::flush();
     $item->update(['price' => '1.11']);
 
-    $this->get('/'.$servicePage->slug)->assertOk()->assertSee('$1.11')->assertDontSee('$0.49');
+    $this->get('/'.$servicePage->slug.'/')->assertOk()->assertSee('$1.11')->assertDontSee('$0.49');
     $this->get('/')->assertOk()->assertSee('$1.11');
-    $this->get('/pricing-plan')->assertOk()->assertSee('$1.11');
+    $this->get('/pricing-plan/')->assertOk()->assertSee('$1.11');
 });

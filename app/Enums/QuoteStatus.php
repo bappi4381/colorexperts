@@ -13,6 +13,7 @@ enum QuoteStatus: string implements HasColor, HasLabel
     case InProgress = 'in_progress';
     case Delivered = 'delivered';
     case Paid = 'paid';
+    case Refunded = 'refunded';
     case Rejected = 'rejected';
 
     public function getLabel(): string
@@ -24,6 +25,7 @@ enum QuoteStatus: string implements HasColor, HasLabel
             self::InProgress => 'In progress',
             self::Delivered => 'Delivered',
             self::Paid => 'Paid',
+            self::Refunded => 'Refunded',
             self::Rejected => 'Rejected',
         };
     }
@@ -37,6 +39,7 @@ enum QuoteStatus: string implements HasColor, HasLabel
             self::InProgress => 'primary',
             self::Delivered => 'gray',
             self::Paid => 'success',
+            self::Refunded => 'danger',
             self::Rejected => 'danger',
         };
     }

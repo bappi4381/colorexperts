@@ -2,6 +2,7 @@
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\QuoteStatus;
 use App\Livewire\PaymentForm;
 use App\Mail\PaymentAdminNotificationMail;
 use App\Mail\PaymentReceiptMail;
@@ -270,7 +271,152 @@ it('creates an invoice from a quote request', function () {
     $result = app(OrderPaymentService::class)->createInvoiceFromQuote($quote, '88.25', 'USD');
 
     expect($result['job_id'])->toStartWith('CE-')
+        ->and($result['job_id'])->toMatch('/^CE-\d{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/')
         ->and($result['order']->amount)->toBe('88.25')
         ->and($quote->fresh()->job_id)->toBe($result['job_id'])
         ->and($quote->fresh()->status->value)->toBe('quoted');
+});
+
+it('masks the client name after a payment job id lookup', function () {
+    $image = Division::image();
+    Order::factory()->forDivision($image)->create([
+        'job_id' => 'CE-2026-7K3F9Q',
+        'client_name' => 'Ada Lovelace',
+        'amount' => 55.00,
+        'status' => OrderStatus::Quoted,
+    ]);
+
+    Livewire::test(PaymentForm::class, ['division' => $image])
+        ->set('job_id', 'CE-2026-7K3F9Q')
+        ->call('lookup')
+        ->assertHasNoErrors()
+        ->assertSet('amountDisplay', '55.00')
+        ->assertSet('clientNameDisplay', 'A*** L***')
+        ->assertDontSee('Ada Lovelace', false);
+});
+
+it('marks payment order and quote refunded from a realistic capture refunded webhook', function () {
+    Http::preventStrayRequests();
+
+    $image = Division::image();
+    $quote = QuoteRequest::factory()->forDivision($image)->create([
+        'status' => QuoteStatus::Paid,
+    ]);
+    $order = Order::factory()->forDivision($image)->create([
+        'quote_request_id' => $quote->id,
+        'amount' => 75.00,
+        'currency' => 'USD',
+        'status' => OrderStatus::Paid,
+    ]);
+    Payment::factory()->forOrder($order)->create([
+        'paypal_order_id' => 'PAYPAL-ORDER-REFUND',
+        'paypal_capture_id' => 'CAPTURE-REFUND-1',
+        'status' => PaymentStatus::Paid,
+    ]);
+
+    Http::fake([
+        'https://api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response([
+            'access_token' => 'access-token',
+            'expires_in' => 3600,
+        ]),
+        'https://api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature' => Http::response([
+            'verification_status' => 'SUCCESS',
+        ]),
+    ]);
+
+    $payload = [
+        'id' => 'WH-EVENT-REFUND',
+        'event_type' => 'PAYMENT.CAPTURE.REFUNDED',
+        'resource' => [
+            'id' => 'REFUND-1',
+            'status' => 'COMPLETED',
+            'amount' => [
+                'currency_code' => 'USD',
+                'value' => '75.00',
+            ],
+            'links' => [
+                [
+                    'rel' => 'self',
+                    'href' => 'https://api-m.sandbox.paypal.com/v2/payments/refunds/REFUND-1',
+                ],
+                [
+                    'rel' => 'up',
+                    'href' => 'https://api-m.sandbox.paypal.com/v2/payments/captures/CAPTURE-REFUND-1',
+                ],
+            ],
+            'supplementary_data' => [
+                'related_ids' => [
+                    'order_id' => 'PAYPAL-ORDER-REFUND',
+                ],
+            ],
+        ],
+    ];
+
+    $this->postJson('/webhooks/paypal', $payload, [
+        'PAYPAL-AUTH-ALGO' => 'SHA256withRSA',
+        'PAYPAL-CERT-URL' => 'https://api.paypal.com/cert',
+        'PAYPAL-TRANSMISSION-ID' => 'tx-refund',
+        'PAYPAL-TRANSMISSION-SIG' => 'sig',
+        'PAYPAL-TRANSMISSION-TIME' => now()->toIso8601String(),
+    ])->assertOk();
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Refunded)
+        ->and(Payment::query()->where('paypal_order_id', 'PAYPAL-ORDER-REFUND')->first()?->status)->toBe(PaymentStatus::Refunded)
+        ->and($quote->fresh()->status)->toBe(QuoteStatus::Refunded);
+});
+
+it('resolves refunded capture id from supplementary related ids', function () {
+    Http::preventStrayRequests();
+
+    $image = Division::image();
+    $order = Order::factory()->forDivision($image)->create([
+        'amount' => 40.00,
+        'currency' => 'USD',
+        'status' => OrderStatus::Paid,
+    ]);
+    Payment::factory()->forOrder($order)->create([
+        'paypal_order_id' => 'PAYPAL-ORDER-REFUND-2',
+        'paypal_capture_id' => 'CAPTURE-RELATED-2',
+        'status' => PaymentStatus::Paid,
+    ]);
+
+    Http::fake([
+        'https://api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response([
+            'access_token' => 'access-token',
+            'expires_in' => 3600,
+        ]),
+        'https://api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature' => Http::response([
+            'verification_status' => 'SUCCESS',
+        ]),
+    ]);
+
+    $this->postJson('/webhooks/paypal', [
+        'id' => 'WH-EVENT-REFUND-RELATED',
+        'event_type' => 'PAYMENT.CAPTURE.REFUNDED',
+        'resource' => [
+            'id' => 'REFUND-2',
+            'status' => 'COMPLETED',
+            'links' => [
+                [
+                    'rel' => 'self',
+                    'href' => 'https://api-m.sandbox.paypal.com/v2/payments/refunds/REFUND-2',
+                ],
+            ],
+            'supplementary_data' => [
+                'related_ids' => [
+                    'capture_id' => 'CAPTURE-RELATED-2',
+                    'order_id' => 'PAYPAL-ORDER-REFUND-2',
+                ],
+            ],
+        ],
+    ], [
+        'PAYPAL-AUTH-ALGO' => 'SHA256withRSA',
+        'PAYPAL-CERT-URL' => 'https://api.paypal.com/cert',
+        'PAYPAL-TRANSMISSION-ID' => 'tx-refund-2',
+        'PAYPAL-TRANSMISSION-SIG' => 'sig',
+        'PAYPAL-TRANSMISSION-TIME' => now()->toIso8601String(),
+    ])->assertOk();
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Refunded)
+        ->and(Payment::query()->where('paypal_capture_id', 'CAPTURE-RELATED-2')->first()?->status)->toBe(PaymentStatus::Refunded);
 });

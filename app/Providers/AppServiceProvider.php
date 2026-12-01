@@ -22,6 +22,9 @@ use App\Observers\PricingTierObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
 use App\Services\PricingService;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,6 +49,14 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        RateLimiter::for('quote-upload-init', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('quote-upload-chunk', function (Request $request) {
+            return Limit::perMinute(600)->by($request->ip());
+        });
 
         Menu::observe(MenuObserver::class);
         MenuItem::observe(MenuItemObserver::class);

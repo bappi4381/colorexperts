@@ -41,7 +41,7 @@ it('renders one h1 and the correct division accent on each home', function (stri
 it('renders an inner content page without horizontal layout breakage markers', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $this->get('/about')
+    $this->get('/about/')
         ->assertOk()
         ->assertSee('<h1', false)
         ->assertSee('overflow-x-clip', false);

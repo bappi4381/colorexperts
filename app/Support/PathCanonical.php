@@ -32,6 +32,7 @@ class PathCanonical
             'preview',
             'webhooks',
             'quote',
+            'internal',
             'filament',
             'vendor',
             '_debugbar',

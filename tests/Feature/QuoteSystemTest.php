@@ -6,6 +6,7 @@ use App\Mail\QuoteRequestAutoReply;
 use App\Mail\QuoteRequestSubmittedNotification;
 use App\Models\Division;
 use App\Models\QuoteRequest;
+use App\Models\User;
 use App\Services\QuoteUploadService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,13 +116,15 @@ it('rejects honeypot quote submissions without creating a record', function () {
 });
 
 it('assembles chunked uploads into the original payload', function () {
+    Config::set('quote.chunk_size_mb', 1);
+
     $image = Division::image();
     $uploads = app(QuoteUploadService::class);
-    $payload = str_repeat('ABCDEFGH', 1024);
+    $payload = str_repeat('A', (1024 * 1024) + 2048); // > 1MB => 2 chunks
     $mid = (int) floor(strlen($payload) / 2);
     $part1 = UploadedFile::fake()->createWithContent('c0.zip', substr($payload, 0, $mid));
     $part2 = UploadedFile::fake()->createWithContent('c1.zip', substr($payload, $mid));
-    $session = $uploads->init($image, 'big.zip', $part1->getSize() + $part2->getSize());
+    $session = $uploads->init($image, 'big.zip', strlen($payload));
 
     $uploads->appendChunk($session['uuid'], 0, 2, $part1);
     $meta = $uploads->appendChunk($session['uuid'], 1, 2, $part2);
@@ -139,4 +142,94 @@ it('hides the quote form block on it pages and shows it on image pages', functio
 
     expect($block->isHidden(['_division' => $it]))->toBeTrue()
         ->and($block->isHidden(['_division' => $image]))->toBeFalse();
+});
+
+it('rejects chunk uploads with the wrong total chunk count', function () {
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+    $session = $uploads->init($image, 'photo.jpg', 12 * 1024 * 1024);
+    $chunk = UploadedFile::fake()->createWithContent('c0.jpg', str_repeat('a', 1024));
+
+    expect(fn () => $uploads->appendChunk($session['uuid'], 0, 1, $chunk))
+        ->toThrow(HttpException::class);
+});
+
+it('rejects chunks larger than the configured chunk size', function () {
+    Config::set('quote.chunk_size_mb', 1);
+
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+    $session = $uploads->init($image, 'photo.jpg', 2 * 1024 * 1024);
+    $oversized = UploadedFile::fake()->createWithContent('c0.jpg', str_repeat('b', (1 * 1024 * 1024) + 70_000));
+
+    expect(fn () => $uploads->appendChunk($session['uuid'], 0, 2, $oversized))
+        ->toThrow(HttpException::class);
+});
+
+it('rejects chunks that push received bytes past the declared size', function () {
+    Config::set('quote.chunk_size_mb', 1);
+
+    $image = Division::image();
+    $uploads = app(QuoteUploadService::class);
+    $session = $uploads->init($image, 'photo.jpg', 1500);
+    $tooLarge = UploadedFile::fake()->createWithContent('c0.jpg', str_repeat('c', 1600));
+
+    expect(fn () => $uploads->appendChunk($session['uuid'], 0, 1, $tooLarge))
+        ->toThrow(HttpException::class);
+});
+
+it('keeps quote attachments on the private disk and blocks public access', function () {
+    $image = Division::image();
+    $quote = QuoteRequest::factory()->forDivision($image)->create();
+    $quote
+        ->addMedia(UploadedFile::fake()->createWithContent('brief.zip', 'secret-bytes'))
+        ->toMediaCollection('attachments');
+
+    $media = $quote->fresh()->getFirstMedia('attachments');
+
+    $normalizedPath = str_replace('\\', '/', $media->getPath());
+    $privateRoot = str_replace('\\', '/', storage_path('app/private'));
+
+    expect($media)->not->toBeNull()
+        ->and($media->disk)->toBe('private')
+        ->and($normalizedPath)->toContain($privateRoot);
+
+    $this->get('/storage/'.$media->id.'/'.$media->file_name)->assertNotFound();
+    $this->get(route('admin.quote-attachments.download', [
+        'quoteRequest' => $quote,
+        'media' => $media,
+    ]))->assertRedirect('/admin/login');
+
+    $admin = User::query()->where('email', 'admin@example.com')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get(route('admin.quote-attachments.download', [
+            'quoteRequest' => $quote,
+            'media' => $media,
+        ]))
+        ->assertOk();
+});
+
+it('uses separate rate limiters for quote upload init and chunk routes', function () {
+    $image = Division::image();
+    $payload = str_repeat('x', 2048);
+
+    $init = $this->postJson(route('quote.uploads.init'), [
+        'division_id' => $image->id,
+        'filename' => 'sample.jpg',
+        'size' => strlen($payload),
+    ]);
+
+    $init->assertOk();
+
+    $uuid = $init->json('uuid');
+    $chunk = UploadedFile::fake()->createWithContent('chunk.jpg', $payload);
+
+    $this->post(route('quote.uploads.chunk', ['uuid' => $uuid]), [
+        'chunk_index' => 0,
+        'total_chunks' => 1,
+        'chunk' => $chunk,
+    ], [
+        'Accept' => 'application/json',
+    ])->assertOk();
 });

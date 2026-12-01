@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/paypal',
         ]);
 
+        $middleware->redirectGuestsTo(fn (): string => url('/admin/login'));
+
         $middleware->web(prepend: [
             ResolvePathRedirect::class,
             EnsureTrailingSlash::class,

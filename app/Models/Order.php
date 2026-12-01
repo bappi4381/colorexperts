@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -60,23 +59,34 @@ class Order extends Model
 
     public static function generateJobId(): string
     {
-        return DB::transaction(function (): string {
-            $year = now()->format('Y');
-            $prefix = 'CE-'.$year.'-';
+        $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $year = now()->format('Y');
 
-            $latest = static::query()
-                ->where('job_id', 'like', $prefix.'%')
-                ->lockForUpdate()
-                ->orderByDesc('job_id')
-                ->value('job_id');
+        do {
+            $suffix = '';
 
-            $sequence = 1;
-
-            if (is_string($latest) && preg_match('/CE-\d{4}-(\d+)$/', $latest, $matches) === 1) {
-                $sequence = ((int) $matches[1]) + 1;
+            for ($i = 0; $i < 6; $i++) {
+                $suffix .= $alphabet[random_int(0, strlen($alphabet) - 1)];
             }
 
-            return $prefix.str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);
-        });
+            $jobId = 'CE-'.$year.'-'.$suffix;
+        } while (static::query()->where('job_id', $jobId)->exists());
+
+        return $jobId;
+    }
+
+    public static function maskClientName(string $name): string
+    {
+        $parts = preg_split('/\s+/u', trim($name)) ?: [];
+
+        return collect($parts)
+            ->filter(fn (string $part): bool => $part !== '')
+            ->map(function (string $part): string {
+                $first = mb_substr($part, 0, 1);
+
+                return $first === '' ? '' : $first.'***';
+            })
+            ->filter()
+            ->implode(' ');
     }
 }

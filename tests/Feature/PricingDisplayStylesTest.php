@@ -48,7 +48,7 @@ it('renders tiers in order with the featured tier marked', function () {
         ]);
     }
 
-    $html = $this->get('/'.$page->slug)->assertOk()->getContent();
+    $html = $this->get('/'.$page->slug.'/')->assertOk()->getContent();
 
     expect($html)->toContain('Basic')
         ->and($html)->toContain('Medium')
@@ -128,7 +128,7 @@ it('hides pricing blocks on IT division pages', function () {
         ]],
     ]);
 
-    $html = $this->get('/'.$page->slug)->assertOk()->getContent();
+    $html = $this->get('/'.$page->slug.'/')->assertOk()->getContent();
 
     expect($html)->not->toContain('Should not render pricing')
         ->and($html)->not->toContain('data-type="pricing_cards"');

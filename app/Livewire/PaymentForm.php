@@ -87,7 +87,7 @@ class PaymentForm extends Component
         $this->orderId = $order->id;
         $this->amountDisplay = number_format((float) $order->amount, 2, '.', '');
         $this->currencyDisplay = strtoupper($order->currency);
-        $this->clientNameDisplay = $order->client_name;
+        $this->clientNameDisplay = Order::maskClientName((string) $order->client_name);
         $this->lookedUp = true;
     }
 

@@ -47,7 +47,7 @@ it('renders a before after grid with titles and placeholders when images are mis
         ],
     ]);
 
-    $this->get('/samples-page')
+    $this->get('/samples-page/')
         ->assertOk()
         ->assertSee('Samples', false)
         ->assertSee('E-commerce product photo editing', false)
@@ -110,7 +110,7 @@ it('renders pricing list cards with seeded plan items and prices', function () {
         ],
     ]);
 
-    $this->get('/pricing-preview-page')
+    $this->get('/pricing-preview-page/')
         ->assertOk()
         ->assertSee('Clipping Path', false)
         ->assertSee('Starts from', false)
