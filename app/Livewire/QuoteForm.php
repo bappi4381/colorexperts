@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Mail\QuoteRequestAutoReply;
 use App\Mail\QuoteRequestSubmittedNotification;
 use App\Models\Division;
+use App\Models\Page;
 use App\Models\PricingPlan;
 use App\Models\QuoteRequest;
 use App\Services\QuoteUploadService;
@@ -54,6 +55,28 @@ class QuoteForm extends Component
         abort_unless($division->has_quote, 404);
 
         $this->divisionId = $division->id;
+
+        $serviceSlug = request()->query('service');
+        if (is_string($serviceSlug) && filled($serviceSlug)) {
+            $page = Page::query()
+                ->where('division_id', $division->id)
+                ->where('slug', $serviceSlug)
+                ->first();
+
+            if ($page !== null) {
+                $title = $page->title;
+                $lookingOptions = $this->lookingForOptions($division);
+
+                if (in_array($title, $lookingOptions, true)) {
+                    $this->looking_for = [$title];
+                }
+
+                $serviceOptions = $this->serviceOptions($division);
+                if (in_array($title, $serviceOptions, true)) {
+                    $this->service = $title;
+                }
+            }
+        }
     }
 
     public function nextStep(): void

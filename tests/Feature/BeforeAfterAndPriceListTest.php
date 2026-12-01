@@ -5,14 +5,12 @@ use App\Models\Page;
 use App\Models\PricingItem;
 use App\Models\PricingPlan;
 use Database\Seeders\DivisionSeeder;
-use Database\Seeders\MenuSeeder;
-use Database\Seeders\PageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->seed([DivisionSeeder::class, MenuSeeder::class, PageSeeder::class]);
+    $this->seed(DivisionSeeder::class);
 });
 
 it('renders a before after grid with titles and placeholders when images are missing', function () {

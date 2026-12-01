@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Enums\PageStatus;
+use App\Enums\PricingDisplayStyle;
 use App\Enums\PricingNodeType;
 use App\Models\Division;
 use App\Models\Page;
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
+use App\Models\PricingSample;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -30,7 +32,7 @@ class PricingService
         }
 
         return PricingPlan::query()
-            ->with(['items', 'tiers', 'media', 'page.division'])
+            ->with(['items', 'tiers', 'media', 'samples.media', 'page.division'])
             ->find($planId);
     }
 
@@ -48,7 +50,7 @@ class PricingService
                 $nodes = PricingNode::query()
                     ->where('division_id', $divisionId)
                     ->where('is_active', true)
-                    ->with(['plan.items', 'plan.tiers', 'plan.page'])
+                    ->with(['plan.items', 'plan.tiers', 'plan.media', 'plan.samples.media', 'samples.media'])
                     ->orderBy('sort_order')
                     ->get();
 
@@ -72,7 +74,7 @@ class PricingService
         }
 
         $plans = PricingPlan::query()
-            ->with(['items', 'tiers', 'media', 'page.division'])
+            ->with(['items', 'tiers', 'media', 'samples.media', 'page.division'])
             ->whereIn('id', $ids)
             ->visible()
             ->get()
@@ -163,6 +165,290 @@ class PricingService
         }
     }
 
+    public function startsFromRollup(PricingNode $node): ?string
+    {
+        if ($node->isPlan()) {
+            return $node->plan?->startsFrom();
+        }
+
+        if (! $node->isGroup()) {
+            return null;
+        }
+
+        $prices = $this->collectChildPlanPrices($node);
+
+        if ($prices->isEmpty()) {
+            return null;
+        }
+
+        return number_format($prices->min(), 2, '.', '');
+    }
+
+    /**
+     * @return Collection<int, float>
+     */
+    private function collectChildPlanPrices(PricingNode $group): Collection
+    {
+        $children = $group->relationLoaded('children')
+            ? $group->children
+            : $group->children()->with(['plan.items', 'plan.tiers'])->get();
+
+        return $children
+            ->filter(fn (PricingNode $child): bool => $child->is_active && $child->isPlan() && $child->plan)
+            ->map(fn (PricingNode $child): ?string => $child->plan?->startsFrom())
+            ->filter()
+            ->map(fn (string $price): float => (float) $price)
+            ->values();
+    }
+
+    /**
+     * @param  array<string, mixed>  $blockData
+     * @return array{plans: Collection<int, PricingPlan>, rollup_plan_ids: list<int>}
+     */
+    public function resolveCardPlans(array $blockData, Division $division, ?Page $page = null): array
+    {
+        $source = $blockData['source'] ?? ($blockData['selection_mode'] ?? 'division_tree');
+
+        if ($source === 'all_for_division') {
+            $source = 'division_tree';
+        }
+
+        if ($source === 'selected') {
+            $source = 'picked';
+        }
+
+        $plans = collect();
+        $rollupPlanIds = [];
+
+        if ($source === 'this_page' && $page !== null) {
+            $plan = $this->plansForPage($page);
+            if ($plan !== null && $plan->is_active && $plan->page?->status === PageStatus::Published) {
+                $plans = collect([$plan]);
+            }
+        } elseif ($source === 'child_pages' && $page !== null) {
+            $childIds = $page->children()
+                ->where('status', PageStatus::Published)
+                ->pluck('id');
+
+            $childPlans = PricingPlan::query()
+                ->with(['items', 'tiers', 'media', 'samples.media', 'page'])
+                ->whereIn('page_id', $childIds)
+                ->visible()
+                ->get();
+
+            $plans = $childPlans;
+            $rollupPlanIds = $childPlans->pluck('id')->all();
+        } elseif ($source === 'picked') {
+            $ids = $blockData['pricing_plan_ids'] ?? [];
+            $plans = $this->byIds(array_map('intval', (array) $ids));
+        } elseif ($source === 'featured') {
+            $plans = PricingPlan::query()
+                ->with(['items', 'tiers', 'media', 'samples.media', 'page'])
+                ->featured()
+                ->visible()
+                ->orderBy('id')
+                ->get();
+        } else {
+            $tree = $this->tree($division);
+            $groupId = $blockData['group_node_id'] ?? null;
+
+            if ($groupId) {
+                $group = $this->findGroupInTree($tree, (int) $groupId);
+                $nodes = $group['children'] ?? [];
+            } else {
+                $nodes = $tree;
+            }
+
+            $plans = collect($this->flattenPlansFromTree($nodes));
+        }
+
+        $maxCount = $blockData['max_count'] ?? null;
+        if (filled($maxCount)) {
+            $plans = $plans->take((int) $maxCount);
+        }
+
+        return [
+            'plans' => $plans,
+            'rollup_plan_ids' => $rollupPlanIds,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $blockData
+     * @return Collection<int, PricingPlan>
+     */
+    public function resolveTablePlans(array $blockData, Division $division): Collection
+    {
+        $source = $blockData['source'] ?? 'inline';
+
+        if ($source === 'inline') {
+            return collect();
+        }
+
+        if ($source === 'picked') {
+            $ids = $blockData['pricing_plan_ids'] ?? [];
+
+            return $this->byIds(array_map('intval', (array) $ids));
+        }
+
+        if ($source === 'division_tree') {
+            $tree = $this->tree($division);
+            $groupId = $blockData['group_node_id'] ?? null;
+
+            if ($groupId) {
+                $group = $this->findGroupInTree($tree, (int) $groupId);
+
+                return collect($this->flattenPlansFromTree($group['children'] ?? []));
+            }
+
+            return collect($this->flattenPlansFromTree($tree));
+        }
+
+        return collect();
+    }
+
+    /**
+     * @return array{
+     *   tier_plans: Collection<int, PricingPlan>,
+     *   use_shared_matrix: bool,
+     *   entries: list<array<string, mixed>>,
+     *   is_empty: bool,
+     * }
+     */
+    public function pageViewModel(Division $division): array
+    {
+        $tree = $this->tree($division);
+        $tierPlans = collect($this->flattenPlansFromTree($tree))
+            ->filter(fn (PricingPlan $plan): bool => $plan->display_style === PricingDisplayStyle::Tiers)
+            ->values();
+
+        $tierSignatures = $tierPlans->map(fn (PricingPlan $plan): string => $plan->tierPriceSignature())->unique()->values();
+        $useSharedMatrix = $tierPlans->count() > 1 && $tierSignatures->count() === 1;
+
+        $entries = [];
+        if ($useSharedMatrix) {
+            $entries[] = [
+                'type' => 'shared_matrix',
+                'plans' => $tierPlans,
+            ];
+        }
+
+        foreach ($tree as $node) {
+            $entry = $this->pageEntryFromNode($node, $useSharedMatrix);
+            if ($entry !== null) {
+                $entries[] = $entry;
+            }
+        }
+
+        return [
+            'tier_plans' => $tierPlans,
+            'use_shared_matrix' => $useSharedMatrix,
+            'entries' => $entries,
+            'is_empty' => $tree === [],
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $nodes
+     * @return list<PricingPlan>
+     */
+    public function flattenPlansFromTree(array $nodes): array
+    {
+        $out = [];
+
+        foreach ($nodes as $node) {
+            if (($node['type'] ?? null) === 'plan' && ($node['plan'] ?? null) instanceof PricingPlan) {
+                $out[] = $node['plan'];
+            }
+
+            foreach ($this->flattenPlansFromTree($node['children'] ?? []) as $childPlan) {
+                $out[] = $childPlan;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $nodes
+     */
+    public function findGroupInTree(array $nodes, int $groupId): ?array
+    {
+        foreach ($nodes as $node) {
+            if (($node['type'] ?? null) === 'group' && (int) ($node['id'] ?? 0) === $groupId) {
+                return $node;
+            }
+
+            $found = $this->findGroupInTree($node['children'] ?? [], $groupId);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @return array<string, mixed>|null
+     */
+    private function pageEntryFromNode(array $node, bool $useSharedMatrix): ?array
+    {
+        if (($node['type'] ?? null) === 'group') {
+            $children = [];
+            foreach ($node['children'] ?? [] as $child) {
+                $childEntry = $this->pagePlanChildEntry($child, $useSharedMatrix);
+                if ($childEntry !== null) {
+                    $children[] = $childEntry;
+                }
+            }
+
+            if ($children === [] && (($node['samples'] ?? collect())->isEmpty())) {
+                return null;
+            }
+
+            return [
+                'type' => 'group',
+                'title' => $node['title'] ?? null,
+                'starts_from' => $node['starts_from'] ?? null,
+                'samples' => $node['samples'] ?? collect(),
+                'children' => $children,
+            ];
+        }
+
+        if (($node['type'] ?? null) === 'plan' && ($node['plan'] ?? null) instanceof PricingPlan) {
+            $child = $this->pagePlanChildEntry($node, $useSharedMatrix);
+
+            return $child !== null ? $child : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @return array<string, mixed>|null
+     */
+    private function pagePlanChildEntry(array $node, bool $useSharedMatrix): ?array
+    {
+        if (($node['type'] ?? null) !== 'plan' || ! ($node['plan'] ?? null) instanceof PricingPlan) {
+            return null;
+        }
+
+        /** @var PricingPlan $plan */
+        $plan = $node['plan'];
+
+        if ($plan->display_style === PricingDisplayStyle::Tiers) {
+            if ($useSharedMatrix) {
+                return ['type' => 'tier_summary', 'plan' => $plan];
+            }
+
+            return ['type' => 'tier', 'plan' => $plan];
+        }
+
+        return ['type' => 'list', 'plan' => $plan];
+    }
+
     /**
      * Cache-safe tree: plan models replaced with plan_id + starts_from snapshot.
      *
@@ -233,12 +519,22 @@ class PricingService
         $plans = $planIds === []
             ? collect()
             : PricingPlan::query()
-                ->with(['items', 'tiers', 'media', 'page.division'])
+                ->with(['items', 'tiers', 'media', 'samples.media', 'page.division'])
                 ->whereIn('id', $planIds)
                 ->get()
                 ->keyBy('id');
 
-        $hydrate = function (array $nodes) use (&$hydrate, $plans): array {
+        $groupIds = $this->collectGroupIds($nodes);
+        $groupSamples = $groupIds === []
+            ? collect()
+            : PricingSample::query()
+                ->with('media')
+                ->whereIn('pricing_node_id', $groupIds)
+                ->orderBy('sort_order')
+                ->get()
+                ->groupBy('pricing_node_id');
+
+        $hydrate = function (array $nodes) use (&$hydrate, $plans, $groupSamples): array {
             $result = [];
 
             foreach ($nodes as $node) {
@@ -269,6 +565,7 @@ class PricingService
                     'title' => $node['title'] ?? null,
                     'plan' => null,
                     'starts_from' => $node['starts_from'] ?? null,
+                    'samples' => $groupSamples->get($node['id'] ?? null, collect())->values(),
                     'children' => $children,
                 ];
             }
@@ -277,6 +574,27 @@ class PricingService
         };
 
         return $hydrate($nodes);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $nodes
+     * @return list<int>
+     */
+    private function collectGroupIds(array $nodes): array
+    {
+        $ids = [];
+
+        foreach ($nodes as $node) {
+            if (($node['type'] ?? null) === 'group' && filled($node['id'] ?? null)) {
+                $ids[] = (int) $node['id'];
+            }
+
+            foreach ($this->collectGroupIds($node['children'] ?? []) as $childId) {
+                $ids[] = $childId;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**

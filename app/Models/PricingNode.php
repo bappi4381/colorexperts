@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PricingNodeType;
 use App\Models\Concerns\BelongsToDivision;
+use App\Services\PricingService;
 use Database\Factories\PricingNodeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,29 +70,16 @@ class PricingNode extends Model
         return $this->type === PricingNodeType::Plan;
     }
 
+    public function samples(): HasMany
+    {
+        return $this->hasMany(PricingSample::class, 'pricing_node_id')->orderBy('sort_order');
+    }
+
     /**
      * Lowest starts-from among active visible child plans (groups only).
      */
     public function startsFromRollup(): ?string
     {
-        if (! $this->isGroup()) {
-            return $this->plan?->startsFrom();
-        }
-
-        $plans = $this->relationLoaded('children')
-            ? $this->children
-            : $this->children()->with('plan.items')->get();
-
-        $prices = $plans
-            ->filter(fn (self $node): bool => $node->is_active && $node->isPlan() && $node->plan)
-            ->map(fn (self $node): ?string => $node->plan?->startsFrom())
-            ->filter()
-            ->map(fn (string $price): float => (float) $price);
-
-        if ($prices->isEmpty()) {
-            return null;
-        }
-
-        return number_format($prices->min(), 2, '.', '');
+        return app(PricingService::class)->startsFromRollup($this);
     }
 }

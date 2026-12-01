@@ -145,7 +145,7 @@ class PageResource extends Resource
                                 }
                                 $data = $block['data'] ?? [];
                                 $source = $data['source'] ?? $data['selection_mode'] ?? null;
-                                $ids = $data['pricing_plan_ids'] ?? $data['pricing_category_ids'] ?? [];
+                                $ids = $data['pricing_plan_ids'] ?? [];
                                 if (in_array($source, ['picked', 'selected'], true) && in_array($plan->id, $ids, true)) {
                                     return true;
                                 }

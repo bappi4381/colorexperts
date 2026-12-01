@@ -1,6 +1,5 @@
 @props([
-    'plan' => null,
-    'category' => null,
+    'plan',
     'division' => null,
     'rollupOnly' => false,
     'freeTrialLabel' => 'Free Trial',
@@ -13,18 +12,33 @@
     use App\Models\PricingPlan;
 
     /** @var PricingPlan $resolved */
-    $resolved = $plan ?? $category;
+    $resolved = $plan;
 
     $title = $resolved->title();
     $startsFrom = $resolved->startsFrom();
     $unit = $resolved->unit_label ?: 'per image';
-    $before = $resolved->getFirstMediaUrl('before') ?: null;
-    $after = $resolved->getFirstMediaUrl('after') ?: null;
+    $samples = $resolved->relationLoaded('samples')
+        ? $resolved->samples
+        : $resolved->samples()->with('media')->get();
     $items = $rollupOnly ? collect() : $resolved->items;
     $quoteUrl = $division?->primaryCtaUrl() ?? '/get-a-quote';
     $isContactMode = $resolved->button_mode === PricingButtonMode::ContactAndQuote;
-    $secondaryLabel = $isContactMode ? $contactLabel : $freeTrialLabel;
-    $secondaryUrl = $isContactMode ? ($division?->primaryCtaUrl() ?? '/contact') : '#';
+
+    $serviceSlug = $resolved->page?->slug;
+    $freeTrialUrl = null;
+
+    if ($isContactMode) {
+        $secondaryLabel = $contactLabel;
+        $secondaryUrl = $division?->primaryCtaUrl() ?? '/contact';
+        $showSecondary = filled($secondaryUrl) && $secondaryUrl !== '#';
+    } else {
+        $secondaryLabel = $freeTrialLabel;
+        if ($division?->has_quote && filled($serviceSlug)) {
+            $freeTrialUrl = $quoteUrl.'?service='.urlencode($serviceSlug);
+        }
+        $secondaryUrl = $freeTrialUrl;
+        $showSecondary = filled($secondaryUrl);
+    }
 
     $formatMoney = static function (?string $amount): ?string {
         if ($amount === null || $amount === '') {
@@ -35,19 +49,25 @@
     };
 
     $startsFromLabel = $formatMoney($startsFrom);
+    $hasSamples = $samples->isNotEmpty() && $samples->contains(
+        fn ($sample): bool => filled($sample->beforeUrl()) || filled($sample->afterUrl())
+    );
 @endphp
 
-<article {{ $attributes->class(['ce-card flex flex-col overflow-hidden']) }}>
-    @if ($before || $after)
-        <x-before-after-pair
-            :before="$before"
-            :after="$after"
+<article {{ $attributes->class([
+    'ce-card overflow-hidden',
+    'grid lg:grid-cols-2' => $hasSamples,
+    'flex flex-col' => ! $hasSamples,
+]) }}>
+    @if ($hasSamples)
+        <x-pricing-sample-gallery
+            :samples="$samples"
             :title="$title"
-            variant="side_by_side"
+            class="border-b border-line lg:border-b-0 lg:border-r"
         />
     @endif
 
-    <div class="flex flex-1 flex-col p-7">
+    <div class="flex flex-col p-7">
         <h3 class="text-lg font-semibold text-ink">{{ $title }}</h3>
 
         @if ($startsFromLabel)
@@ -74,9 +94,11 @@
         @endif
 
         <div class="mt-5 flex flex-wrap gap-2.5">
-            <a href="{{ $secondaryUrl }}" class="ce-btn-outline min-h-11 flex-1 basis-[7.5rem]">
-                {{ $secondaryLabel }}
-            </a>
+            @if ($showSecondary)
+                <a href="{{ $secondaryUrl }}" class="ce-btn-outline min-h-11 flex-1 basis-[7.5rem]">
+                    {{ $secondaryLabel }}
+                </a>
+            @endif
             <a href="{{ $quoteUrl }}" class="ce-btn-primary min-h-11 flex-1 basis-[7.5rem]">
                 {{ $quoteLabel }}
             </a>

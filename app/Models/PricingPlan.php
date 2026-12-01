@@ -69,9 +69,12 @@ class PricingPlan extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('before')->singleFile();
-        $this->addMediaCollection('after')->singleFile();
         $this->addMediaCollection('thumbnail')->singleFile();
+    }
+
+    public function samples(): HasMany
+    {
+        return $this->hasMany(PricingSample::class)->orderBy('sort_order');
     }
 
     public function page(): BelongsTo
@@ -100,7 +103,7 @@ class PricingPlan extends Model implements HasMedia
     }
 
     /**
-     * Signature of tier prices for comparing whether categories share the same matrix.
+     * Signature of tier prices for comparing whether plans share the same matrix.
      */
     public function tierPriceSignature(): string
     {

@@ -11,6 +11,7 @@ use App\Models\Page;
 use App\Models\PricingItem;
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
+use App\Models\PricingSample;
 use App\Models\PricingTier;
 use App\Observers\DivisionObserver;
 use App\Observers\MenuItemObserver;
@@ -19,6 +20,7 @@ use App\Observers\PageObserver;
 use App\Observers\PricingItemObserver;
 use App\Observers\PricingNodeObserver;
 use App\Observers\PricingPlanObserver;
+use App\Observers\PricingSampleObserver;
 use App\Observers\PricingTierObserver;
 use App\Services\DivisionContext;
 use App\Services\MenuService;
@@ -69,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         PricingItem::observe(PricingItemObserver::class);
         PricingTier::observe(PricingTierObserver::class);
         PricingNode::observe(PricingNodeObserver::class);
+        PricingSample::observe(PricingSampleObserver::class);
 
         View::composer(['front.partials.utility-bar', 'front.partials.site-header'], function ($view): void {
             $division = $view->getData()['division'] ?? null;

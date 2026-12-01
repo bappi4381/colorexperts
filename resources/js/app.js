@@ -8,6 +8,10 @@ if (document.querySelector('[data-testimonial-carousel]')) {
     import('./testimonial-carousel');
 }
 
+if (document.querySelector('[data-pricing-sample-carousel]')) {
+    import('./pricing-sample-carousel');
+}
+
 if (document.querySelector('[data-before-after]')) {
     import('./before-after');
 }

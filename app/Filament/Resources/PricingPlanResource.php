@@ -108,15 +108,29 @@ class PricingPlanResource extends Resource
                             ->required()
                             ->default(PricingMediaType::BeforeAfter->value)
                             ->live(),
-                        SpatieMediaLibraryFileUpload::make('before')
-                            ->label('Before image')
-                            ->collection('before')
-                            ->image()
-                            ->visible(fn (Get $get): bool => $get('media_type') !== PricingMediaType::Video->value),
-                        SpatieMediaLibraryFileUpload::make('after')
-                            ->label('After image')
-                            ->collection('after')
-                            ->image()
+                        Forms\Components\Repeater::make('samples')
+                            ->label('Before / After samples')
+                            ->relationship('samples')
+                            ->orderColumn('sort_order')
+                            ->reorderable()
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->schema([
+                                Forms\Components\TextInput::make('caption')
+                                    ->label('Caption')
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
+                                SpatieMediaLibraryFileUpload::make('before')
+                                    ->label('Before image')
+                                    ->collection('before')
+                                    ->image(),
+                                SpatieMediaLibraryFileUpload::make('after')
+                                    ->label('After image')
+                                    ->collection('after')
+                                    ->image(),
+                            ])
+                            ->columns(2)
+                            ->columnSpanFull()
                             ->visible(fn (Get $get): bool => $get('media_type') !== PricingMediaType::Video->value),
                         SpatieMediaLibraryFileUpload::make('thumbnail')
                             ->label('Video thumbnail')

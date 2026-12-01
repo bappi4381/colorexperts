@@ -1,6 +1,5 @@
 @props([
-    'plan' => null,
-    'category' => null,
+    'plan',
     'division' => null,
     'showTiers' => true,
     'quoteLabel' => 'Get a Quote',
@@ -10,7 +9,7 @@
     use App\Models\PricingPlan;
 
     /** @var PricingPlan $resolved */
-    $resolved = $plan ?? $category;
+    $resolved = $plan;
     $title = $resolved->title();
     $tiers = $resolved->relationLoaded('tiers') ? $resolved->tiers : $resolved->tiers()->orderBy('sort_order')->get();
     $factors = collect($resolved->factors ?? [])->filter()->values();
