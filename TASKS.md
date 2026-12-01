@@ -231,6 +231,7 @@ Design reference site er moto (colorexpertsbd.com): upore gradient contact strip
 - **IT menu:** Home, Services (dropdown), Portfolio, About Us, Contact Us. Upload/Quote/Price/Payment nai.
 - Logo ar menu jeno na dhaka (demo te Home logo r vitore dhukto: logo `flex:none`, menu `justify-content: safe flex-end`, chhoto padding, 1240px er niche hamburger).
 - Mobile: full-screen drawer, accordion, niche fixed Quote button.
+- **Division switcher nai** (preview bar sudhu demo te chilo). `/` = main page = Image Editing er header. Menu te `Video Production` click korle `/video` e jabe ar Video header (Video er nijer menu) ashbe; `IT Services` click korle `/it` ar IT header. Image e phire asha: logo click -> `/`. Prottek division er header sudhu tar nijer menu dekhay.
 
 - [ ] 4B.12 Header redesign upore er spec moto (`site-header`, `utility-bar`, `menu-items`), `nav-demo.html` er sathe milano
 - [ ] 4B.13 **Menu er prottek link er page seeder**: ekhon ~20 ta page seeded, menu te ~70 ta. `PageSeeder` (ba notun `MenuPagesSeeder`) e sob page create (published, thik template, parent, slug, excerpt, placeholder blocks) ar `MenuSeeder` oi page id diye menu banabe (kono `#` ba broken link nai). Details Prompt 20 e.

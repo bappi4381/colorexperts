@@ -102,13 +102,6 @@ li.has{position:relative}
 @media (min-width:1241px){.sticky-cta{display:none}}
 </style>
 
-<div class="preview"><div class="wrap">
-  <b>Navbar demo v3.</b> Preview the division header:
-  <button data-div="image" aria-pressed="true">Image Editing</button>
-  <button data-div="video" aria-pressed="false">Video Production</button>
-  <button data-div="it" aria-pressed="false">IT Services</button>
-</div></div>
-
 <div class="strip"><div class="wrap">
   <div class="l" id="contacts"></div>
   <div class="r" id="strip-links"></div>
@@ -135,7 +128,7 @@ li.has{position:relative}
 
 <section class="hero"><div class="wrap">
   <h1 id="heroH">Professional Photo Editing and Retouching Services</h1>
-  <p>The header stays on top while you scroll. Hover or click a menu item that has an arrow.</p>
+  <p>Demo: click Video Production or IT Services in the menu to open that division's own header. Click the logo to return to the main (Image Editing) home.</p>
   <a href="#" id="heroCta">Get started with quote</a>
 </div></section>
 <div class="wrap after"><div>Page content continues here.</div></div>
@@ -160,7 +153,7 @@ const STRIP=['Portfolio','Blog','Glossary','About Us','Contact Us','FAQ'];
 
 const DATA={
  image:{accent:'#2563EB',accent2:'#14b8a6',cta:'Get a Quote',h:'Professional Photo Editing and Retouching Services',
-  items:[{t:'Home',current:true},{t:'Image Editing',cols:IMG},{t:'Video Production',cols:VID},{t:'IT Services'},{t:'Price'},{t:'Payment'},{t:'Offers',drop:OFF},{t:'Upload Files',gold:true}]},
+  items:[{t:'Home',current:true},{t:'Image Editing',cols:IMG},{t:'Video Production',cols:VID,go:'video'},{t:'IT Services',go:'it'},{t:'Price'},{t:'Payment'},{t:'Offers',drop:OFF},{t:'Upload Files',gold:true}]},
  video:{accent:'#6D28D9',accent2:'#3b82f6',cta:'Get a Quote',h:'Video Editing and Post Production Services',
   items:[{t:'Home',current:true},{t:'Video Editing',drop:VEDIT},{t:'Post Production',drop:VPOST},{t:'Audio Editing',drop:AUD},{t:'Price'},{t:'Payment'},{t:'Upload Files',gold:true}]},
  it:{accent:'#0F766E',accent2:'#22c55e',cta:'Contact Us',h:'Software and Web Services for Growing Teams',
@@ -175,7 +168,6 @@ function render(){
   r.setProperty('--accent',d.accent); r.setProperty('--accent2',d.accent2);
   $('#heroH').textContent=d.h; $('#cta').textContent=d.cta; $('#cta2').textContent=d.cta;
   $('#heroCta').textContent=d.cta==='Contact Us'?'Contact us':'Get started with quote';
-  document.querySelectorAll('.preview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.div===cur));
   $('#contacts').innerHTML=`<span>${phone}USA: +1 (XXX) XXX-XXXX</span><span>${phone}UAE: +971 XX XXX XXXX</span><span>${mail}info@colorexperts.example</span>`;
   const sl=d.strip||STRIP;
   $('#strip-links').innerHTML=sl.map(x=>`<a href="#">${x}</a>`).join('');
@@ -201,22 +193,25 @@ function render(){
       li.addEventListener('mouseenter',()=>{closeAll();li._set(true)});
       li.addEventListener('mouseleave',e=>{ if(!(e.relatedTarget&&p.contains(e.relatedTarget)))li._set(false)});
       p.addEventListener('mouseleave',e=>{ if(!(e.relatedTarget&&li.contains(e.relatedTarget)))li._set(false)});
-      btn.addEventListener('click',()=>{const o=btn.getAttribute('aria-expanded')!=='true';closeAll();li._set(o)});
+      btn.addEventListener('click',()=>{if(it.go){go(it.go);return}const o=btn.getAttribute('aria-expanded')!=='true';closeAll();li._set(o)});
     } else {
       li.innerHTML=`<a class="top${it.gold?' gold':''}" href="#" ${it.current?'aria-current="page"':''}>${it.t}</a>`;
+      if(it.go)li.firstChild.addEventListener('click',e=>{e.preventDefault();go(it.go)});
     }
     menu.appendChild(li);
   });
   $('#drawerMenu').innerHTML=d.items.map(it=>{
-    if(it.cols) return `<div class="acc"><button aria-expanded="false">${it.t}${caret}</button><div class="sub">${it.cols.map(c=>`<h4>${c.h}</h4>${c.l.map(x=>`<a href="#">${x}</a>`).join('')}`).join('')}</div></div>`;
+    if(it.cols) return `<div class="acc"><button aria-expanded="false">${it.t}${caret}</button><div class="sub">${it.go?`<a href="#" data-go="${it.go}"><b>Open ${it.t} home</b></a>`:''}${it.cols.map(c=>`<h4>${c.h}</h4>${c.l.map(x=>`<a href="#">${x}</a>`).join('')}`).join('')}</div></div>`;
     if(it.drop) return `<div class="acc"><button aria-expanded="false">${it.t}${caret}</button><div class="sub">${it.drop.map(x=>`<a href="#">${x}</a>`).join('')}</div></div>`;
-    return `<div class="acc"><a href="#"${it.gold?' class="gold"':''}>${it.t}</a></div>`;
+    return `<div class="acc"><a href="#"${it.gold?' class="gold"':''}${it.go?` data-go="${it.go}"`:''}>${it.t}</a></div>`;
   }).join('');
+  document.querySelectorAll('#drawerMenu [data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#drawer').dataset.open='false';go(a.dataset.go)}));
   document.querySelectorAll('#drawerMenu .acc>button').forEach(b=>b.addEventListener('click',()=>{
     const a=b.parentElement,o=a.dataset.open!=='true';a.dataset.open=o;b.setAttribute('aria-expanded',o)}));
 }
 function closeAll(){document.querySelectorAll('#menu li.has').forEach(li=>li._set&&li._set(false))}
-document.querySelectorAll('.preview button').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.div;render()}));
+function go(d){cur=d;render();scrollTo({top:0});}
+document.querySelector('.logo').addEventListener('click',e=>{e.preventDefault();go('image')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('#drawer').dataset.open='false'}});
 document.addEventListener('click',e=>{if(!e.target.closest('#hdr'))closeAll()});
 $('#burger').addEventListener('click',()=>$('#drawer').dataset.open='true');
