@@ -221,6 +221,22 @@ Navbar v2 ar Pricing Builder er por kothao kothao "hojorobolo" hoyeche. Code por
 
 ---
 
+### Navbar design (confirmed 2026-12-01, demo: `nav-demo.html`) ar menu er page seeder
+
+Design reference site er moto (colorexpertsbd.com): upore gradient contact strip, tarpor ek line dark main header.
+- **Strip:** bame USA + UAE phone + email (Setting theke), dane `Portfolio, Blog, Glossary, About Us, Contact Us, FAQ` (IT te shudhu Blog, FAQ).
+- **Main row:** logo, UPPERCASE menu (white, 13.5px bold), active = yellow underline, `Upload Files` yellow, ekta pill `GET A QUOTE` (IT te `Contact Us`). Dropdown arrow, hover + click + keyboard.
+- **Image menu:** Home, Image Editing (5 column mega, blue heading), Video Production (3 column mega), IT Services, Price, Payment, Offers (small dropdown), Upload Files.
+- **Video division menu:** Home, Video Editing (dropdown 8), Post Production (dropdown 6), Audio Editing (dropdown 7), Price, Payment, Upload Files.
+- **IT menu:** Home, Services (dropdown), Portfolio, About Us, Contact Us. Upload/Quote/Price/Payment nai.
+- Logo ar menu jeno na dhaka (demo te Home logo r vitore dhukto: logo `flex:none`, menu `justify-content: safe flex-end`, chhoto padding, 1240px er niche hamburger).
+- Mobile: full-screen drawer, accordion, niche fixed Quote button.
+
+- [ ] 4B.12 Header redesign upore er spec moto (`site-header`, `utility-bar`, `menu-items`), `nav-demo.html` er sathe milano
+- [ ] 4B.13 **Menu er prottek link er page seeder**: ekhon ~20 ta page seeded, menu te ~70 ta. `PageSeeder` (ba notun `MenuPagesSeeder`) e sob page create (published, thik template, parent, slug, excerpt, placeholder blocks) ar `MenuSeeder` oi page id diye menu banabe (kono `#` ba broken link nai). Details Prompt 20 e.
+
+---
+
 ## Working note
 
 Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.

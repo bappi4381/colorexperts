@@ -366,10 +366,32 @@ Tests: sample gallery 0/1/many, group-level sample, tree order with mixed tier/l
 
 ---
 
+## Prompt 20: Navbar redesign and menu page seeder
+
+```
+Read AGENTS.md first. Open nav-demo.html in a browser; it is the approved design. Do not add dependencies.
+A. Header (resources/views/front/partials/site-header.blade.php, utility-bar.blade.php, menu-items.blade.php): match nav-demo.html.
+ - Top strip with a gradient from the division accent: left USA phone, UAE phone and email (from Settings: add contact_phone_usa, contact_phone_uae, contact_email if missing); right the secondary links Portfolio, Blog, Glossary, About Us, Contact Us, FAQ (menu location "utility", per division; IT shows only Blog and FAQ).
+ - Main row on a dark navy background (token --nav): logo, UPPERCASE bold 13.5px menu, active item with a yellow (#fbbf24) underline, Upload Files in yellow, one pill CTA (Get a Quote, or Contact Us when the division has no quote). The logo must never overlap the menu: logo flex:none, menu `justify-content: safe flex-end`, below 1240px show the hamburger drawer.
+ - Mega menu (full width, white, blue column headings, plain links) for 3-level items; a normal dropdown (white, bordered rows) for 2-level items. Hover, click and keyboard (Tab, Esc) all work. Mobile drawer: accordion, fixed bottom CTA.
+B. Menus per division (MenuSeeder), every item points to a real page:
+ - Image: Home, Image Editing (mega), Video Production (mega, links to the video division pages), IT Services, Price, Payment, Offers (dropdown), Upload Files.
+   Image Editing columns: "Remove Background From Images" (Clipping Path Service, Ghost Mannequin Effect, Photoshop Image Masking, Photoshop Shadow Service); "Professional Photo Retouching" (Photo Restoration Service, Photoshop Color Correction, High End Photo Retouching, Image Blending Service); "Photography Post Production" (Product Photo Editing, Fashion Photo Retouching, Wedding Photo Retouching, Real Estate Photo Editing); "Creative Editing Services" (Creative Photo Manipulation, 3D Modeling Services, Desktop Publishing, Video Editing and Post Production Services); "Vector Illustration & Conversion" (Raster to Vector Conversion, Vector Line Drawing & Artwork).
+   Video Production columns: "Video Editing Services" (E-Commerce Video Editing, Video Background Removal, Video Object Removal, Rotoscoping, Subtitling, Video Ad Creation, Vlog Editing, Video Masking); "Video Post Production Services" (Video Color Grading, Drone Video Editing, Wedding Video Editing, Music Video Editing, Corporate Video Editing, Explanatory Video); "Audio Editing" (Audio Enhancement, Audio Mixing, Audio Noise Reduction, Dialogue Editing, Artificial Voice Over Editing, Podcast Audio Editing, Voice Over Editing).
+   Offers: First Order Free, Comeback Campaign, Get Up to 40% Off, Christmas Photo Editing.
+ - Video division menu: Home, Video Editing (dropdown), Post Production (dropdown), Audio Editing (dropdown), Price, Payment, Upload Files.
+ - IT: Home, Services (dropdown: Web Development, Mobile Apps, Cloud and Hosting, IT Support), Portfolio, About Us, Contact Us. No Upload, Quote, Price or Payment.
+ - Utility menu: Portfolio, Blog, Glossary, About Us, Contact Us, FAQ.
+C. Page seeder: create a `MenuPagesSeeder` (called from DatabaseSeeder before MenuSeeder). It uses updateOrCreate by slug and must create every page used above (about 70): the services (template image_service / image_sub_service with the right parent_id, so breadcrumb and siblings work), video services, audio services, the 4 offers pages, Price (division pricing page), Payment, Upload Files, Get a Quote, Portfolio, Blog, Glossary, About Us, Contact Us, FAQ, and the IT pages. Each page: status published, division_id, unique slug (reuse the existing slugs: clipping-path-service, photoshop-masking-services, ghost-mannequin-effects-photoshop, photoshop-shadow-creation, photo-retouching-service, photoshop-color-correction, video-editing, audio-editing, ...), excerpt, SEO title, and placeholder blocks (hero + intro + steps + faq + cta_banner) marked "[Replace in admin]" so nothing is blank. Add a PricingPlan stub for pages that need a price list. MenuSeeder looks pages up by slug and fails the seed loudly (exception with the missing slug) when a page does not exist, so no dead links.
+Tests: seeding twice makes no duplicates, every active menu item resolves to a published page or a valid route, mega menu renders 5 and 3 columns, IT has no Upload/Quote link, the logo and the first menu item do not share a flex overflow (assert the classes). Run pint, the narrow tests, then php artisan test --compact.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
-2. Prompt 18 (navbar cleanup), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
+2. Prompt 18 (navbar cleanup), then 20 (navbar redesign + menu page seeder, uses nav-demo.html), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
 3. Prompt 15 (Blog and Portfolio), then 17 (review fixes: do this BEFORE going live), then 16 (launch).
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.
