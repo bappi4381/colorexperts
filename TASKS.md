@@ -234,6 +234,7 @@ Design reference site er moto (colorexpertsbd.com): upore gradient contact strip
 - **Division switcher nai** (preview bar sudhu demo te chilo). `/` = main page = Image Editing er header. Menu te `Video Production` click korle `/video` e jabe ar Video header (Video er nijer menu) ashbe; `IT Services` click korle `/it` ar IT header. Image e phire asha: logo click -> `/`. Prottek division er header sudhu tar nijer menu dekhay.
 
 - [ ] 4B.12 Header redesign upore er spec moto (`site-header`, `utility-bar`, `menu-items`), `nav-demo.html` er sathe milano
+- [ ] 4B.14 Admin theke sob handle: Menu Builder e "Top strip" (Topbar) location, Division form e `has_upload` + CTA + logo, Settings e USA/UAE phone ar email; "Add pages" multi-select; change korle menu cache clear. Code e hat dite hobe na.
 - [ ] 4B.13 **Menu er prottek link er page seeder**: ekhon ~20 ta page seeded, menu te ~70 ta. `PageSeeder` (ba notun `MenuPagesSeeder`) e sob page create (published, thik template, parent, slug, excerpt, placeholder blocks) ar `MenuSeeder` oi page id diye menu banabe (kono `#` ba broken link nai). Details Prompt 20 e.
 
 ---
