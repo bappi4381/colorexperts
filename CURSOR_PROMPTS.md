@@ -390,10 +390,27 @@ Tests: seeding twice makes no duplicates, every active menu item resolves to a p
 
 ---
 
+## Prompt 21: Fix review gaps after Prompts 17-20
+
+```
+Read AGENTS.md first. Run php artisan test --compact before and after. Fix these gaps from the review, with tests:
+1. MenuSeeder::run() must call PageSeeder, PricingSeeder and MenuPagesSeeder itself (all idempotent) so tests that seed [DivisionSeeder, MenuSeeder] work. Keep the exception for a missing slug. Update RedirectTest and ServicesGridStartsFromTest so they use updateOrCreate or other slugs instead of the seeded 'clipping-path-service' etc., and make the "hides the price when no plan is linked" test use a page that really has no plan.
+2. FrontQaTest forbids hex colors in front/block blades. Move #fbbf24, #0b2a4a, #1565c0 and any other hex from site-header, menu-items, utility-bar and layout into CSS tokens (--ce-gold, --ce-nav, --ce-link) and use utility classes. Test must pass without loosening it.
+3. Menu Builder: allow a top-level Group as a normal dropdown (used by the Video menu, Offers and IT Services), allow Mega and Group to have an optional link (url or page) so `Video Production` keeps going to /video after an admin saves, and stop persistPayload wiping that url. Group under Mega stays valid. Update validateTree and the edit form; test: seed, load the Menu Builder, save without changes, and the seeded tree must be identical (including the Video Production link).
+4. Topbar and footer items for Blog, Portfolio and Contact must be Link items with route() URLs (front.blog / front.division.blog, front.portfolio / front.division.portfolio, front.contact / front.division.contact), not Page items. Delete the placeholder pages that nothing links to or that shadow routes: blog, portfolio, contact (keep a Contact page only if the Contact template is still used), payment, upload-files, video-payment, video-upload-files, video-blog, video-portfolio, it-blog, it-portfolio, it-upload-files, it-payment. Add a migration or seeder step that removes them if they exist and has no menu items. IT main menu Portfolio and Contact Us use the route URLs too.
+5. MenuPagesSeeder: do not create stub price plans with "From $0.49 per image". Create no plan for video, audio and IT pages; for image pages create none either, or a plan with no items and is_active=false. The mega menu "From $..." badge shows only when a real plan with a price exists. Keep the Offers pages as normal content pages.
+6. Video and IT service pages: stop using PageTemplate::Service (legacy). Add video_service (and it_service if needed) or reuse the image_service partial so they get a breadcrumb, sibling links, plan/sample section and CTA like the image pages. Group headings in the Image Editing mega menu (Remove Background From Images, Professional Photo Retouching, ...) must link to their hub pages created by MenuPagesSeeder (use the optional link from step 3).
+7. Placeholder content: pages whose text contains "[Replace in admin]" get meta robots noindex and are left out of sitemap.xml. Add `php artisan content:placeholders` that lists them per division (slug, title, edit URL) and exits with code 1 when any exist (so the launch checklist can use it).
+8. Remove the leftover DivisionSwitcher Livewire component and its CSS and the division pills in the footer if nothing uses them; collapse the identical if/else CTA branch in site-header.blade.php.
+Run pint, the narrow tests, then php artisan test --compact: everything must be green.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
 2. Prompt 18 (navbar cleanup), then 20 (navbar redesign + menu page seeder, uses nav-demo.html), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
-3. Prompt 15 (Blog and Portfolio), then 17 (review fixes: do this BEFORE going live), then 16 (launch).
+3. Prompt 21 (fix gaps found in review of 17-20: tests, builder, topbar links, fake prices), then 15 (Blog and Portfolio), then 16 (launch). Prompt 17 is already done.
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.

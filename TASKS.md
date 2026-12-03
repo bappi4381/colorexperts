@@ -239,6 +239,21 @@ Design reference site er moto (colorexpertsbd.com): upore gradient contact strip
 
 ---
 
+### Review of Prompts 17-20 (2026-12-03): gaps found
+
+Full suite chalaye: 181 test, 173 pass, 8 fail/error (age 64 error + 1 fail chilo). Baki gap:
+
+- [ ] 4C.1 **Test suite red**: `MenuSeeder` ekhon missing page e exception dey, kintu ~20 ta test file `seed([DivisionSeeder, MenuSeeder])` diye alada seed kore (64 error). Fix: `MenuSeeder::run()` nijei `PageSeeder`, `PricingSeeder`, `MenuPagesSeeder` call korbe (idempotent). Tarpor baki 7 fail: `RedirectTest`, `ServicesGridStartsFromTest` fixed slug (`clipping-path-service`) diye page create kore, seeded page er sathe unique conflict; stub price er karone "price hide when no plan" test fail.
+- [ ] 4C.2 `FrontQaTest` hex color rule fail: header/menu-items/utility-bar/layout te `#fbbf24`, `#0b2a4a`, `#1565c0` hardcoded. Token (`--ce-gold`, `--ce-nav`, `--ce-link`) CSS e, Blade e shudhu class.
+- [ ] 4C.3 **Menu Builder vs seeded menu mismatch**: Builder validation bole "Group must be under Mega", kintu seeded Video menu, IT Services ar Offers top-level `group` (dropdown). Admin e ei menu save korle error. Aro: builder `url` null kore dey mega/group er, tai `Video Production` click -> `/video` save er por hariye jay. Fix: top-level group = dropdown allowed; mega/group e optional "Open link" (url ba page).
+- [ ] 4C.4 **Video/IT Topbar link thik na**: Video/IT er Blog, Portfolio, Contact seeded Standard placeholder page ('/video-blog/', '/it-portfolio/') e jay, asol route '/video/blog/', '/video/portfolio/', '/video/contact/' e na. Footer ta route diye thik ache. Fix: Link item route() diye; orphan placeholder page (blog, portfolio, payment, upload-files, video-payment, video-upload-files, it-blog...) soriye dao.
+- [ ] 4C.5 **Fake price**: `MenuPagesSeeder` prottek service page e stub plan "From $0.49 per image" dey. Video/audio page e "per image" bhul, ar mega menu te sob page e "From $0.49" dekhay. Fix: stub price nai (ba video page e tiers); badge tokhon-i dekhabe jokhon admin real price dey.
+- [ ] 4C.6 Video/IT service page `Service (legacy)` template e. Image er moto breadcrumb + siblings + price/sample section er jonno proper template (`video_service`/`it_service`) ba shared partial. Image group heading (Remove Background From Images...) er hub page toiri hoyeche kintu menu te link nai; heading ke hub page e link koro.
+- [ ] 4C.7 Placeholder content live: ~70 page "[Replace in admin]" shoho published + sitemap e. Fix: placeholder page `noindex`, sitemap theke bad, ar `php artisan content:placeholders` command jeta list dey kon page e ekhono placeholder ache (launch checklist e).
+- [ ] 4C.8 Cleanup: `DivisionSwitcher` Livewire + CSS (ar footer er division nav) ekhono ache, header er duto `if/else` CTA branch hubohu ek, tai ekta kore.
+
+---
+
 ## Working note
 
 Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.
