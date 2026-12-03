@@ -254,6 +254,8 @@ Full suite chalaye: 181 test, 173 pass, 8 fail/error (age 64 error + 1 fail chil
 
 - [ ] 4C.9 **Menu Builder UI (screenshot 2026-12-03)**: (a) "Add items" e sudhu Pages / Custom link / Label, Mega ar Group add korar option nai; (b) Page list sob division er page dekhay (2D Animation, About IT Services...), default current division only, "All divisions" toggle; (c) badge duplicate (`MEGA` + `Mega`, `GROUP` + `Group`); (d) prottek row te 7 ta button (Active, Edit, Up, Down, Indent, Outdent, Delete), lomba list: group collapse/expand, Up/Down/Indent/Outdent ke row menu (...) te ana, drag handle rakha; (e) top-left e lal "All divisions" chip Menu Builder e confusing.
 
+- [ ] 4C.10 **Header on /upload-files (screenshot 2026-12-03)**: "Upload Files" duplicate (yellow menu item + outlined button), CTA yellow filled (approved: white pill, hover yellow), logo box yellow (approved: outlined box), active underline bhasche header er niche. Rule: header e Upload Files sudhu menu item, alada button nai; ekta CTA; active underline bar er bhitore.
+
 ---
 
 ## Working note
