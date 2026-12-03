@@ -252,6 +252,8 @@ Full suite chalaye: 181 test, 173 pass, 8 fail/error (age 64 error + 1 fail chil
 - [ ] 4C.7 Placeholder content live: ~70 page "[Replace in admin]" shoho published + sitemap e. Fix: placeholder page `noindex`, sitemap theke bad, ar `php artisan content:placeholders` command jeta list dey kon page e ekhono placeholder ache (launch checklist e).
 - [ ] 4C.8 Cleanup: `DivisionSwitcher` Livewire + CSS (ar footer er division nav) ekhono ache, header er duto `if/else` CTA branch hubohu ek, tai ekta kore.
 
+- [ ] 4C.9 **Menu Builder UI (screenshot 2026-12-03)**: (a) "Add items" e sudhu Pages / Custom link / Label, Mega ar Group add korar option nai; (b) Page list sob division er page dekhay (2D Animation, About IT Services...), default current division only, "All divisions" toggle; (c) badge duplicate (`MEGA` + `Mega`, `GROUP` + `Group`); (d) prottek row te 7 ta button (Active, Edit, Up, Down, Indent, Outdent, Delete), lomba list: group collapse/expand, Up/Down/Indent/Outdent ke row menu (...) te ana, drag handle rakha; (e) top-left e lal "All divisions" chip Menu Builder e confusing.
+
 ---
 
 ## Working note
