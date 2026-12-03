@@ -12,50 +12,59 @@
     $homePath = trim((string) ($division->url_prefix ?? ''), '/');
     $isHome = $currentPath === $homePath;
 
-    $showQuoteCta = $division->has_quote;
     $ctaUrl = $division->primaryCtaUrl();
     $ctaLabel = $division->primaryCtaLabel();
     $topbarNodes = $topbarMenu ?? [];
+
+    $menuData = [
+        'nodes' => $menu ?? [],
+        'depth' => 1,
+        'currentPath' => $currentPath,
+        'isHome' => $isHome,
+        'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
+        'division' => $division,
+    ];
 @endphp
 
-<header class="ce-site-header bg-[var(--ce-nav,#0b2a4a)] text-white" data-site-header>
-    <div class="ce-container">
-        <div class="ce-site-header-main flex min-h-[68px] items-center gap-4 min-[1241px]:min-h-[84px]">
-            <a href="{{ url('/') }}" class="ce-site-logo flex shrink-0 items-center gap-2.5 font-extrabold uppercase leading-tight tracking-wide">
+<header class="ce-site-header border-b border-white/10 bg-[var(--ce-nav,#0b2a4a)] text-white shadow-md" data-site-header>
+    <div class="mx-auto w-full max-w-[1440px] px-4 lg:px-6">
+        <div class="ce-site-header-main flex h-[68px] items-center gap-4 min-[1241px]:h-[76px]">
+            {{-- Logo --}}
+            <a href="{{ url('/') }}" class="ce-site-logo flex shrink-0 items-center gap-2.5 whitespace-nowrap leading-tight">
                 @if ($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $companyName }}" class="h-10 w-auto min-[1241px]:h-12">
+                    <img src="{{ $logoUrl }}" alt="{{ $companyName }}" class="h-10 w-auto min-[1241px]:h-11">
                 @else
-                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-white/50 bg-white/10 text-[15px] font-bold min-[1241px]:h-12 min-[1241px]:w-12" aria-hidden="true">CE</span>
-                    <span class="flex min-w-0 flex-col text-[16px] min-[1241px]:text-[19px]">
-                        <span class="truncate">{{ $companyName }}</span>
-                        <span class="text-[12px] font-semibold normal-case tracking-normal text-white/80 min-[1241px]:text-[15px]">{{ $division->navTagline() }}</span>
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#fbbf24] text-[15px] font-bold text-[var(--ce-nav,#0b2a4a)]" aria-hidden="true">CE</span>
+                    <span class="flex flex-col">
+                        <span class="text-[16px] font-bold uppercase tracking-wide">{{ $companyName }}</span>
+                        <span class="text-[12px] font-medium text-white/65">{{ $division->navTagline() }}</span>
                     </span>
                 @endif
             </a>
 
-            <nav class="ce-primary-nav hidden min-w-0 flex-1 min-[1241px]:block" aria-label="Primary">
-                @include('front.partials.menu-items', [
-                    'nodes' => $menu ?? [],
+            {{-- Desktop menu --}}
+            <nav class="ce-primary-nav hidden min-w-0 flex-1 justify-center min-[1241px]:flex [&_a]:whitespace-nowrap [&>ul]:flex-nowrap" aria-label="Primary">
+                @include('front.partials.menu-items', array_merge($menuData, [
                     'variant' => 'header',
-                    'depth' => 1,
-                    'currentPath' => $currentPath,
-                    'isHome' => $isHome,
-                    'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
-                    'uploadUrl' => $uploadUrl,
-                    'division' => $division,
-                ])
+                    'uploadUrl' => null,
+                ]))
             </nav>
 
-            <div class="ms-auto flex shrink-0 items-center gap-3">
-                @if ($showQuoteCta)
-                    <a href="{{ $ctaUrl }}" class="ce-nav-cta hidden rounded-full border-2 border-white bg-white px-5 py-2.5 text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)] shadow-[0_0_0_3px_rgba(255,255,255,0.18)] hover:border-[#fbbf24] hover:bg-[#fbbf24] min-[1241px]:inline-flex">
-                        {{ $ctaLabel }}
-                    </a>
-                @else
-                    <a href="{{ $ctaUrl }}" class="ce-nav-cta hidden rounded-full border-2 border-white bg-white px-5 py-2.5 text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)] shadow-[0_0_0_3px_rgba(255,255,255,0.18)] hover:border-[#fbbf24] hover:bg-[#fbbf24] min-[1241px]:inline-flex">
-                        {{ $ctaLabel }}
+            {{-- Actions --}}
+            <div class="ms-auto flex shrink-0 items-center gap-2.5">
+                @if ($uploadUrl)
+                    <a href="{{ $uploadUrl }}" aria-label="Upload Files" title="Upload Files"
+                       class="hidden h-10 items-center gap-2 rounded-lg border border-white/30 px-3 text-[13px] font-semibold whitespace-nowrap transition hover:border-white hover:bg-white/10 min-[1241px]:inline-flex">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/>
+                        </svg>
+                        <span class="hidden min-[1440px]:inline">Upload Files</span>
                     </a>
                 @endif
+
+                <a href="{{ $ctaUrl }}" class="ce-nav-cta hidden h-10 items-center whitespace-nowrap rounded-lg bg-[#fbbf24] px-4 text-[13px] font-bold text-[var(--ce-nav,#0b2a4a)] transition hover:bg-[#fcd34d] min-[1241px]:inline-flex">
+                    {{ $ctaLabel }}
+                </a>
 
                 <button type="button" class="ce-nav-burger inline-flex items-center rounded-lg border border-white/40 px-3.5 py-2 text-sm font-bold min-[1241px]:hidden" data-nav-drawer-open aria-expanded="false" aria-controls="ce-nav-drawer">
                     Menu
@@ -65,33 +74,21 @@
     </div>
 
     <div id="ce-mega-host" class="relative">
-        @include('front.partials.menu-items', [
-            'nodes' => $menu ?? [],
-            'variant' => 'mega-host',
-            'depth' => 1,
-            'currentPath' => $currentPath,
-            'isHome' => $isHome,
-            'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
-        ])
+        @include('front.partials.menu-items', array_merge($menuData, ['variant' => 'mega-host']))
     </div>
 
+    {{-- Mobile drawer --}}
     <div id="ce-nav-drawer" class="ce-nav-drawer fixed inset-0 z-[60] hidden overflow-auto bg-[var(--ce-nav,#0b2a4a)] p-4 pb-28 text-white min-[1241px]:hidden" data-nav-drawer role="dialog" aria-modal="true" aria-label="Menu">
         <div class="mb-4 flex items-center justify-between">
             <strong class="text-lg">Menu</strong>
             <button type="button" class="rounded-lg border border-white/40 px-3 py-2 text-sm font-bold" data-nav-drawer-close>Close</button>
         </div>
 
-        @include('front.partials.menu-items', [
-            'nodes' => $menu ?? [],
+        @include('front.partials.menu-items', array_merge($menuData, [
             'variant' => 'drawer',
-            'depth' => 1,
-            'currentPath' => $currentPath,
-            'isHome' => $isHome,
-            'activePageId' => isset($page) && is_object($page) ? ($page->id ?? null) : null,
             'uploadUrl' => $uploadUrl,
-            'division' => $division,
             'videoHomeUrl' => \App\Models\Division::video()?->homeUrl(),
-        ])
+        ]))
 
         @if ($topbarNodes !== [])
             <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-white/15 pt-3 text-sm text-white/80">
@@ -104,7 +101,7 @@
         @endif
 
         <div class="fixed inset-x-0 bottom-0 border-t border-white/15 bg-[var(--ce-nav,#0b2a4a)] p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-            <a href="{{ $ctaUrl }}" class="ce-nav-cta block rounded-full border-2 border-white bg-white px-5 py-3 text-center text-[13.5px] font-extrabold uppercase tracking-wide text-[var(--ce-nav,#0b2a4a)]">
+            <a href="{{ $ctaUrl }}" class="ce-nav-cta block rounded-lg bg-[#fbbf24] px-5 py-3 text-center text-sm font-bold text-[var(--ce-nav,#0b2a4a)]">
                 {{ $ctaLabel }}
             </a>
         </div>
