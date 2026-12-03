@@ -16,9 +16,6 @@ class DatabaseSeeder extends Seeder
             DivisionSeeder::class,
             UserSeeder::class,
             SettingsSeeder::class,
-            PageSeeder::class,
-            PricingSeeder::class,
-            MenuPagesSeeder::class,
             MenuSeeder::class,
         ]);
     }

@@ -26,6 +26,8 @@ use Livewire\Attributes\Url;
 /**
  * @property Form $addLinkForm
  * @property Form $addLabelForm
+ * @property Form $addMegaForm
+ * @property Form $addGroupForm
  * @property Form $editForm
  */
 class MenuBuilder extends FilamentPage implements HasForms
@@ -65,6 +67,8 @@ class MenuBuilder extends FilamentPage implements HasForms
 
     public string $pageSearch = '';
 
+    public bool $showAllDivisionPages = false;
+
     public bool $isDirty = false;
 
     public bool $showPreview = false;
@@ -80,6 +84,21 @@ class MenuBuilder extends FilamentPage implements HasForms
      * @var array<string, mixed>
      */
     public array $addLabelData = [];
+
+    /**
+     * @var array<string, mixed>
+     */
+    public array $addMegaData = [];
+
+    /**
+     * @var array<string, mixed>
+     */
+    public array $addGroupData = [];
+
+    /**
+     * @var list<string>
+     */
+    public array $collapsedKeys = [];
 
     /**
      * @var array<string, mixed>
@@ -105,6 +124,14 @@ class MenuBuilder extends FilamentPage implements HasForms
         $this->addLabelForm->fill([
             'title' => '',
         ]);
+        $this->addMegaForm->fill([
+            'title' => '',
+            'url' => '',
+        ]);
+        $this->addGroupForm->fill([
+            'title' => '',
+            'url' => '',
+        ]);
         $this->editForm->fill([]);
 
         $this->loadMenu();
@@ -115,6 +142,8 @@ class MenuBuilder extends FilamentPage implements HasForms
         return [
             'addLinkForm',
             'addLabelForm',
+            'addMegaForm',
+            'addGroupForm',
             'editForm',
         ];
     }
@@ -149,6 +178,38 @@ class MenuBuilder extends FilamentPage implements HasForms
             ->statePath('addLabelData');
     }
 
+    public function addMegaForm(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('title')
+                    ->label('Mega menu title')
+                    ->required()
+                    ->maxLength(255),
+                Forms\Components\TextInput::make('url')
+                    ->label('Optional link URL')
+                    ->maxLength(2048)
+                    ->helperText('Optional path or URL when the mega title should link somewhere.'),
+            ])
+            ->statePath('addMegaData');
+    }
+
+    public function addGroupForm(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('title')
+                    ->label('Group title')
+                    ->required()
+                    ->maxLength(255),
+                Forms\Components\TextInput::make('url')
+                    ->label('Optional link URL')
+                    ->maxLength(2048)
+                    ->helperText('Optional hub page link for this group heading.'),
+            ])
+            ->statePath('addGroupData');
+    }
+
     public function editForm(Form $form): Form
     {
         return $form
@@ -180,6 +241,21 @@ class MenuBuilder extends FilamentPage implements HasForms
                     ->label('Show from-price badge')
                     ->helperText('Read-only badge from the page’s pricing plan (computed, not stored as a price).')
                     ->visible(fn (): bool => $this->editingItemIsPage()),
+                Forms\Components\TextInput::make('link_url')
+                    ->label('Optional link URL')
+                    ->maxLength(2048)
+                    ->visible(fn (): bool => $this->editingStructuralWithLink()),
+                Forms\Components\Select::make('link_page_id')
+                    ->label('Optional linked page')
+                    ->searchable()
+                    ->native(false)
+                    ->options(fn (): array => ContentPage::query()
+                        ->when($this->resolvedDivisionId(), fn ($q, $id) => $q->where('division_id', $id))
+                        ->orderBy('title')
+                        ->limit(200)
+                        ->pluck('title', 'id')
+                        ->all())
+                    ->visible(fn (): bool => $this->editingStructuralWithLink()),
             ])
             ->statePath('editData');
     }
@@ -193,6 +269,18 @@ class MenuBuilder extends FilamentPage implements HasForms
         $item = $this->itemByKey($this->editingKey);
 
         return ($item['type'] ?? null) === MenuItemType::Page->value;
+    }
+
+    private function editingStructuralWithLink(): bool
+    {
+        if ($this->editingKey === null) {
+            return false;
+        }
+
+        $item = $this->itemByKey($this->editingKey);
+        $type = MenuItemType::tryFrom((string) ($item['type'] ?? ''));
+
+        return in_array($type, [MenuItemType::Mega, MenuItemType::Group], true);
     }
 
     public function updatedDivision(): void
@@ -353,6 +441,59 @@ class MenuBuilder extends FilamentPage implements HasForms
         $this->isDirty = true;
     }
 
+    public function addMega(): void
+    {
+        if ($this->menuId === null) {
+            $this->notifyMissingMenu();
+
+            return;
+        }
+
+        $data = $this->addMegaForm->getState();
+
+        $this->items[] = $this->makeDraftItem([
+            'type' => MenuItemType::Mega->value,
+            'page_id' => null,
+            'title' => $data['title'],
+            'url' => filled($data['url'] ?? null) ? $data['url'] : null,
+            'resolved_title' => $data['title'],
+        ]);
+
+        $this->addMegaForm->fill(['title' => '', 'url' => '']);
+        $this->isDirty = true;
+    }
+
+    public function addGroup(): void
+    {
+        if ($this->menuId === null) {
+            $this->notifyMissingMenu();
+
+            return;
+        }
+
+        $data = $this->addGroupForm->getState();
+
+        $this->items[] = $this->makeDraftItem([
+            'type' => MenuItemType::Group->value,
+            'page_id' => null,
+            'title' => $data['title'],
+            'url' => filled($data['url'] ?? null) ? $data['url'] : null,
+            'resolved_title' => $data['title'],
+        ]);
+
+        $this->addGroupForm->fill(['title' => '', 'url' => '']);
+        $this->isDirty = true;
+    }
+
+    public function toggleCollapsed(string $key): void
+    {
+        if (in_array($key, $this->collapsedKeys, true)) {
+            $this->collapsedKeys = array_values(array_diff($this->collapsedKeys, [$key]));
+        } else {
+            $this->collapsedKeys[] = $key;
+        }
+    }
+
     public function toggleActive(string $key): void
     {
         foreach ($this->items as $index => $item) {
@@ -466,6 +607,8 @@ class MenuBuilder extends FilamentPage implements HasForms
             'target_blank' => ($item['target'] ?? '_self') === '_blank',
             'item_type' => $item['type'] ?? MenuItemType::Label->value,
             'show_from_price_badge' => (bool) ($item['show_from_price_badge'] ?? false),
+            'link_url' => $item['url'] ?? null,
+            'link_page_id' => $item['page_id'] ?? null,
         ]);
     }
 
@@ -499,6 +642,12 @@ class MenuBuilder extends FilamentPage implements HasForms
 
         $this->items[$index]['show_from_price_badge'] = ($this->items[$index]['type'] ?? null) === MenuItemType::Page->value
             && (bool) ($data['show_from_price_badge'] ?? false);
+
+        if ($this->editingStructuralWithLink()) {
+            $this->items[$index]['url'] = filled($data['link_url'] ?? null) ? $data['link_url'] : null;
+            $this->items[$index]['page_id'] = filled($data['link_page_id'] ?? null) ? (int) $data['link_page_id'] : null;
+        }
+
         $this->items[$index]['resolved_title'] = $this->resolveDraftTitle($this->items[$index]);
 
         $this->editingKey = null;
@@ -627,6 +776,10 @@ class MenuBuilder extends FilamentPage implements HasForms
         $query = ContentPage::query()
             ->with('division')
             ->orderBy('title');
+
+        if (! $this->showAllDivisionPages && $menuDivisionId !== null) {
+            $query->where('division_id', $menuDivisionId);
+        }
 
         if (filled($this->pageSearch)) {
             $term = '%'.$this->pageSearch.'%';
@@ -830,12 +983,11 @@ class MenuBuilder extends FilamentPage implements HasForms
                 $errors[] = 'Page items require a page.';
             }
 
-            if (in_array($item['type'] ?? '', [MenuItemType::Label->value, MenuItemType::Mega->value, MenuItemType::Group->value], true)
-                && (filled($item['url'] ?? null) || filled($item['page_id'] ?? null))) {
-                $errors[] = 'Structural items cannot have a URL or page.';
-            }
-
             $type = MenuItemType::tryFrom((string) ($item['type'] ?? '')) ?? MenuItemType::Label;
+
+            if ($type === MenuItemType::Label && (filled($item['url'] ?? null) || filled($item['page_id'] ?? null))) {
+                $errors[] = 'Labels cannot have a URL or page.';
+            }
 
             if ($type === MenuItemType::Mega && $level !== 1) {
                 $errors[] = 'Mega menu can only be set on top-level items.';
@@ -859,14 +1011,12 @@ class MenuBuilder extends FilamentPage implements HasForms
             if ($type === MenuItemType::Group) {
                 $parentKey = $item['parent_key'] ?? null;
 
-                if ($parentKey === null) {
-                    $errors[] = 'Group items must be nested under a mega item.';
-                } else {
+                if ($parentKey !== null) {
                     $parent = $this->itemByKey($parentKey);
                     $parentType = MenuItemType::tryFrom((string) ($parent['type'] ?? '')) ?? MenuItemType::Label;
 
                     if ($parentType !== MenuItemType::Mega) {
-                        $errors[] = 'Group items must be nested under a mega item.';
+                        $errors[] = 'Nested group items must be under a mega item.';
                     }
                 }
             }
@@ -907,11 +1057,21 @@ class MenuBuilder extends FilamentPage implements HasForms
     {
         $type = MenuItemType::from($item['type']);
 
-        $pageId = $type === MenuItemType::Page ? ($item['page_id'] ?? null) : null;
-        $url = $type === MenuItemType::Link ? ($item['url'] ?? null) : null;
         $title = $item['title'] ?? null;
 
-        if ($type->isStructural()) {
+        $pageId = match ($type) {
+            MenuItemType::Page => $item['page_id'] ?? null,
+            MenuItemType::Mega, MenuItemType::Group => $item['page_id'] ?? null,
+            default => null,
+        };
+
+        $url = match ($type) {
+            MenuItemType::Link => $item['url'] ?? null,
+            MenuItemType::Mega, MenuItemType::Group => filled($item['url'] ?? null) ? $item['url'] : null,
+            default => null,
+        };
+
+        if ($type === MenuItemType::Label) {
             $pageId = null;
             $url = null;
         }

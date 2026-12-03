@@ -24,7 +24,7 @@ it('computes services_grid page-card prices from plan startsFrom and updates whe
 
     $service = Page::factory()->forDivision($image)->published()->create([
         'title' => 'Image Masking',
-        'slug' => 'photoshop-masking-services',
+        'slug' => 'masking-service-grid-test',
         'template' => PageTemplate::ImageService,
         'blocks' => [],
     ]);
@@ -47,11 +47,11 @@ it('computes services_grid page-card prices from plan startsFrom and updates whe
         'sort_order' => 0,
     ]);
 
-    $home = Page::factory()->forDivision($image)->published()->create([
-        'title' => 'Home',
-        'slug' => 'image-home-services-grid',
-        'template' => PageTemplate::Home,
-        'is_home' => true,
+    $home = Page::query()
+        ->where('division_id', $image->id)
+        ->where('is_home', true)
+        ->firstOrFail();
+    $home->update([
         'blocks' => [
             [
                 'type' => 'services_grid',
@@ -99,11 +99,11 @@ it('hides the price on page cards when no plan is linked', function () {
         'blocks' => [],
     ]);
 
-    Page::factory()->forDivision($image)->published()->create([
-        'title' => 'Home',
-        'slug' => 'image-home-no-plan',
-        'template' => PageTemplate::Home,
-        'is_home' => true,
+    $home = Page::query()
+        ->where('division_id', $image->id)
+        ->where('is_home', true)
+        ->firstOrFail();
+    $home->update([
         'blocks' => [
             [
                 'type' => 'services_grid',

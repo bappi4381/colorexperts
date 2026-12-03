@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'webhooks/paypal',
+            'quote/uploads',
+            'quote/uploads/*',
         ]);
 
         $middleware->redirectGuestsTo(fn (): string => url('/admin/login'));

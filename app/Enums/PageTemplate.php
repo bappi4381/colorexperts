@@ -11,6 +11,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
     case Service = 'service';
     case ImageService = 'image_service';
     case ImageSubService = 'image_sub_service';
+    case VideoService = 'video_service';
+    case ItService = 'it_service';
     case Pricing = 'pricing';
     case Form = 'form';
     case Content = 'content';
@@ -24,6 +26,8 @@ enum PageTemplate: string implements HasDescription, HasLabel
             self::Service => 'Service (legacy)',
             self::ImageService => 'Image service',
             self::ImageSubService => 'Image sub-service',
+            self::VideoService => 'Video service',
+            self::ItService => 'IT service',
             self::Pricing => 'Pricing',
             self::Form => 'Form',
             self::Content => 'Content',
@@ -86,7 +90,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
     {
         return match ($this) {
             self::Home => 'home',
-            self::Service, self::ImageService => 'image_service',
+            self::Service, self::ImageService, self::VideoService, self::ItService => 'image_service',
             self::ImageSubService => 'image_sub_service',
             self::Pricing => 'pricing',
             self::Form, self::Contact => 'form',
@@ -124,7 +128,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
                 'video_embed',
                 'html',
             ],
-            self::Service, self::ImageService => [
+            self::Service, self::ImageService, self::VideoService, self::ItService => [
                 'hero',
                 'rich_text',
                 'image_text',

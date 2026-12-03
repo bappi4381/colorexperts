@@ -32,7 +32,7 @@
                 </x-filament::button>
                 @if (($node['type'] ?? '') === 'group')
                     <x-filament::button size="xs" color="gray" wire:click="openRenameGroup('{{ $node['key'] }}')">Rename</x-filament::button>
-                    @if (! empty($node['id']))
+                    @if (! empty($node['id']) && \Illuminate\Support\Facades\Route::has('filament.admin.resources.pricing-nodes.edit'))
                         <x-filament::button
                             size="xs"
                             color="gray"

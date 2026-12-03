@@ -122,8 +122,18 @@ class MenuItem extends Model
             return $this->url;
         }
 
-        if (in_array($this->type, [MenuItemType::Mega, MenuItemType::Group], true) && filled($this->url)) {
-            return $this->url;
+        if (in_array($this->type, [MenuItemType::Mega, MenuItemType::Group], true)) {
+            if (filled($this->url)) {
+                return $this->url;
+            }
+
+            if (filled($this->page_id) && $this->relationLoaded('page')) {
+                return $this->page?->publicUrl();
+            }
+
+            if (filled($this->page_id)) {
+                return $this->page()->first()?->publicUrl();
+            }
         }
 
         return null;

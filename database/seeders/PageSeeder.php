@@ -59,10 +59,7 @@ class PageSeeder extends Seeder
     {
         $pages = [
             ['slug' => $prefix.'about', 'title' => 'About', 'template' => PageTemplate::Standard, 'sort' => 30],
-            ['slug' => $prefix.'portfolio', 'title' => 'Portfolio', 'template' => PageTemplate::Standard, 'sort' => 40],
-            ['slug' => $prefix.'blog', 'title' => 'Blog', 'template' => PageTemplate::Standard, 'sort' => 50],
             ['slug' => $prefix.'career', 'title' => 'Career', 'template' => PageTemplate::Standard, 'sort' => 60],
-            ['slug' => $prefix.'contact', 'title' => 'Contact', 'template' => PageTemplate::Contact, 'sort' => 70],
         ];
 
         if ($withPricing) {

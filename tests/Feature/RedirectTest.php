@@ -27,7 +27,7 @@ it('301 redirects old service slugs with and without trailing slash', function (
 
     Page::factory()->forDivision($image)->published()->create([
         'title' => 'Clipping Path',
-        'slug' => 'clipping-path-service',
+        'slug' => 'clipping-path-redirect-target',
         'template' => PageTemplate::ImageService,
         'blocks' => [],
     ]);
@@ -35,13 +35,13 @@ it('301 redirects old service slugs with and without trailing slash', function (
     Redirect::query()->updateOrCreate(
         ['from_path' => 'clipping-path'],
         [
-            'to_path' => '/clipping-path-service/',
+            'to_path' => '/clipping-path-redirect-target/',
             'status' => 301,
             'is_active' => true,
         ],
     );
 
-    assertRedirectPath($this->get($from), '/clipping-path-service/');
+    assertRedirectPath($this->get($from), '/clipping-path-redirect-target/');
 })->with([
     '/clipping-path',
     '/clipping-path/',
@@ -52,7 +52,7 @@ it('ignores inactive redirects', function () {
 
     Page::factory()->forDivision($image)->published()->create([
         'title' => 'Clipping Path',
-        'slug' => 'clipping-path-service',
+        'slug' => 'clipping-path-redirect-target',
         'template' => PageTemplate::ImageService,
         'blocks' => [],
     ]);
@@ -60,7 +60,7 @@ it('ignores inactive redirects', function () {
     Redirect::query()->updateOrCreate(
         ['from_path' => 'clipping-path'],
         [
-            'to_path' => '/clipping-path-service/',
+            'to_path' => '/clipping-path-redirect-target/',
             'status' => 301,
             'is_active' => false,
         ],
@@ -75,7 +75,7 @@ it('does not create redirect loops for the new slug', function () {
 
     Page::factory()->forDivision($image)->published()->create([
         'title' => 'Clipping Path',
-        'slug' => 'clipping-path-service',
+        'slug' => 'clipping-path-redirect-target',
         'template' => PageTemplate::ImageService,
         'blocks' => [],
     ]);
@@ -83,26 +83,26 @@ it('does not create redirect loops for the new slug', function () {
     Redirect::query()->updateOrCreate(
         ['from_path' => 'clipping-path'],
         [
-            'to_path' => '/clipping-path-service/',
+            'to_path' => '/clipping-path-redirect-target/',
             'status' => 301,
             'is_active' => true,
         ],
     );
 
     Redirect::query()->updateOrCreate(
-        ['from_path' => 'clipping-path-service'],
+        ['from_path' => 'clipping-path-redirect-target'],
         [
-            'to_path' => '/clipping-path-service/',
+            'to_path' => '/clipping-path-redirect-target/',
             'status' => 301,
             'is_active' => true,
         ],
     );
 
-    $this->get('/clipping-path-service/')
+    $this->get('/clipping-path-redirect-target/')
         ->assertOk()
         ->assertSee('Clipping Path', false);
 
-    $loop = Redirect::query()->where('from_path', 'clipping-path-service')->first();
+    $loop = Redirect::query()->where('from_path', 'clipping-path-redirect-target')->first();
     expect($loop?->wouldLoop())->toBeTrue();
 });
 
@@ -111,7 +111,7 @@ it('serves the new slug without redirecting back to the old slug', function () {
 
     Page::factory()->forDivision($image)->published()->create([
         'title' => 'Clipping Path',
-        'slug' => 'clipping-path-service',
+        'slug' => 'clipping-path-redirect-target',
         'template' => PageTemplate::ImageService,
         'blocks' => [],
     ]);
@@ -119,15 +119,15 @@ it('serves the new slug without redirecting back to the old slug', function () {
     Redirect::query()->updateOrCreate(
         ['from_path' => 'clipping-path'],
         [
-            'to_path' => '/clipping-path-service/',
+            'to_path' => '/clipping-path-redirect-target/',
             'status' => 301,
             'is_active' => true,
         ],
     );
 
-    expect(Redirect::query()->where('from_path', 'clipping-path-service')->exists())->toBeFalse();
+    expect(Redirect::query()->where('from_path', 'clipping-path-redirect-target')->exists())->toBeFalse();
 
-    $this->get('/clipping-path-service/')
+    $this->get('/clipping-path-redirect-target/')
         ->assertOk()
         ->assertSee('Clipping Path', false);
 });

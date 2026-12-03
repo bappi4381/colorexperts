@@ -62,13 +62,19 @@
                                 <button type="button" class="rounded-lg px-3 py-1.5 text-sm" :class="tab === 'pages' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800'" @click="tab = 'pages'">Pages</button>
                                 <button type="button" class="rounded-lg px-3 py-1.5 text-sm" :class="tab === 'link' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800'" @click="tab = 'link'">Custom link</button>
                                 <button type="button" class="rounded-lg px-3 py-1.5 text-sm" :class="tab === 'label' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800'" @click="tab = 'label'">Label</button>
+                                <button type="button" class="rounded-lg px-3 py-1.5 text-sm" :class="tab === 'mega' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800'" @click="tab = 'mega'">Mega</button>
+                                <button type="button" class="rounded-lg px-3 py-1.5 text-sm" :class="tab === 'group' ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-gray-800'" @click="tab = 'group'">Group</button>
                             </div>
 
                             <div class="mt-4 space-y-3" x-show="tab === 'pages'">
+                                <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                                    <input type="checkbox" wire:model.live="showAllDivisionPages" class="rounded border-gray-300">
+                                    Show all divisions
+                                </label>
                                 <input
                                     type="search"
                                     wire:model.live.debounce.300ms="pageSearch"
-                                    placeholder="Search pages from all divisions"
+                                    placeholder="Search pages in this division"
                                     class="fi-input block w-full rounded-lg border-gray-300 shadow-sm dark:border-gray-600 dark:bg-gray-800"
                                 />
 
@@ -109,6 +115,20 @@
                                     Add label
                                 </x-filament::button>
                             </div>
+
+                            <div class="mt-4 space-y-3" x-show="tab === 'mega'" x-cloak>
+                                {{ $this->addMegaForm }}
+                                <x-filament::button wire:click="addMega" size="sm">
+                                    Add mega menu
+                                </x-filament::button>
+                            </div>
+
+                            <div class="mt-4 space-y-3" x-show="tab === 'group'" x-cloak>
+                                {{ $this->addGroupForm }}
+                                <x-filament::button wire:click="addGroup" size="sm">
+                                    Add group
+                                </x-filament::button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -123,7 +143,7 @@
                             data-parent-key=""
                             wire:ignore.self
                         >
-                            @include('filament.pages.partials.menu-builder-items', ['nodes' => $this->nestedItems()])
+                            @include('filament.pages.partials.menu-builder-items', ['nodes' => $this->nestedItems(), 'collapsedKeys' => $collapsedKeys])
                         </div>
 
                         @if ($items === [])

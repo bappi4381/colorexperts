@@ -69,14 +69,13 @@ it('is idempotent when PricingSeeder runs twice', function () {
     }
 });
 
-it('lists the new live service urls in the sitemap with trailing slashes', function () {
+it('excludes placeholder service pages from the sitemap', function () {
     $this->seed(PricingSeeder::class);
 
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
-    expect($xml)->toContain('/photoshop-masking-services/')
-        ->and($xml)->toContain('/photo-retouching-service/')
-        ->and($xml)->toContain('/photoshop-color-correction/');
+    expect($xml)->not->toContain('/photoshop-masking-services/')
+        ->and($xml)->toContain('/pricing-plan/');
 });
 
 it('wires homepage services_grid cards to pages without hash links', function () {

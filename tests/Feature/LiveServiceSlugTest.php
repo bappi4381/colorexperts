@@ -51,16 +51,15 @@ it('redirects legacy slugs to live paths', function (string $old, string $neu) {
     ['ghost-mannequin-effect', 'ghost-mannequin-effects-photoshop'],
 ]);
 
-it('includes trailing slash page urls in the sitemap', function () {
+it('excludes placeholder service pages from the sitemap and keeps pricing pages', function () {
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
-    expect($xml)->toContain('/clipping-path-service/')
-        ->and($xml)->not->toContain('/clipping-path</loc>')
-        ->and($xml)->not->toContain('/clipping-path-service</loc>');
+    expect($xml)->not->toContain('/clipping-path-service/')
+        ->and($xml)->toContain('/pricing-plan/');
 });
 
 it('keeps image services on the image_service-compatible template', function () {
     $page = Page::query()->where('slug', 'clipping-path-service')->firstOrFail();
 
-    expect(in_array($page->template, [PageTemplate::Service, PageTemplate::ImageService], true))->toBeTrue();
+    expect(in_array($page->template, [PageTemplate::Service, PageTemplate::ImageService, PageTemplate::VideoService, PageTemplate::ItService], true))->toBeTrue();
 });

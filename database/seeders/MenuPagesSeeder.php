@@ -4,14 +4,8 @@ namespace Database\Seeders;
 
 use App\Enums\PageStatus;
 use App\Enums\PageTemplate;
-use App\Enums\PricingButtonMode;
-use App\Enums\PricingDisplayStyle;
-use App\Enums\PricingMediaType;
-use App\Enums\PricingStartsFromMode;
 use App\Models\Division;
 use App\Models\Page;
-use App\Models\PricingItem;
-use App\Models\PricingPlan;
 use Illuminate\Database\Seeder;
 
 class MenuPagesSeeder extends Seeder
@@ -111,7 +105,7 @@ class MenuPagesSeeder extends Seeder
                     template: PageTemplate::ImageSubService,
                     parentId: $parent->id,
                     sortOrder: 110 + ($index * 10) + $childIndex,
-                    withPricingStub: true,
+                    withPricingStub: false,
                 );
             }
         }
@@ -156,15 +150,12 @@ class MenuPagesSeeder extends Seeder
                     division: $division,
                     slug: $page['slug'],
                     title: $page['title'],
-                    template: PageTemplate::Service,
+                    template: PageTemplate::VideoService,
                     sortOrder: $sort++,
-                    withPricingStub: true,
+                    withPricingStub: false,
                 );
             }
         }
-
-        $this->upsertPage($division, 'video-payment', 'Payment', PageTemplate::Content, 280);
-        $this->upsertPage($division, 'video-upload-files', 'Upload Files', PageTemplate::Content, 290);
     }
 
     private function seedItMenuPages(Division $division): void
@@ -179,7 +170,7 @@ class MenuPagesSeeder extends Seeder
                 division: $division,
                 slug: $page['slug'],
                 title: $page['title'],
-                template: PageTemplate::Service,
+                template: PageTemplate::ItService,
                 sortOrder: 300 + $index,
             );
         }
@@ -190,10 +181,6 @@ class MenuPagesSeeder extends Seeder
         $this->upsertPage($division, $prefix.'glossary', 'Glossary', PageTemplate::Content, 50);
         $this->upsertPage($division, $prefix.'faq', 'FAQ', PageTemplate::Content, 55);
 
-        if ($prefix === '') {
-            $this->upsertPage($division, 'payment', 'Payment', PageTemplate::Content, 25);
-            $this->upsertPage($division, 'upload-files', 'Upload Files', PageTemplate::Content, 26);
-        }
     }
 
     private function seedOfferPages(?Division $division): void
@@ -250,42 +237,6 @@ class MenuPagesSeeder extends Seeder
                 'sort_order' => $sortOrder,
             ],
         );
-
-        if ($withPricingStub && $page->pricingPlan === null && in_array($template, [PageTemplate::ImageService, PageTemplate::ImageSubService, PageTemplate::Service], true)) {
-            $plan = PricingPlan::query()->updateOrCreate(
-                ['page_id' => $page->id],
-                [
-                    'division_id' => $division->id,
-                    'title_override' => $title,
-                    'header_color' => null,
-                    'media_type' => PricingMediaType::BeforeAfter,
-                    'button_mode' => PricingButtonMode::FreeTrialAndQuote,
-                    'starts_from_mode' => PricingStartsFromMode::Manual,
-                    'starts_from' => '0.49',
-                    'unit_label' => 'per image',
-                    'daily_capacity' => null,
-                    'capacity_label' => null,
-                    'discount_percent' => null,
-                    'is_featured' => false,
-                    'is_active' => true,
-                    'display_style' => PricingDisplayStyle::List,
-                    'factors' => null,
-                    'factors_note' => null,
-                ],
-            );
-
-            if (PricingItem::query()->where('pricing_plan_id', $plan->id)->count() === 0) {
-                PricingItem::query()->create([
-                    'pricing_plan_id' => $plan->id,
-                    'label' => 'Standard',
-                    'price' => '0.49',
-                    'note' => '[Replace in admin]',
-                    'is_highlighted' => true,
-                    'page_id' => null,
-                    'sort_order' => 0,
-                ]);
-            }
-        }
 
         return $page;
     }

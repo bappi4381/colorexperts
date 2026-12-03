@@ -31,7 +31,7 @@ it('renders the utility bar and division-specific header affordances', function 
         ->assertSee('info@colorexpertsbd.com', false)
         ->assertSee('Upload Files', false)
         ->assertSee('Payment', false)
-        ->assertSee('Get a quote', false)
+        ->assertSee('GET A QUOTE', false)
         ->assertSee('Image Editing', false);
 
     $this->get('/it')

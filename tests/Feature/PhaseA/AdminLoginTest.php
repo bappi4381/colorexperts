@@ -2,7 +2,9 @@
 
 use App\Filament\Pages\Auth\Login;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DivisionSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -15,7 +17,7 @@ it('redirects guests away from the admin panel', function () {
 });
 
 it('allows an admin to authenticate to the admin panel', function () {
-    $this->seed(DatabaseSeeder::class);
+    $this->seed([RoleSeeder::class, DivisionSeeder::class, UserSeeder::class]);
 
     $admin = User::query()->where('email', 'admin@example.com')->first();
 
@@ -24,10 +26,8 @@ it('allows an admin to authenticate to the admin panel', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
     Livewire::test(Login::class)
-        ->fillForm([
-            'email' => 'admin@example.com',
-            'password' => 'password',
-        ])
+        ->set('data.email', 'admin@example.com')
+        ->set('data.password', 'password')
         ->call('authenticate')
         ->assertHasNoFormErrors()
         ->assertRedirect();

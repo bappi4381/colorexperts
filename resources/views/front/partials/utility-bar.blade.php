@@ -26,7 +26,7 @@
     $topbarNodes = $topbarMenu ?? [];
 @endphp
 
-<div class="ce-utility-bar text-[14px] text-white" style="background: linear-gradient(90deg, var(--ce-accent), color-mix(in srgb, var(--ce-accent) 35%, #14b8a6) 70%, #34d399);">
+<div class="ce-utility-bar text-[14px] text-white">
     <div class="ce-container flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
         <div class="ce-strip-contacts flex flex-wrap items-center gap-x-5 gap-y-1">
             @if (filled($phoneUsa))

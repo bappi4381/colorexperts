@@ -82,7 +82,14 @@
     @foreach ($nodes as $column)
         @php $columnChildren = $column['children'] ?? []; @endphp
         <div class="min-w-0">
-            <h4 class="mb-3 text-[17px] font-bold leading-snug text-[#1565c0]">{{ $column['title'] }}</h4>
+            @php $columnUrl = $column['url'] ?? null; @endphp
+            @if (filled($columnUrl))
+                <h4 class="ce-mega-col-title">
+                    <a href="{{ $columnUrl }}" class="hover:underline">{{ $column['title'] }}</a>
+                </h4>
+            @else
+                <h4 class="ce-mega-col-title">{{ $column['title'] }}</h4>
+            @endif
             @if ($columnChildren !== [])
                 <ul class="m-0 list-none space-y-0 p-0">
                     @foreach ($columnChildren as $child)
@@ -92,7 +99,7 @@
                         @endphp
                         <li>
                             @if (filled($childUrl))
-                                <a href="{{ $childUrl }}" @if ($childActive) aria-current="page" @endif class="block py-2 ps-1 text-[15.5px] text-slate-600 hover:text-[#1565c0] {{ $childActive ? 'font-semibold text-[#1565c0]' : '' }}">
+                                <a href="{{ $childUrl }}" @if ($childActive) aria-current="page" @endif @class(['ce-mega-col-link', 'is-active' => $childActive])>
                                     {{ $child['title'] }}
                                 </a>
                             @else
@@ -120,14 +127,14 @@
             @if ($hasChildren)
                 <details class="group border-t border-white/15" @if ($branchActive) open @endif>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-2 py-4 text-base font-bold uppercase marker:content-none">
-                        <span class="{{ $isGold ? 'text-[#fbbf24]' : '' }}">{{ $node['title'] }}</span>
+                        <span @class(['ce-text-gold' => $isGold])>{{ $node['title'] }}</span>
                         <svg class="h-3 w-3 motion-safe:transition-transform group-open:rotate-180" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                             <path d="M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06Z"/>
                         </svg>
                     </summary>
                     <div class="pb-3 ps-1">
                         @if ($node['title'] === 'Video Production' && filled($videoHomeUrl))
-                            <a href="{{ $videoHomeUrl }}" class="mb-2 block text-sm text-[#7cc0ff] hover:underline">Open Video Production home</a>
+                            <a href="{{ $videoHomeUrl }}" class="ce-text-link-soft mb-2 block text-sm hover:underline">Open Video Production home</a>
                         @endif
                         @include('front.partials.menu-items', [
                             'nodes' => $children,
@@ -140,7 +147,7 @@
                     </div>
                 </details>
             @elseif (filled($url))
-                <a href="{{ $url }}" @if ($selfActive) aria-current="page" @endif class="block border-t border-white/15 py-4 text-base font-bold uppercase {{ $isGold ? 'text-[#fbbf24]' : '' }}">
+                <a href="{{ $url }}" @if ($selfActive) aria-current="page" @endif @class(['block border-t border-white/15 py-4 text-base font-bold uppercase', 'ce-text-gold' => $isGold])>
                     {{ $node['title'] }}
                 </a>
             @endif
@@ -154,7 +161,7 @@
             $url = $node['url'] ?? null;
         @endphp
         @if ($hasChildren)
-            <h4 class="mt-3 text-[15px] font-semibold text-[#7cc0ff]">{{ $node['title'] }}</h4>
+            <h4 class="ce-text-link-soft mt-3 text-[15px] font-semibold">{{ $node['title'] }}</h4>
             @foreach ($children as $child)
                 @if (filled($child['url'] ?? null))
                     <a href="{{ $child['url'] }}" class="block py-2 text-[15px] text-white/85 hover:text-white">{{ $child['title'] }}</a>
@@ -191,7 +198,11 @@
                 @if ($hasChildren && $variant === 'header' && $depth === 1)
                     <button
                         type="button"
-                        class="ce-nav-top inline-flex items-center gap-1.5 border-b-[3px] px-2.5 py-[30px] text-[13.5px] font-bold uppercase text-white transition-colors {{ $branchActive ? 'border-[#fbbf24] text-[#fbbf24]' : 'border-transparent hover:text-[#fbbf24]' }}"
+                        @class([
+                            'ce-nav-top-link',
+                            'is-active' => $branchActive,
+                            'is-gold' => $isGold,
+                        ])
                         aria-haspopup="true"
                         aria-expanded="false"
                         aria-controls="{{ $menuKey }}-panel"
@@ -220,11 +231,10 @@
                         target="{{ $node['target'] ?? '_self' }}"
                         @if ($selfActive) aria-current="page" @endif
                         @class([
-                            'ce-nav-top inline-flex items-center border-b-[3px] px-2.5 py-[30px] text-[13.5px] font-bold uppercase transition-colors' => $variant === 'header' && $depth === 1,
-                            'border-[#fbbf24] text-[#fbbf24]' => $variant === 'header' && $depth === 1 && ($selfActive || $isGold),
-                            'border-transparent text-white hover:text-[#fbbf24]' => $variant === 'header' && $depth === 1 && ! $selfActive && ! $isGold,
-                            'text-[#fbbf24]' => $variant === 'header' && $depth === 1 && $isGold && ! $selfActive,
-                            'block border-b border-line px-5 py-3.5 text-[15.5px] font-normal normal-case text-slate-600 last:border-b-0 hover:bg-slate-100 hover:text-[#1565c0]' => $variant === 'header' && $depth > 1,
+                            'ce-nav-top-link' => $variant === 'header' && $depth === 1,
+                            'is-active' => $variant === 'header' && $depth === 1 && $selfActive,
+                            'is-gold' => $variant === 'header' && $depth === 1 && $isGold && ! $selfActive,
+                            'block border-b border-line px-5 py-3.5 text-[15.5px] font-normal normal-case text-slate-600 last:border-b-0 hover:bg-slate-100 hover:text-[var(--ce-link)]' => $variant === 'header' && $depth > 1,
                         ])
                     >
                         {{ $node['title'] }}

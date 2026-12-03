@@ -30,6 +30,10 @@ class DivisionSwitcher extends Component
 
     public function render()
     {
+        if (request()->routeIs('filament.admin.pages.menu-builder')) {
+            return view('livewire.division-switcher-hidden');
+        }
+
         $divisionContext = app(DivisionContext::class);
 
         return view('livewire.division-switcher', [

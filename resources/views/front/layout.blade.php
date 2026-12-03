@@ -32,8 +32,13 @@
     @if ($page->meta_description ?? null)
         <meta name="description" content="{{ $page->meta_description }}">
     @endif
-    @if ($page->robots ?? null)
-        <meta name="robots" content="{{ $page->robots }}">
+    @php
+        $resolvedRobots = is_object($page) && method_exists($page, 'resolvedRobots')
+            ? $page->resolvedRobots()
+            : ($page->robots ?? null);
+    @endphp
+    @if (filled($resolvedRobots))
+        <meta name="robots" content="{{ $resolvedRobots }}">
     @endif
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $canonical }}">
@@ -49,9 +54,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if ($accent)
-        <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); --ce-nav: #0b2a4a; }</style>
-    @else
-        <style>:root { --ce-nav: #0b2a4a; }</style>
+        <style>:root { --ce-accent: {{ $accent }}; --ce-accent-deep: color-mix(in srgb, {{ $accent }} 78%, black); }</style>
     @endif
     {!! $siteSettings->get('scripts_head', '', $division) !!}
 </head>

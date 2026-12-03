@@ -52,6 +52,10 @@ class SitemapController extends Controller
             ->get();
 
         foreach ($pages as $page) {
+            if ($page->shouldNoindex()) {
+                continue;
+            }
+
             $urls[] = [
                 'loc' => PathCanonical::siteUrl($page->publicUrl()),
                 'changefreq' => 'weekly',

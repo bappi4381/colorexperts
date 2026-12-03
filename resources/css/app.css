@@ -24,6 +24,13 @@
 :root {
     --ce-accent: #2563eb;
     --ce-accent-deep: color-mix(in srgb, var(--ce-accent) 78%, black);
+    --ce-nav: #0b2a4a;
+    --ce-gold: #fbbf24;
+    --ce-gold-hover: #fcd34d;
+    --ce-link: #1565c0;
+    --ce-link-soft: #7cc0ff;
+    --ce-utility-teal: #14b8a6;
+    --ce-utility-mint: #34d399;
 }
 
 @layer base {
@@ -51,8 +58,6 @@
     .ce-btn-on-accent:focus-visible,
     .ce-btn-ghost:focus-visible,
     .ce-btn-ink:focus-visible,
-    .ce-btn-nav-upload:focus-visible,
-    .ce-btn-nav-quote:focus-visible,
     .ce-testimonial-nav:focus-visible,
     .ce-testimonial-dot:focus-visible {
         outline: 2px solid var(--ce-accent);
@@ -69,6 +74,7 @@
 
 .ce-site-header {
     transition: box-shadow 200ms ease;
+    background: var(--ce-nav);
 }
 
 .ce-site-header.is-scrolled {
@@ -93,76 +99,69 @@
     justify-content: safe flex-end;
 }
 
-.ce-division-switch {
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0.2rem;
-    border: 1px solid var(--color-line);
-    border-radius: 9999px;
-    background: var(--color-paper);
+.ce-utility-bar {
+    background: linear-gradient(
+        90deg,
+        var(--ce-accent),
+        color-mix(in srgb, var(--ce-accent) 35%, var(--ce-utility-teal)) 70%,
+        var(--ce-utility-mint)
+    );
 }
 
-.ce-division-switch a {
-    display: inline-flex;
-    align-items: center;
-    max-width: 9.5rem;
-    padding: 0.4rem 0.7rem;
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    color: var(--color-ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+.ce-logo-mark {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded border border-white/50 bg-white/10 text-[15px] font-bold text-white;
 }
 
-.ce-division-switch a:hover {
-    color: var(--color-ink);
-    background: #ffffff;
+.ce-nav-cta {
+    @apply inline-flex items-center justify-center whitespace-nowrap rounded-full border-2 border-white bg-white font-extrabold uppercase text-[var(--ce-nav)] transition;
+    font-size: 13px;
+    padding: 10px 22px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, white 18%, transparent);
 }
 
-.ce-division-switch a.is-active {
-    color: #ffffff;
-    background: var(--ce-accent);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+.ce-nav-cta:hover {
+    background: var(--ce-gold);
+    border-color: var(--ce-gold);
+    color: var(--ce-nav);
 }
 
-.ce-btn-nav-upload,
-.ce-btn-nav-quote {
-    @apply inline-flex items-center justify-center gap-2 font-bold uppercase transition duration-200;
-    height: 2.5rem;
-    padding-inline: 1.15rem;
-    border-radius: 9999px;
-    border-width: 2px;
-    border-style: solid;
-    font-size: 12px;
-    letter-spacing: 0.05em;
-    line-height: 1;
+.ce-nav-top-link {
+    @apply inline-flex items-center gap-1.5 border-b-[3px] px-2.5 py-[30px] text-[13.5px] font-bold uppercase text-white transition-colors;
+    border-color: transparent;
 }
 
-.ce-btn-nav-upload {
-    border-color: #eab308;
-    color: #ca8a04;
-    background: #ffffff;
+.ce-nav-top-link:hover,
+.ce-nav-top-link.is-expanded {
+    color: var(--ce-gold);
 }
 
-.ce-btn-nav-upload:hover {
-    background: #fefce8;
-    color: #a16207;
+.ce-nav-top-link.is-active {
+    color: var(--ce-gold);
+    border-color: var(--ce-gold);
 }
 
-.ce-btn-nav-quote {
-    border-color: var(--ce-accent);
-    color: var(--color-ink);
-    background: #ffffff;
+.ce-nav-top-link.is-gold {
+    color: var(--ce-gold);
 }
 
-.ce-btn-nav-quote:hover {
-    background: color-mix(in srgb, var(--ce-accent) 8%, white);
-    color: var(--ce-accent-deep);
+.ce-mega-col-title {
+    @apply mb-3 text-[17px] font-bold leading-snug text-[var(--ce-link)];
+}
+
+.ce-mega-col-link {
+    @apply block py-2 ps-1 text-[15.5px] text-slate-600 hover:text-[var(--ce-link)];
+}
+
+.ce-mega-col-link.is-active {
+    @apply font-semibold text-[var(--ce-link)];
+}
+
+.ce-text-gold {
+    color: var(--ce-gold);
+}
+
+.ce-text-link-soft {
+    color: var(--ce-link-soft);
 }
 
 .ce-mega-title {

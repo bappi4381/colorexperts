@@ -17,6 +17,12 @@ class MenuSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            PageSeeder::class,
+            PricingSeeder::class,
+            MenuPagesSeeder::class,
+        ]);
+
         DivisionSeeder::syncPricingPages();
 
         $scopes = [
@@ -103,17 +109,21 @@ class MenuSeeder extends Seeder
 
         if ($division->isIt()) {
             return [
-                ['title' => 'Blog', 'slug' => $prefix.'blog'],
+                ['title' => 'Blog', 'url' => $division->blogUrl()],
                 ['title' => 'FAQ', 'slug' => $prefix.'faq'],
             ];
         }
 
+        $contactUrl = blank($division->url_prefix)
+            ? route('front.contact')
+            : route('front.division.contact', ['prefix' => $division->url_prefix]);
+
         return [
-            ['title' => 'Portfolio', 'slug' => $prefix === '' ? 'portfolio' : $prefix.'portfolio'],
-            ['title' => 'Blog', 'slug' => $prefix.'blog'],
+            ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
+            ['title' => 'Blog', 'url' => $division->blogUrl()],
             ['title' => 'Glossary', 'slug' => $prefix.'glossary'],
             ['title' => 'About Us', 'slug' => $prefix.'about'],
-            ['title' => 'Contact Us', 'slug' => $prefix.'contact'],
+            ['title' => 'Contact Us', 'url' => $contactUrl],
             ['title' => 'FAQ', 'slug' => $prefix.'faq'],
         ];
     }
@@ -129,12 +139,16 @@ class MenuSeeder extends Seeder
             default => '',
         };
 
+        $contactUrl = blank($division->url_prefix)
+            ? route('front.contact')
+            : route('front.division.contact', ['prefix' => $division->url_prefix]);
+
         return [
             ['title' => 'About', 'slug' => $prefix.'about'],
             ['title' => 'Blog', 'url' => $division->blogUrl()],
             ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
             ['title' => 'Career', 'slug' => $prefix.'career'],
-            ['title' => 'Contact', 'slug' => $prefix.'contact'],
+            ['title' => 'Contact', 'url' => $contactUrl],
         ];
     }
 
@@ -151,31 +165,31 @@ class MenuSeeder extends Seeder
                 'title' => 'Image Editing',
                 'type' => MenuItemType::Mega,
                 'children' => [
-                    $this->group('Remove Background From Images', [
+                    $this->group('Remove Background From Images', 'remove-background-from-images', [
                         ['title' => 'Clipping Path Service', 'slug' => 'clipping-path-service', 'show_price' => true],
                         ['title' => 'Ghost Mannequin Effect', 'slug' => 'ghost-mannequin-effects-photoshop', 'show_price' => true],
                         ['title' => 'Photoshop Image Masking', 'slug' => 'photoshop-masking-services', 'show_price' => true],
                         ['title' => 'Photoshop Shadow Service', 'slug' => 'photoshop-shadow-creation', 'show_price' => true],
                     ]),
-                    $this->group('Professional Photo Retouching', [
+                    $this->group('Professional Photo Retouching', 'professional-photo-retouching', [
                         ['title' => 'Photo Restoration Service', 'slug' => 'photo-restoration-service', 'show_price' => true],
                         ['title' => 'Photoshop Color Correction', 'slug' => 'photoshop-color-correction', 'show_price' => true],
                         ['title' => 'High End Photo Retouching', 'slug' => 'high-end-photo-retouching', 'show_price' => true],
                         ['title' => 'Image Blending Service', 'slug' => 'image-blending-service', 'show_price' => true],
                     ]),
-                    $this->group('Photography Post Production', [
+                    $this->group('Photography Post Production', 'photography-post-production', [
                         ['title' => 'Product Photo Editing', 'slug' => 'product-photo-editing', 'show_price' => true],
                         ['title' => 'Fashion Photo Retouching', 'slug' => 'fashion-photo-retouching', 'show_price' => true],
                         ['title' => 'Wedding Photo Retouching', 'slug' => 'wedding-photo-retouching', 'show_price' => true],
                         ['title' => 'Real Estate Photo Editing', 'slug' => 'real-estate-photo-editing', 'show_price' => true],
                     ]),
-                    $this->group('Creative Editing Services', [
+                    $this->group('Creative Editing Services', 'creative-editing-services', [
                         ['title' => 'Creative Photo Manipulation', 'slug' => 'creative-photo-manipulation', 'show_price' => true],
                         ['title' => '3D Modeling Services', 'slug' => '3d-modeling-services', 'show_price' => true],
                         ['title' => 'Desktop Publishing', 'slug' => 'desktop-publishing', 'show_price' => true],
                         ['title' => 'Video Editing and Post Production Services', 'slug' => 'video-editing-and-post-production-services', 'show_price' => true],
                     ]),
-                    $this->group('Vector Illustration & Conversion', [
+                    $this->group('Vector Illustration & Conversion', 'vector-illustration-conversion', [
                         ['title' => 'Raster to Vector Conversion', 'slug' => 'raster-to-vector-conversion', 'show_price' => true],
                         ['title' => 'Vector Line Drawing & Artwork', 'slug' => 'vector-line-drawing-artwork', 'show_price' => true],
                     ]),
@@ -186,7 +200,7 @@ class MenuSeeder extends Seeder
                 'type' => MenuItemType::Mega,
                 'url' => $video?->homeUrl(),
                 'children' => [
-                    $this->group('Video Editing Services', [
+                    $this->group('Video Editing Services', null, [
                         ['title' => 'E-Commerce Video Editing Services', 'slug' => 'e-commerce-video-editing-services'],
                         ['title' => 'Video Background Removal Services', 'slug' => 'video-background-removal-services'],
                         ['title' => 'Video Object Removal Services', 'slug' => 'video-object-removal-services'],
@@ -196,7 +210,7 @@ class MenuSeeder extends Seeder
                         ['title' => 'Vlog Editing Services', 'slug' => 'vlog-editing-services'],
                         ['title' => 'Video Masking', 'slug' => 'video-masking'],
                     ]),
-                    $this->group('Video Post Production Services', [
+                    $this->group('Video Post Production Services', null, [
                         ['title' => 'Video Color Grading Services', 'slug' => 'video-color-grading-services'],
                         ['title' => 'Drone Video Editing Services', 'slug' => 'drone-video-editing-services'],
                         ['title' => 'Wedding Video Editing Services', 'slug' => 'wedding-video-editing-services'],
@@ -204,7 +218,7 @@ class MenuSeeder extends Seeder
                         ['title' => 'Corporate Video Editing Services', 'slug' => 'corporate-video-editing-services'],
                         ['title' => 'Explanatory Video', 'slug' => 'explanatory-video'],
                     ]),
-                    $this->group('Audio Editing', [
+                    $this->group('Audio Editing', null, [
                         ['title' => 'Audio Enhancement Services', 'slug' => 'audio-enhancement-services'],
                         ['title' => 'Audio Mixing Services', 'slug' => 'audio-mixing-services'],
                         ['title' => 'Audio Noise Reduction Services', 'slug' => 'audio-noise-reduction-services'],
@@ -301,9 +315,9 @@ class MenuSeeder extends Seeder
                     ['title' => 'IT Support', 'slug' => 'it-support'],
                 ],
             ],
-            ['title' => 'Portfolio', 'slug' => 'it-portfolio'],
+            ['title' => 'Portfolio', 'url' => $division->portfolioUrl()],
             ['title' => 'About Us', 'slug' => 'it-about'],
-            ['title' => 'Contact Us', 'slug' => 'it-contact'],
+            ['title' => 'Contact Us', 'url' => route('front.division.contact', ['prefix' => $division->url_prefix])],
         ];
     }
 
@@ -311,11 +325,12 @@ class MenuSeeder extends Seeder
      * @param  list<array<string, mixed>>  $children
      * @return array<string, mixed>
      */
-    private function group(string $title, array $children): array
+    private function group(string $title, ?string $hubSlug, array $children): array
     {
         return [
             'title' => $title,
             'type' => MenuItemType::Group,
+            'hub_slug' => $hubSlug,
             'children' => $children,
         ];
     }
@@ -364,11 +379,7 @@ class MenuSeeder extends Seeder
                 'type' => $type,
                 'page_id' => $type === MenuItemType::Page ? $page?->id : null,
                 'title' => $node['title'] ?? ($page?->title),
-                'url' => match (true) {
-                    $type === MenuItemType::Link => ($node['url'] ?? '#'),
-                    in_array($type, [MenuItemType::Mega, MenuItemType::Group], true) && filled($node['url'] ?? null) => $node['url'],
-                    default => null,
-                },
+                'url' => $this->resolvedNodeUrl($node, $type, $page),
                 'target' => '_self',
                 'show_from_price_badge' => $showPrice,
                 'is_active' => true,
@@ -380,5 +391,26 @@ class MenuSeeder extends Seeder
                 $this->createMenuNodes($menu, $children, $item->id);
             }
         }
+    }
+
+    private function resolvedNodeUrl(array $node, MenuItemType $type, ?Page $page): ?string
+    {
+        if ($type === MenuItemType::Link) {
+            return $node['url'] ?? '#';
+        }
+
+        if (in_array($type, [MenuItemType::Mega, MenuItemType::Group], true)) {
+            if (filled($node['url'] ?? null)) {
+                return $node['url'];
+            }
+
+            if (isset($node['hub_slug'])) {
+                $hub = Page::query()->where('slug', $node['hub_slug'])->first();
+
+                return $hub?->publicUrl();
+            }
+        }
+
+        return null;
     }
 }

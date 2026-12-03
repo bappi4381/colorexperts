@@ -285,4 +285,42 @@ class Page extends Model implements HasMedia
 
         return $prefix.$this->title;
     }
+
+    public function containsPlaceholderMarker(): bool
+    {
+        $marker = '[Replace in admin]';
+        $candidates = [
+            (string) $this->title,
+            (string) ($this->excerpt ?? ''),
+            (string) ($this->meta_title ?? ''),
+            (string) ($this->meta_description ?? ''),
+            json_encode($this->blocks ?? [], JSON_UNESCAPED_UNICODE) ?: '',
+        ];
+
+        foreach ($candidates as $text) {
+            if (str_contains($text, $marker)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function shouldNoindex(): bool
+    {
+        if (filled($this->robots) && str_contains((string) $this->robots, 'noindex')) {
+            return true;
+        }
+
+        return $this->containsPlaceholderMarker();
+    }
+
+    public function resolvedRobots(): ?string
+    {
+        if ($this->shouldNoindex()) {
+            return 'noindex,follow';
+        }
+
+        return filled($this->robots) ? (string) $this->robots : null;
+    }
 }
