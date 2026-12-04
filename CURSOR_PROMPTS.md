@@ -425,10 +425,29 @@ Tests: block renders selected pages in order, data comes from the page plan, no 
 
 ---
 
+## Prompt 23: Image home redesign (colourful, dynamic services slider, animation)
+
+```
+Read AGENTS.md first. Prompt 22 must already be in the code (service_price_cards block and <x-service-price-card>); if it is not, stop and tell me. Do not add dependencies. Do not commit or push. Run pint, then php artisan test --compact, and fix failures.
+
+Goal: redesign the Image Editing home page (`/`) so it is colourful and lively but still clean and professional, and the services come from the service pages (dynamic) in a slider.
+
+1. Home section order (all blocks editable in admin, seeded for the image division): hero (dark, image or video background, headline, Get a Quote + Get a Free Trial) -> clients logos -> services slider (block service_price_cards, carousel, pages selected in admin, section title "Our Image Editing Services") -> why choose us (stats + feature list) -> before/after grid -> how it works (steps) -> testimonials -> quote CTA banner. The services slider is the main section: no hard-coded service names or prices anywhere on the page, everything comes from the selected service pages.
+2. Colourful cards: the service card title bars cycle through 5 accents (green, blue, yellow, purple, orange) defined as CSS tokens (--ce-card-1 ... --ce-card-5, with matching soft tints for hover backgrounds). No hex colours in Blade. Other cards on the page (features, steps, stats) get a small coloured icon tile using the same tokens, not a plain grey box. Keep text contrast AA (dark text on yellow, white on others).
+3. Buttons: primary buttons use a blue to teal gradient (token based), with a hover lift (translateY -2px), soft coloured shadow, and a one-time light shine sweep on hover. Secondary buttons: outline that fills on hover. Focus ring visible. The main hero CTA has a very slow gentle pulse ring (stops on hover and when prefers-reduced-motion is set).
+4. Card animation: cards lift 4px with a stronger shadow on hover; the before/after handle and the "Starts From" price animate subtly (price counts or fades in once when the card first enters the viewport). Sections fade up when scrolled into view (IntersectionObserver, once, 400ms, 12px). Slider: auto-advance every 6s, pauses on hover/focus/touch, arrows + dots, swipe on phones, loops. Everything respects prefers-reduced-motion (no auto-advance, no pulse, no counting).
+5. Hero: add subtle floating accent shapes or a gradient mesh behind the headline (CSS only, no image), max one moving element.
+6. Mobile: slider shows 1 card with a peek of the next, sticky Get a Quote is already in the drawer; check 375px has no horizontal scroll.
+7. Seed the new section order and settings for the image home in PageSeeder (keep the existing slugs); do not touch video and IT homes except for shared CSS tokens.
+Tests: home renders the sections in order, the slider contains exactly the selected pages and their prices from the plan, no hard-coded price text in the block view, reduced-motion CSS class present, no hex colours in Blade (FrontQaTest stays green). Reply with a short report: changes per step, test count, anything you could not do.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
 2. Prompt 18 (navbar cleanup), then 20 (navbar redesign + menu page seeder, uses nav-demo.html), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
-3. Prompt 21 is done. Next: 22 (service price cards: home block + Price page), then 15 (Blog and Portfolio), then 16 (launch).
+3. Prompt 21 is done. Next: 22 (service price cards: home block + Price page), then 23 (Image home redesign: colourful, slider, animation), then 15 (Blog and Portfolio), then 16 (launch).
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.

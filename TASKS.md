@@ -270,6 +270,11 @@ Business flow (user er kotha): Admin e prottek service ekta **page** (Clipping P
 
 ---
 
+### Image home redesign (2026-12-04)
+- [ ] 4D.6 Image home: services slider (dynamic from service pages, auto-advance, swipe), colourful 5-accent cards, gradient buttons with hover lift/shine, scroll fade-up, subtle hero motion, all reduced-motion safe. Prompt 23.
+
+---
+
 ## Working note
 
 Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.
