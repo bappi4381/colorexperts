@@ -258,6 +258,18 @@ Full suite chalaye: 181 test, 173 pass, 8 fail/error (age 64 error + 1 fail chil
 
 ---
 
+## Phase 4D: Service price cards (home + Price page), 2026-12-04
+
+Business flow (user er kotha): Admin e prottek service ekta **page** (Clipping Path, Photoshop Shadow, Ghost Mannequin...). Service page create korar somoi **price, before/after sample** oi page e-i dewa hoy. Home page e "Service price cards" block e admin shudhu **kon kon service dekhabe seta select** kore; card er sob data (naam, before/after slider, Starts From price, price row, button) oi service page theke automatic ashe, kono data dobar likhte hoy na. Price page o ekoi card design e. Design reference: colorexpertsbd.com home er service carousel (colored title bar, before/after slider, Starts From $0.49 per image, price rows, Free Trial + Get a Quote).
+
+- [ ] 4D.1 Notun block `service_price_cards`: eyebrow/title/intro, **services multi-select** (current division er published service page, search + reorder), layout (carousel 3/2/1 per view + dots, ba grid), row limit.
+- [ ] 4D.2 Ekta shared Blade component `<x-service-price-card :page>` (colored title bar, before/after drag slider, Starts From + unit, price rows, Free Trial + Get a Quote). Home block, Price page, service page er sidebar/related sob jaygay ei ekta component.
+- [ ] 4D.3 Service page edit screen e **Pricing section**: unit label (per image / per hour), price rows repeater (label + price), before/after samples, card header color. Pricing Builder e jete hobe na. Save hole home/price card auto update (cache clear).
+- [ ] 4D.4 Price page (/price) ke ei card design e ana (ekhon simple white card, before/after nai); division er sob service group kore.
+- [ ] 4D.5 Seed: 6 ta demo card (Clipping Path, Image Masking, Photo Retouching, Ghost Mannequin, Photoshop Shadow, Color Correction) reference er price shoho ("confirm" marked), placeholder before/after. Tests: select order, missing sample, missing price, cache clear.
+
+---
+
 ## Working note
 
 Phase 1 + 2 age korun, browser e dekhe feedback niye tarpor Phase 3 theke baki. Ek ba duto page er design thik hoye gele baki page same system e ashe jabe. Cursor prompt dorkar hole Claude ke bolben.

@@ -409,10 +409,26 @@ Run pint, the narrow tests, then php artisan test --compact: everything must be 
 
 ---
 
+## Prompt 22: Service price cards block (home + Price page)
+
+```
+Read AGENTS.md first. Goal: the home page shows service cards like the reference site (colorexpertsbd.com home carousel): a coloured title bar, a before/after drag slider image, "Starts From $0.49 per image", the price rows, and two buttons (Free Trial, Get a Quote). The admin only SELECTS which services to show; all card data comes from each service page. Do not add dependencies.
+Business: every service (Clipping Path, Photoshop Shadow, Ghost Mannequin Effect, ...) is a Page. The price rows and before/after samples are entered on that service page, not on the home page and not twice.
+1. Block `service_price_cards` (App\Blocks\Types\ServicePriceCardsBlock + resources/views/blocks/service-price-cards.blade.php, register like the other blocks): fields eyebrow, section_title, intro_text, `pages` (multi-select, searchable, reorderable; options = published pages of the current division with template image_service, image_sub_service or video_service), layout (carousel | grid), max_rows (default 4, "View all prices" link to the service page when more), show_samples (bool). Selected pages render in the chosen order. Eager-load plan, items, tiers and samples for all selected pages in one query set (no N+1) and cache per block with the existing pricing cache keys; clear it when a plan, item, tier, sample or page changes.
+2. Component `<x-service-price-card :page="$page">` (resources/views/components) used by the block, by the Price page and by any "related services" list. Design: white card with border, title bar in the card accent colour (tokens --ce-card-1, --ce-card-2, --ce-card-3 cycling, defined in CSS, no hex in Blade), before/after image area (4:3, drag handle + keyboard arrows + aria-label, "Before"/"After" corner labels, lazy image with width/height, reuse the existing pricing-sample-gallery slider; when a service has several samples show the first one here and the full gallery on the service page), "Starts From" small label + big price + unit label (per image / per hour), up to max_rows price rows (label left, price right), then two buttons: Free Trial and Get a Quote, both to the Quote page with ?service=<page slug> (prefill "I'm Looking For"). Whole title bar links to the service page. Missing sample: hide the image area. Missing price/plan: hide the price block and rows and show only Get a Quote. Tier plans (Video): show Basic / Medium / Advanced rows with the per-hour price instead of list rows.
+3. Carousel: native scroll-snap (no library), 3 cards per view on desktop, 2 on tablet, 1 on phone, dots and arrow buttons, keyboard accessible, subtle motion only and respect prefers-reduced-motion.
+4. Service page admin (PageResource): for pages with a service template add a "Pricing" section (or relation manager) that edits the page's PricingPlan directly: unit label, price rows repeater (label, price, sort), before/after samples repeater (reuse PricingSample), and an optional card accent override. Saving updates cards everywhere. Creating a service page can create its empty plan automatically. The Pricing Builder stays for ordering groups only.
+5. Price page (the pricing template): render every service of the division with <x-service-price-card> in group order (same card as the home), instead of the plain white price cards.
+6. Seed 6 demo services with the reference prices (Clipping Path $0.49/$0.99/$6.90/$7.99; Photoshop Shadow $0.25/$0.99/$0.49/$0.49; Ghost Mannequin $1.49/$1.49/$1.75/$2.49; Image Masking, Photo Retouching, Color Correction with sensible rows) and one placeholder before/after sample each, and a home-page block that selects them. Mark the demo prices in a code comment as "confirm with client".
+Tests: block renders selected pages in order, data comes from the page plan, no query count growth with 6 pages, missing sample/plan states, tier plan rows, Price page uses the same card, changing a price on the service page updates the home card after cache clear, Free Trial link has ?service=. Run pint, the narrow tests, then php artisan test --compact.
+```
+
+---
+
 ## Build order
 
 0. Prompt 0 (always first), then 1 to 9 (design system, header/footer, hero, blocks, motion, samples, seed, QA).
 1. Prompt 11 (templates), then 12 (pricing), then 10 (Quote), 14 (Upload and Contact), 13 (Payment).
 2. Prompt 18 (navbar cleanup), then 20 (navbar redesign + menu page seeder, uses nav-demo.html), then 19 (pricing structure and before/after galleries). Do these before 15, because Blog/Portfolio and the real content depend on them.
-3. Prompt 21 (fix gaps found in review of 17-20: tests, builder, topbar links, fake prices), then 15 (Blog and Portfolio), then 16 (launch). Prompt 17 is already done.
+3. Prompt 21 is done. Next: 22 (service price cards: home block + Price page), then 15 (Blog and Portfolio), then 16 (launch).
 Between prompts: open the page in a browser, compare with `design-demo.html`, then continue. Real content (images, prices, testimonials, client logos) is added from the Filament admin.
