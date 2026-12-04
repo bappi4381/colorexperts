@@ -24,7 +24,7 @@ it('seeds three division homes that match the design-demo block order', function
             'clients_logos',
             'services_grid',
             'before_after_grid',
-            'pricing_cards',
+            'service_price_cards',
             'steps',
             'testimonials',
             'services_grid',
@@ -32,10 +32,11 @@ it('seeds three division homes that match the design-demo block order', function
         ])
         ->and(collect($videoHome->blocks)->pluck('type')->all())->toContain('hero', 'cta_banner')
         ->and(collect($itHome->blocks)->pluck('type')->all())->toContain('hero', 'cta_banner')
-        ->and(collect($itHome->blocks)->pluck('type')->all())->not->toContain('pricing_cards');
+        ->and(collect($itHome->blocks)->pluck('type')->all())->not->toContain('pricing_cards')
+        ->and(collect($itHome->blocks)->pluck('type')->all())->not->toContain('service_price_cards');
 
-    $pricingCards = collect($imageHome->blocks)->firstWhere('type', 'pricing_cards');
-    expect($pricingCards['data']['pricing_plan_ids'] ?? [])->toHaveCount(6)
+    $pricingCards = collect($imageHome->blocks)->firstWhere('type', 'service_price_cards');
+    expect($pricingCards['data']['page_ids'] ?? [])->toHaveCount(6)
         ->and(PricingPlan::query()->count())->toBeGreaterThanOrEqual(6);
 
     $this->get('/')

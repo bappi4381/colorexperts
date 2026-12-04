@@ -5,12 +5,15 @@ namespace App\Filament\Resources\PageResource\Pages;
 use App\Enums\PageStatus;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
+use App\Support\EnsuresServicePricingPlan;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPage extends EditRecord
 {
+    use EnsuresServicePricingPlan;
+
     protected static string $resource = PageResource::class;
 
     protected function getHeaderActions(): array
@@ -69,6 +72,11 @@ class EditPage extends EditRecord
         $data['updated_by'] = auth()->id();
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        $this->ensureServicePricingPlan($this->getRecord());
     }
 
     public function getRecord(): Page

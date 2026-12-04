@@ -14,6 +14,7 @@ use App\Models\Page;
 use App\Models\PricingItem;
 use App\Models\PricingNode;
 use App\Models\PricingPlan;
+use App\Models\PricingSample;
 use App\Models\PricingTier;
 use App\Services\MenuService;
 use App\Services\PricingService;
@@ -46,17 +47,18 @@ class PricingSeeder extends Seeder
             return;
         }
 
-        // VERIFY AGAINST LIVE — item lists tuned so startsFrom() matches homepage targets.
+        // Demo prices — confirm with client against colorexpertsbd.com before go-live.
         $definitions = [
             [
                 'title' => 'Clipping Path',
                 'slug' => 'clipping-path-service',
                 'card_title' => 'Clipping Path',
                 'card_description' => 'Clean, hand-drawn paths that remove backgrounds from product photos.',
+                // confirm with client: $0.49 / $0.99 / $6.90 / $7.99
                 'items' => [
                     ['label' => 'Basic Paths', 'price' => '0.49'],
                     ['label' => 'Simple Paths', 'price' => '0.99'],
-                    ['label' => 'Complex Paths', 'price' => '6.90'], // VERIFY AGAINST LIVE
+                    ['label' => 'Complex Paths', 'price' => '6.90'],
                     ['label' => 'Super Complex Path', 'price' => '7.99'],
                 ],
             ],
@@ -65,7 +67,7 @@ class PricingSeeder extends Seeder
                 'slug' => 'photoshop-masking-services',
                 'card_title' => 'Image Masking',
                 'card_description' => 'Hair, fur and transparent objects separated with fine, natural edges.',
-                // VERIFY AGAINST LIVE — DemoSeed-based; live site starts at $1.50. startsFrom => 1.49
+                // confirm with client
                 'items' => [
                     ['label' => 'Hair masking', 'price' => '1.49'],
                     ['label' => 'Fur masking', 'price' => '2.50'],
@@ -77,7 +79,7 @@ class PricingSeeder extends Seeder
                 'slug' => 'photo-retouching-service',
                 'card_title' => 'Photo Retouching',
                 'card_description' => 'Skin, product and fashion retouching that keeps results natural.',
-                // VERIFY AGAINST LIVE — DemoSeed-based; live site starts at $0.49. startsFrom => 1.49
+                // confirm with client
                 'items' => [
                     ['label' => 'Basic retouch', 'price' => '1.49'],
                     ['label' => 'Product polish', 'price' => '1.49'],
@@ -89,6 +91,7 @@ class PricingSeeder extends Seeder
                 'slug' => 'ghost-mannequin-effects-photoshop',
                 'card_title' => 'Ghost Mannequin',
                 'card_description' => 'Neck joint and mannequin removal for apparel listings.',
+                // confirm with client: $1.49 / $1.49 / $1.75 / $2.49
                 'items' => [
                     ['label' => 'Neck Joint', 'price' => '1.49'],
                     ['label' => 'Remove Mannequin', 'price' => '1.49'],
@@ -101,6 +104,7 @@ class PricingSeeder extends Seeder
                 'slug' => 'photoshop-shadow-creation',
                 'card_title' => 'Shadow Creation',
                 'card_description' => 'Drop, natural and reflection shadows for a consistent catalogue look.',
+                // confirm with client: $0.25 / $0.99 / $0.49 / $0.49
                 'items' => [
                     ['label' => 'Drop Shadow', 'price' => '0.25'],
                     ['label' => 'Natural Shadow', 'price' => '0.99'],
@@ -113,7 +117,7 @@ class PricingSeeder extends Seeder
                 'slug' => 'photoshop-color-correction',
                 'card_title' => 'Color Correction',
                 'card_description' => 'Accurate color, exposure and white balance across a full product range.',
-                // VERIFY AGAINST LIVE — DemoSeed-based raised for homepage; live site starts at $0.49. startsFrom => 0.99
+                // confirm with client
                 'items' => [
                     ['label' => 'Basic', 'price' => '0.99'],
                     ['label' => 'Advanced', 'price' => '0.99'],
@@ -190,6 +194,15 @@ class PricingSeeder extends Seeder
                 ]);
             }
 
+            if (! $plan->samples()->exists()) {
+                PricingSample::query()->create([
+                    'pricing_plan_id' => $plan->id,
+                    'pricing_node_id' => null,
+                    'caption' => $definition['title'].' sample',
+                    'sort_order' => 0,
+                ]);
+            }
+
             PricingNode::query()->create([
                 'division_id' => $image->id,
                 'parent_id' => $group->id,
@@ -258,7 +271,21 @@ class PricingSeeder extends Seeder
             ];
         }
 
+        $pageIds = [];
+        foreach ($definitions as $definition) {
+            if (isset($pagesBySlug[$definition['slug']])) {
+                $pageIds[] = $pagesBySlug[$definition['slug']]->id;
+            }
+        }
+
         foreach ($blocks as $index => $block) {
+            if (($block['type'] ?? null) === 'service_price_cards') {
+                $blocks[$index]['data']['page_ids'] = $pageIds;
+                $blocks[$index]['data']['layout'] = 'carousel';
+                $blocks[$index]['data']['max_rows'] = 4;
+                $blocks[$index]['data']['show_samples'] = true;
+            }
+
             if (($block['type'] ?? null) === 'pricing_cards') {
                 $blocks[$index]['data']['source'] = 'picked';
                 $blocks[$index]['data']['layout'] = 'cards';

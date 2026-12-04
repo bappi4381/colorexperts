@@ -12,6 +12,10 @@ if (document.querySelector('[data-pricing-sample-carousel]')) {
     import('./pricing-sample-carousel');
 }
 
+if (document.querySelector('[data-service-price-carousel]')) {
+    import('./service-price-carousel');
+}
+
 if (document.querySelector('[data-before-after]')) {
     import('./before-after');
 }

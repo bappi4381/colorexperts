@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Blocks\BlockRegistry;
 use App\Enums\PageStatus;
 use App\Enums\PageTemplate;
+use App\Enums\PricingDisplayStyle;
 use App\Filament\Concerns\HasDivisionContext;
 use App\Filament\Pages\PricingBuilder;
 use App\Filament\Resources\PageResource\Pages;
@@ -104,9 +105,12 @@ class PageResource extends Resource
                     ->url(fn (?Page $record): ?string => $record
                         ? PricingPlanResource::getUrl('create', ['page_id' => $record->id])
                         : null)
-                    ->visible(fn (?Page $record): bool => $record !== null && $record->exists && $record->pricingPlan === null),
+                    ->visible(fn (?Page $record, Get $get): bool => $record !== null
+                        && $record->exists
+                        && $record->pricingPlan === null
+                        && ! PageTemplate::resolve($get('template'))->isServiceTemplate()),
                 FormAction::make('editPricingPlan')
-                    ->label('Edit plan')
+                    ->label('Open full plan editor')
                     ->url(fn (?Page $record): ?string => $record?->pricingPlan
                         ? PricingPlanResource::getUrl('edit', ['record' => $record->pricingPlan])
                         : null)
@@ -118,6 +122,106 @@ class PageResource extends Resource
                     ]))
                     ->visible(fn (?Page $record): bool => $record !== null && $record->exists),
             ]),
+            Forms\Components\Placeholder::make('pricing_builder_note')
+                ->content('Pricing Builder is for ordering groups only. Edit price rows and samples on this page.'),
+            Forms\Components\Group::make()
+                ->relationship('pricingPlan')
+                ->schema([
+                    Forms\Components\Select::make('display_style')
+                        ->label('Display style')
+                        ->options(collect(PricingDisplayStyle::cases())->mapWithKeys(
+                            fn (PricingDisplayStyle $style): array => [$style->value => $style->getLabel()]
+                        )->all())
+                        ->required()
+                        ->default(PricingDisplayStyle::List->value)
+                        ->live(),
+                    Forms\Components\TextInput::make('unit_label')
+                        ->label('Unit label')
+                        ->maxLength(255)
+                        ->placeholder('per image'),
+                    Forms\Components\ColorPicker::make('header_color')
+                        ->label('Card accent override')
+                        ->helperText('Optional. Leave empty to cycle the default card accent tokens.'),
+                    Forms\Components\Toggle::make('is_active')
+                        ->label('Active')
+                        ->default(true),
+                    Forms\Components\Repeater::make('items')
+                        ->label('Price rows')
+                        ->relationship()
+                        ->orderColumn('sort_order')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            Forms\Components\TextInput::make('label')
+                                ->label('Label')
+                                ->required()
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('price')
+                                ->label('Price')
+                                ->required()
+                                ->numeric()
+                                ->minValue(0),
+                            Forms\Components\Toggle::make('is_highlighted')
+                                ->label('Highlighted'),
+                        ])
+                        ->columns(3)
+                        ->columnSpanFull()
+                        ->visible(fn (Get $get): bool => $get('display_style') !== PricingDisplayStyle::Tiers->value),
+                    Forms\Components\Repeater::make('tiers')
+                        ->label('Tier rows')
+                        ->relationship()
+                        ->orderColumn('sort_order')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            Forms\Components\TextInput::make('name')
+                                ->label('Name')
+                                ->required()
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('price')
+                                ->label('Price')
+                                ->required()
+                                ->maxLength(50),
+                            Forms\Components\TextInput::make('unit')
+                                ->label('Unit')
+                                ->maxLength(50)
+                                ->placeholder('/hour'),
+                            Forms\Components\Toggle::make('is_featured')
+                                ->label('Featured'),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull()
+                        ->visible(fn (Get $get): bool => $get('display_style') === PricingDisplayStyle::Tiers->value),
+                    Forms\Components\Repeater::make('samples')
+                        ->label('Before / After samples')
+                        ->relationship()
+                        ->orderColumn('sort_order')
+                        ->reorderable()
+                        ->collapsible()
+                        ->defaultItems(0)
+                        ->schema([
+                            Forms\Components\TextInput::make('caption')
+                                ->label('Caption')
+                                ->maxLength(255)
+                                ->columnSpanFull(),
+                            SpatieMediaLibraryFileUpload::make('before')
+                                ->label('Before image')
+                                ->collection('before')
+                                ->image(),
+                            SpatieMediaLibraryFileUpload::make('after')
+                                ->label('After image')
+                                ->collection('after')
+                                ->image(),
+                        ])
+                        ->columns(2)
+                        ->columnSpanFull(),
+                ])
+                ->visible(fn (Get $get, ?Page $record): bool => $record !== null
+                    && $record->exists
+                    && PageTemplate::resolve($get('template'))->isServiceTemplate())
+                ->columnSpanFull(),
             Forms\Components\Placeholder::make('pricing_used_on')
                 ->label('Used on')
                 ->content(function (?Page $record): string {
@@ -138,12 +242,21 @@ class PageResource extends Resource
                     $pagesWithBlock = Page::query()
                         ->whereNotNull('blocks')
                         ->get()
-                        ->filter(function (Page $page) use ($plan): bool {
+                        ->filter(function (Page $page) use ($plan, $record): bool {
                             foreach ($page->blocks ?? [] as $block) {
-                                if (($block['type'] ?? null) !== 'pricing_cards') {
+                                $type = $block['type'] ?? null;
+                                $data = $block['data'] ?? [];
+
+                                if ($type === 'service_price_cards') {
+                                    $ids = array_map('intval', (array) ($data['page_ids'] ?? []));
+
+                                    return in_array((int) $record?->id, $ids, true);
+                                }
+
+                                if ($type !== 'pricing_cards') {
                                     continue;
                                 }
-                                $data = $block['data'] ?? [];
+
                                 $source = $data['source'] ?? $data['selection_mode'] ?? null;
                                 $ids = $data['pricing_plan_ids'] ?? [];
                                 if (in_array($source, ['picked', 'selected'], true) && in_array($plan->id, $ids, true)) {

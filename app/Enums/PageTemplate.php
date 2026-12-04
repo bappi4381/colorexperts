@@ -113,6 +113,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
                 'steps',
                 'before_after_grid',
                 'pricing_cards',
+                'service_price_cards',
                 'faq',
                 'testimonials',
                 'clients_logos',
@@ -135,6 +136,7 @@ enum PageTemplate: string implements HasDescription, HasLabel
                 'before_after',
                 'before_after_grid',
                 'pricing_cards',
+                'service_price_cards',
                 'steps',
                 'faq',
                 'cta_banner',
@@ -192,6 +194,19 @@ enum PageTemplate: string implements HasDescription, HasLabel
             'quote_form',
             'pricing_table',
             'pricing_cards',
+            'service_price_cards',
         ];
+    }
+
+    public function isServiceTemplate(): bool
+    {
+        return match ($this) {
+            self::Service,
+            self::ImageService,
+            self::ImageSubService,
+            self::VideoService,
+            self::ItService => true,
+            default => false,
+        };
     }
 }

@@ -3,8 +3,6 @@
 
     $pageModel = app(PricingService::class)->pageViewModel($division);
     $entries = $pageModel['entries'];
-    $useSharedMatrix = $pageModel['use_shared_matrix'];
-    $tierPlans = $pageModel['tier_plans'];
 @endphp
 
 <article>
@@ -33,19 +31,20 @@
                             @break
 
                         @case('tier_summary')
-                            <x-price-tiers
-                                :plan="$entry['plan']"
-                                :division="$division"
-                                :show-tiers="false"
-                            />
-                            @break
-
                         @case('tier')
-                            <x-price-tiers :plan="$entry['plan']" :division="$division" />
-                            @break
-
                         @case('list')
-                            <x-price-list :plan="$entry['plan']" :division="$division" />
+                            @php
+                                $plan = $entry['plan'];
+                                $servicePage = $plan->relationLoaded('page') ? $plan->page : $plan->page()->first();
+                            @endphp
+                            @if ($servicePage)
+                                <div class="mx-auto max-w-md">
+                                    <x-service-price-card
+                                        :page="$servicePage->setRelation('pricingPlan', $plan)"
+                                        :division="$division"
+                                    />
+                                </div>
+                            @endif
                             @break
 
                         @case('group')
@@ -68,22 +67,20 @@
                                     class="max-w-3xl"
                                 />
 
-                                <div class="grid gap-6 md:grid-cols-2">
+                                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                     @foreach ($entry['children'] as $child)
-                                        @if ($child['type'] === 'list')
-                                            <x-price-list :plan="$child['plan']" :division="$division" />
-                                        @elseif ($child['type'] === 'tier')
-                                            <div class="md:col-span-2">
-                                                <x-price-tiers :plan="$child['plan']" :division="$division" />
-                                            </div>
-                                        @elseif ($child['type'] === 'tier_summary')
-                                            <div class="md:col-span-2">
-                                                <x-price-tiers
-                                                    :plan="$child['plan']"
-                                                    :division="$division"
-                                                    :show-tiers="false"
-                                                />
-                                            </div>
+                                        @php
+                                            $childPlan = $child['plan'] ?? null;
+                                            $childPage = $childPlan
+                                                ? ($childPlan->relationLoaded('page') ? $childPlan->page : $childPlan->page()->first())
+                                                : null;
+                                        @endphp
+                                        @if ($childPage && $childPlan)
+                                            <x-service-price-card
+                                                :page="$childPage->setRelation('pricingPlan', $childPlan)"
+                                                :division="$division"
+                                                :accent-index="$loop->iteration"
+                                            />
                                         @endif
                                     @endforeach
                                 </div>
@@ -92,11 +89,11 @@
                     @endswitch
                 @endforeach
 
-                @if ($entries === [] || ($pageModel['is_empty'] && $tierPlans->isEmpty()))
+                @if ($entries === [] || ($pageModel['is_empty'] ?? false))
                     <div class="rounded-lg border border-line bg-white p-8 md:p-12">
                         <h2 class="text-2xl font-bold tracking-tight">No pricing plans yet</h2>
                         <p class="mt-3 max-w-xl text-ink-soft">
-                            Build the tree in Library → Pricing builder.
+                            Build the tree in Library → Pricing builder, and attach plans to service pages.
                         </p>
                     </div>
                 @endif

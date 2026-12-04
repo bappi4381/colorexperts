@@ -177,7 +177,11 @@
             'm-0 flex list-none flex-wrap justify-end gap-0 p-0 max-[1180px]:[&_.ce-mega-in]:grid-cols-3' => $variant === 'header' && $depth === 1,
             'absolute left-0 top-[calc(100%-4px)] z-50 hidden min-w-[300px] border border-line bg-white py-0 text-start text-ink shadow-xl data-[open=true]:block' => $variant === 'header' && $depth === 2 && ! ($isMegaPanel ?? false),
         ])
-        @if ($variant === 'header' && $depth === 2 && ! ($isMegaPanel ?? false)) data-dropdown-panel data-open="false" @endif
+        @if ($variant === 'header' && $depth === 2 && ! ($isMegaPanel ?? false))
+            @if (! empty($panelId)) id="{{ $panelId }}" @endif
+            data-dropdown-panel
+            data-open="false"
+        @endif
         role="list"
     >
         @foreach ($nodes as $node)

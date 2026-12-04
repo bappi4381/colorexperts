@@ -165,6 +165,74 @@ class PricingService
         }
     }
 
+    /**
+     * Eager-load selected service pages (plan, items, tiers, samples) in the given order.
+     * Uses existing pricing.page.* keys so observers that call forget()/forgetPlan() stay correct.
+     *
+     * @param  list<int|string>  $pageIds
+     * @return Collection<int, Page>
+     */
+    public function resolveServiceCardPages(array $pageIds): Collection
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $pageIds))));
+
+        if ($ids === []) {
+            return collect();
+        }
+
+        foreach ($ids as $pageId) {
+            Cache::remember(
+                $this->pageCacheKey($pageId),
+                self::CACHE_TTL_SECONDS,
+                fn (): ?int => PricingPlan::query()->where('page_id', $pageId)->value('id'),
+            );
+        }
+
+        $pages = Page::query()
+            ->with([
+                'division',
+                'pricingPlan.items',
+                'pricingPlan.tiers',
+                'pricingPlan.samples.media',
+            ])
+            ->whereIn('id', $ids)
+            ->where('status', PageStatus::Published)
+            ->get()
+            ->keyBy('id');
+
+        return collect($ids)
+            ->map(fn (int $id): ?Page => $pages->get($id))
+            ->filter()
+            ->values();
+    }
+
+    /**
+     * Service pages linked to plans in Pricing Builder tree order (groups flattened).
+     *
+     * @return Collection<int, Page>
+     */
+    public function servicePagesInTreeOrder(Division $division): Collection
+    {
+        $plans = $this->flattenPlansFromTree($this->tree($division));
+
+        return collect($plans)
+            ->map(function (PricingPlan $plan): ?Page {
+                $page = $plan->relationLoaded('page') ? $plan->page : $plan->page()->first();
+
+                if ($page === null || $page->status !== PageStatus::Published) {
+                    return null;
+                }
+
+                if (! $page->relationLoaded('pricingPlan')) {
+                    $page->setRelation('pricingPlan', $plan);
+                }
+
+                return $page;
+            })
+            ->filter()
+            ->values();
+    }
+
     public function startsFromRollup(PricingNode $node): ?string
     {
         if ($node->isPlan()) {

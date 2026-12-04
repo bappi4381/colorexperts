@@ -102,5 +102,6 @@ it('renders the pricing plan template from the pricing builder tree', function (
         ->assertSee('$2.50')
         ->assertSee('Free Trial')
         ->assertSee('Get a Quote')
-        ->assertSee('Starts from', false);
+        ->assertSee('Starts From', false)
+        ->assertSee('data-service-price-card', false);
 });

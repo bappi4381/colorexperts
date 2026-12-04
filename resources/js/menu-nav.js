@@ -83,8 +83,9 @@ const bindMenuNav = () => {
 
         item.addEventListener('mouseleave', (event) => {
             const panel = panelId ? document.getElementById(panelId) : null;
+            const next = event.relatedTarget;
 
-            if (panel && panel.contains(event.relatedTarget)) {
+            if (panel && next instanceof Node && panel.contains(next)) {
                 return;
             }
 
@@ -97,10 +98,18 @@ const bindMenuNav = () => {
             const panel = document.getElementById(panelId);
 
             if (panel) {
+                panel.addEventListener('mouseenter', () => {
+                    openMenu();
+                });
+
                 panel.addEventListener('mouseleave', (event) => {
-                    if (!item.contains(event.relatedTarget)) {
-                        closeMenu();
+                    const next = event.relatedTarget;
+
+                    if (next instanceof Node && item.contains(next)) {
+                        return;
                     }
+
+                    closeMenu();
                 });
             }
         }

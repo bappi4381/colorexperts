@@ -4,10 +4,14 @@ namespace App\Filament\Resources\PageResource\Pages;
 
 use App\Enums\PageStatus;
 use App\Filament\Resources\PageResource;
+use App\Models\Page;
+use App\Support\EnsuresServicePricingPlan;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreatePage extends CreateRecord
 {
+    use EnsuresServicePricingPlan;
+
     protected static string $resource = PageResource::class;
 
     /**
@@ -24,5 +28,12 @@ class CreatePage extends CreateRecord
         $data['updated_by'] = auth()->id();
 
         return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        /** @var Page $record */
+        $record = $this->getRecord();
+        $this->ensureServicePricingPlan($record);
     }
 }
